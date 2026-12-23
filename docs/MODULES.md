@@ -41,7 +41,7 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **APIs:** `/api/auth/*` (see `docs/API.md`)
 
-**FastAPI port (done):** `api/app/auth.py` (endpoints), `security.py` (passwords, tokens, JWT), `deps.py` (current user, throttling), `emails.py`. Tests: `api/tests/`.
+**FastAPI port (done):** `api/app/routers/auth.py`, `services/auth_service.py`, `core/security.py` (passwords, tokens, JWT), `core/dependencies.py` (current user, throttling). Tests: `api/tests/test_auth.py`, `test_compat.py`.
 
 **Frontend:**
 - `AuthContext` stores `user` and tokens in `localStorage`.
@@ -73,7 +73,7 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 - `ProductDetails.jsx`: `/product/:slug-id`
 - `Item.jsx`: book card
 
-**FastAPI port (done):** `api/app/catalogue.py` (books, categories, filters, staff writes, image upload), `api/app/assistant.py` (AI chat). Tests: `api/tests/test_catalogue.py`.
+**FastAPI port (done):** `api/app/routers/books.py`, `routers/ai.py`, `services/book_service.py`, `services/ai_service.py`, `schemas/book.py`. Tests: `api/tests/test_books.py`.
 
 **Incomplete:** the home-page category tiles (`Categories.jsx`) come from the static list in `assets/data.jsx`, not from the API.
 
@@ -89,7 +89,7 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **Depends on:** Catalogue.
 
-**FastAPI port (done):** `api/app/shopping.py` (cart and wishlist, row locking, BUG-012 rollback). Tests: `api/tests/test_shopping.py`.
+**FastAPI port (done):** `api/app/routers/cart.py`, `routers/wishlist.py`, `services/cart_service.py` (row locking, BUG-012 rollback), `schemas/cart.py`. Tests: `api/tests/test_cart.py`.
 
 ## M04 — Checkout & Orders
 
@@ -111,7 +111,7 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **Depends on:** Cart, Catalogue (stock), Accounts.
 
-**FastAPI port (done):** `api/app/orders.py` (address validation, COD checkout, history, checkout helpers shared with M05), `api/app/emails.py` (confirmation email). Tests: `api/tests/test_orders.py`.
+**FastAPI port (done):** `api/app/routers/orders.py`, `services/order_service.py` (checkout helpers shared with M05), `schemas/order.py` (address validation, order JSON), `services/email_service.py`. Tests: `api/tests/test_orders.py`.
 
 ## M05 — Payments (Razorpay)
 
