@@ -41,6 +41,8 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **APIs:** `/api/auth/*` (see `docs/API.md`)
 
+**FastAPI port (done):** `api/app/auth.py` (endpoints), `security.py` (passwords, tokens, JWT), `deps.py` (current user, throttling), `emails.py`. Tests: `api/tests/`.
+
 **Frontend:**
 - `AuthContext` stores `user` and tokens in `localStorage`.
 - `api/axios.js` adds the `Authorization` header. On a 401 it refreshes once, stores the rotated refresh token, and fires an `auth:logout` event if the refresh fails.

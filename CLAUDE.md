@@ -10,6 +10,7 @@ Instructions for Claude when working on this project. Detailed references live i
 | Endpoints and payloads | `docs/API.md` |
 | Running locally, env vars | `docs/SETUP.md` |
 | Production, Docker, CI/CD | `docs/DEPLOYMENT.md` |
+| Django → FastAPI → Next.js migration plan and status | `docs/MIGRATION.md` |
 | Coding and Git rules (for humans too) | `CONTRIBUTING.md` |
 | How to review a PR (passes, severity, note format) | `CODEX.md` |
 | Known bugs, open issues, test evidence | `.audit/BOOKSTORE_COMPLETE_QA_AUDIT_REPORT.md` |
@@ -36,6 +37,7 @@ The frontend is at the repository root; the Django project is in `Backend/`. The
 Bookstore/
 ├── CLAUDE.md, README.md, CONTRIBUTING.md
 ├── .github/workflows/  ci.yml: GitHub Actions (backend tests, frontend lint + build)
+├── api/                FastAPI backend (migration from Django in progress; M01 auth done) — see docs/MIGRATION.md
 ├── docs/                 Project documentation (see table above)
 ├── .audit/               QA audit report + tracker (evidence, issue IDs BUG-xxx)
 ├── index.html            Vite entry; loads Razorpay checkout.js
