@@ -4,6 +4,7 @@ Your real database is never touched: the tables are created only in a database w
 name ends with `_api_test`, and the run stops if that is not the case.
 """
 import os
+import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -30,6 +31,7 @@ os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["THROTTLE_ENABLED"] = "False"
 os.environ["PASSWORD_ITERATIONS"] = "1000"  # fast hashing in tests only
 os.environ["FRONTEND_BASE_URL"] = "http://localhost:5173"
+os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="bookly-test-media-")  # uploads never touch Backend/media
 
 
 def _admin_connection():
@@ -66,7 +68,7 @@ def clean_tables(test_database):
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "TRUNCATE token_blacklist_blacklistedtoken, token_blacklist_outstandingtoken, "
-            "accounts_profile, auth_user RESTART IDENTITY CASCADE")
+            "accounts_profile, auth_user, products_product, products_category RESTART IDENTITY CASCADE")
 
 
 @pytest.fixture
@@ -112,3 +114,52 @@ def auth_headers(login):
     def _headers(username="reader", password="Str0ng!Passw0rd"):
         return {"Authorization": f"Bearer {login(username, password).json()['access']}"}
     return _headers
+
+
+@pytest.fixture
+def make_category():
+    from datetime import datetime, timezone
+    from app.db import SessionLocal
+    from app.models import Category
+
+    def _make(name="Fiction"):
+        with SessionLocal() as db:
+            category = Category(name=name, created_at=datetime.now(timezone.utc))
+            db.add(category)
+            db.commit()
+            return category
+
+    return _make
+
+
+@pytest.fixture
+def make_product(make_category):
+    """Create a book (and a "Fiction" category when none is given)."""
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import Category, Product
+
+    def _make(category=None, title="Dracula", price="350.00", offer_price=None, stock=10, **extra):
+        with SessionLocal() as db:
+            if category is None:
+                category = db.scalar(select(Category).where(Category.name == "Fiction")) or make_category("Fiction")
+            product = Product(
+                category_id=category.id, title=title, author=extra.pop("author", "Bram Stoker"),
+                description=extra.pop("description", "A gothic classic."), price=Decimal(price),
+                offer_price=Decimal(offer_price) if offer_price is not None else None, stock=stock,
+                popular=extra.pop("popular", False), is_deleted=extra.pop("is_deleted", False),
+                image=extra.pop("image", None), created_at=datetime.now(timezone.utc))
+            db.add(product)
+            db.commit()
+            return product
+
+    return _make
+
+
+@pytest.fixture
+def staff_headers(make_user, auth_headers):
+    make_user("staff", is_staff=True)
+    return auth_headers("staff")
+

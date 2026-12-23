@@ -44,6 +44,13 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
+def get_optional_user(request: Request, db: Session = Depends(get_db)):
+    """Public endpoints: anonymous is fine, but a bad token is still a 401 (as in DRF)."""
+    if not request.headers.get("Authorization"):
+        return None
+    return get_current_user(request, db)
+
+
 # ── Rate limiting ────────────────────────────────────────────────────────────
 # In-memory sliding window per scope + client IP. Good for a single server process;
 # move to Redis when the API runs on several processes.
