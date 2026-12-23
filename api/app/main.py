@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .core import config
-from .routers import ai, auth, books, cart, orders, payments, wishlist
+from .routers import admin, ai, auth, books, cart, orders, payments, wishlist
 from .utils.exceptions import ApiError, error_response
 
 app = FastAPI(title="Bookly API", version="0.1.0")
@@ -36,7 +36,7 @@ def handle_bad_body(request: Request, exc: RequestValidationError):
     return JSONResponse(status_code=400, content={"detail": "Invalid request body."})
 
 
-for router in (auth.router, books.router, ai.router, cart.router, wishlist.router, orders.router, payments.router):
+for router in (auth.router, books.router, ai.router, cart.router, wishlist.router, orders.router, payments.router, admin.router):
     app.include_router(router)
 
 # Book covers (same folder as Django's MEDIA_ROOT)

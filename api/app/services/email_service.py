@@ -82,3 +82,39 @@ def send_order_confirmation(order):
     plain = html.unescape(re.sub(r"<[^>]+>", " ", html_body))
     _send(order.user.email, f"Order Confirmed: {number} - Bookstore", re.sub(r"[ \t]+", " ", plain), html_body)
 
+
+STATUS_COPY = {  # status -> (title, badge, badge background, badge colour, message with {number})
+    "SHIPPED": ("&#128666; Your Order is on the Way!", "Shipped", "#eff6ff", "#1d4ed8",
+                "Great news! Your order <strong>{number}</strong> has been shipped and is heading your way."),
+    "DELIVERED": ("&#127881; Your Order Has Been Delivered!", "Delivered", "#ecfdf5", "#047857",
+                  "Your order <strong>{number}</strong> has been delivered. We hope you enjoy your books!"),
+    "CANCELLED": ("Order Cancelled", "Cancelled", "#fef2f2", "#b91c1c",
+                  "Your order <strong>{number}</strong> has been cancelled. If this was a mistake, please reach out to us."),
+}
+
+
+def send_order_status_email(order, new_status):
+    """Same subject and wording as Backend/orders/tasks.py send_order_status_email."""
+    if not order.user.email:
+        return
+    number = f"ORD-{10000 + order.id}"
+    name = html.escape(order.shipping_full_name or f"{order.user.first_name} {order.user.last_name}".strip() or order.user.username)
+    status = str(new_status).upper()
+    title, badge, background, colour, message = STATUS_COPY.get(status, (
+        html.escape(f"Order Status Update: {new_status}"), html.escape(str(new_status).capitalize()), "#f3f4f6", "#374151",
+        "The status of your order <strong>{number}</strong> has been updated to <strong>" + html.escape(str(new_status)) + "</strong>."))
+    html_body = f"""<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="font-family:Segoe UI,Roboto,Arial,sans-serif;background:#f7fafc;margin:0;padding:20px">
+<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden">
+<div style="background:#0f172a;color:#fff;padding:32px 24px;text-align:center"><h1 style="margin:0">&#128218; Bookstore</h1></div>
+<div style="padding:32px 24px">
+<span style="display:inline-block;background:{background};color:{colour};font-weight:700;padding:6px 14px;border-radius:9999px">{badge}</span>
+<h2 style="margin:16px 0 12px;font-size:20px">{title}</h2>
+<p>Hi {name},<br><br>{message.format(number=number)}</p>
+<p><strong>Order ID:</strong> {number}<br><strong>Total:</strong> &#8377;{order.total_price:.2f}</p>
+<p style="text-align:center"><a href="{config.FRONTEND_BASE_URL}/my-orders" style="background:#0f172a;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none">View Order Details</a></p>
+</div><div style="text-align:center;padding:24px;font-size:12px;color:#94a3b8">Thank you for shopping with Bookstore!<br>&copy; Bookstore Inc. All rights reserved.</div>
+</div></body></html>"""
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", html_body))
+    _send(order.user.email, f"Update on {number}: {html.unescape(badge)} - Bookstore", re.sub(r"[ \t]+", " ", plain), html_body)
+
