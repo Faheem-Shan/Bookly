@@ -38,7 +38,8 @@ Docker isn't required by any existing pipeline, because none exists. The local s
 
 Add Docker only when it pays off:
 - **Now (optional):** nothing. The single `docker run` for Redis in `docs/SETUP.md` is enough.
-- **At deployment / CI stage:** one `Backend/Dockerfile` (python-slim, `pip install -r requirements.txt`, gunicorn), plus a small `docker-compose.yml` with `db` (postgres), `redis`, `web` and `worker`. Don't containerise the frontend unless the host needs it; it is a static build.
+- **FastAPI image:** `api/Dockerfile` exists (python 3.14-slim, uvicorn on 8001, non-root user, tests excluded). It was built and checked on 2026-12-23. Build with `docker build -t bookly-api api`.
+- **At deployment:** add a small `docker-compose.yml` with `db` (postgres), `redis` and `api`. Don't containerise the frontend unless the host needs it; it is a static build.
 
 ## CI/CD
 

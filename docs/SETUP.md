@@ -104,7 +104,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8001    # http://127.0.0.1:8001/docs
-python -m pytest                             # creates and drops <db>_api_test; your data is untouched
+python -m pytest                             # tests in app/tests; creates and drops <db>_api_test
 ```
 
 Optional `api/.env` overrides: `EMAIL_BACKEND` (`smtp`, `console` or `memory`), `PASSWORD_ITERATIONS`, `CORS_ALLOWED_ORIGINS`, `THROTTLE_ENABLED`. The React app still uses Django until the switch-over (`docs/MIGRATION.md`).
