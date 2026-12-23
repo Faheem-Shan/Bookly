@@ -57,7 +57,7 @@ Browser also loads https://checkout.razorpay.com/v1/checkout.js (index.html)
 | Register | `POST auth/register/` creates an inactive user and queues a verification email. The link opens `/verify-email`, which calls `GET auth/verify-email/` and activates the user. |
 | Login | `POST auth/login/` returns access, refresh and user (with `role`). The tokens are stored in `localStorage`. |
 | Buy (COD) | `cart/add` → `/address` (browser-saved address) → `POST orders/place-cod/` → stock deducted → email |
-| Buy (online) | `POST orders/create-payment/` → Razorpay checkout → `POST orders/verify-payment/` → PAID (see `docs/MODULES.md` §5) |
+| Buy (online) | `POST orders/create-payment/` → Razorpay checkout → `POST orders/verify-payment/` → PAID (see `docs/MODULES.md`, M05) |
 | Fulfil | Admin `PATCH admin/orders/{id}/update-status/` follows the transition table in `admin_panel/views.py`. Each change queues a status email. |
 
 ## External integrations

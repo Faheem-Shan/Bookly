@@ -23,18 +23,19 @@
 
 ## Git workflow
 
-- The repository is `https://github.com/Faheem-Shan/Bookly` (branch `main`).
-- **Only the project owner pushes.** Tools and assistants never push, never authenticate remotes, and never open MRs/PRs without approval.
-- **Commits:** group related changes. One meaningful commit per logical change is better than many tiny ones. Message format:
+- **Repository:** `https://github.com/Faheem-Shan/Bookly`. `main` is always stable and protected by CI.
+- **Never commit directly to `main`.** Every change goes through a branch and a pull request, which the owner reviews and merges. Assistants may push feature branches and prepare PRs, but never push to `main` and never merge.
+- **Naming** (module codes M01–M06 are listed in `CLAUDE.md` §4 and `docs/MODULES.md`):
 
-  ```
-  <area>: <what changed>          e.g.  orders: restore stock when an order is cancelled
-  ```
+  | Thing | Format | Example |
+  |---|---|---|
+  | Branch | `type/scope-short-name` | `fix/M04-cancel-restores-stock` |
+  | Commit subject and PR title | `type(scope): summary` | `fix(M04): restore stock when an order is cancelled` |
 
-  Areas: `accounts`, `catalogue`, `cart`, `orders`, `payments`, `admin`, `frontend`, `docs`, `ci`.
-- **Branches:** use `main` for stable code. Create `feature/<name>` or `fix/<name>` only for work that needs review on its own.
-- **Merge requests / pull requests:** open one only for a major feature, a substantial module change or an independent piece of work. Put related tasks from one development cycle into a single MR. Split only for independent features, separate releases or different reviewers.
-- **Every MR description includes:** a summary, the files and modules affected, linked issue IDs (`BUG-xxx` from `.audit/`), tests run with results, and any migration or deployment notes.
+  - **Types:** `feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `test`.
+  - **Scopes:** `M01`–`M06`, `repo`, `deps`, `ci`.
+- **PR size:** group related changes from one development cycle into one PR. Split only for independent features, separate releases or different reviewers. PR numbers are assigned by GitHub.
+- **Every PR description includes:** a summary, the module(s) and files affected, linked issue IDs (`BUG-xxx` from `.audit/`), tests run with results, and any migration or deployment notes. CI must be green before merging.
 
 ## Line endings
 

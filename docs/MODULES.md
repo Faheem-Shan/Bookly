@@ -1,15 +1,15 @@
 # Modules
 
-BookStore has **6 logical modules** plus shared code. They map onto the existing 7 Django apps and the existing frontend folders. **No app needs to be split or merged:** the current boundaries are already clean, and payments are documented as their own module even though the code lives in `orders`.
+BookStore has **6 logical modules** (codes M01–M06, used in branch names and PR titles) plus shared code. They map onto the existing 7 Django apps and the existing frontend folders. **No app needs to be split or merged:** the current boundaries are already clean, and payments are documented as their own module even though the code lives in `orders`.
 
-| # | Module | Django app(s) | Main frontend files |
+| Code | Module | Django app(s) | Main frontend files |
 |---|---|---|---|
-| 1 | Accounts & Authentication | `accounts` | `context/AuthContext.jsx`, `components/Login.jsx`, `pages/Signup.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `VerifyEmail.jsx`, `Profile.jsx`, `components/ProtectedRoute.jsx` |
-| 2 | Catalogue & Discovery | `products`, `ai_assistant` | `pages/Home.jsx`, `Shop.jsx`, `CategoryShop.jsx`, `ProductDetails.jsx`, `components/Item.jsx`, `Hero.jsx`, `Categories.jsx`, `BookAssistant.jsx` |
-| 3 | Cart & Wishlist | `cart`, `wishlist` | `context/CartContext.jsx`, `pages/Cart.jsx`, `Wishlist.jsx`, `components/CartTotal.jsx` |
-| 4 | Checkout & Orders | `orders` (COD, history, emails) | `pages/AddressForm.jsx`, `Payment.jsx` (COD part), `MyOrders.jsx` |
-| 5 | Payments (Razorpay) | `orders` (`CreateRazorpayOrder`, `VerifyAndPlaceOrderView`) | `pages/Payment.jsx` (online part), `index.html` (checkout.js) |
-| 6 | Administration | `admin_panel` | `src/Admin/*` |
+| M01 | Accounts & Authentication | `accounts` | `context/AuthContext.jsx`, `components/Login.jsx`, `pages/Signup.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `VerifyEmail.jsx`, `Profile.jsx`, `components/ProtectedRoute.jsx` |
+| M02 | Catalogue & Discovery | `products`, `ai_assistant` | `pages/Home.jsx`, `Shop.jsx`, `CategoryShop.jsx`, `ProductDetails.jsx`, `components/Item.jsx`, `Hero.jsx`, `Categories.jsx`, `BookAssistant.jsx` |
+| M03 | Cart & Wishlist | `cart`, `wishlist` | `context/CartContext.jsx`, `pages/Cart.jsx`, `Wishlist.jsx`, `components/CartTotal.jsx` |
+| M04 | Checkout & Orders | `orders` (COD, history, emails) | `pages/AddressForm.jsx`, `Payment.jsx` (COD part), `MyOrders.jsx` |
+| M05 | Payments (Razorpay) | `orders` (`CreateRazorpayOrder`, `VerifyAndPlaceOrderView`) | `pages/Payment.jsx` (online part), `index.html` (checkout.js) |
+| M06 | Administration | `admin_panel` | `src/Admin/*` |
 | — | Shared | `bookstore_backend` | `api/axios.js`, `utils/`, `components/Header.jsx`, `Footer.jsx`, `Mainlayout.jsx`, `Navbar.jsx`, `Title.jsx`, `pages/NotFound.jsx`, `Contact.jsx`, `App.jsx` |
 
 ## Why this separation
@@ -22,7 +22,7 @@ BookStore has **6 logical modules** plus shared code. They map onto the existing
 
 ---
 
-## 1. Accounts & Authentication
+## M01 — Accounts & Authentication
 
 **Does:**
 - registration with email verification
@@ -48,7 +48,7 @@ BookStore has **6 logical modules** plus shared code. They map onto the existing
 
 **Depends on:** Celery and Redis for emails.
 
-## 2. Catalogue & Discovery
+## M02 — Catalogue & Discovery
 
 **Does:**
 - categories and books
@@ -73,7 +73,7 @@ BookStore has **6 logical modules** plus shared code. They map onto the existing
 
 **Incomplete:** the home-page category tiles (`Categories.jsx`) come from the static list in `assets/data.jsx`, not from the API.
 
-## 3. Cart & Wishlist
+## M03 — Cart & Wishlist
 
 **Does:** a per-user cart (max 20 per line, never above stock) and wishlist. Soft-deleted books are rejected or hidden.
 
@@ -85,7 +85,7 @@ BookStore has **6 logical modules** plus shared code. They map onto the existing
 
 **Depends on:** Catalogue.
 
-## 4. Checkout & Orders
+## M04 — Checkout & Orders
 
 **Does:**
 - delivery address (saved in the browser per user)
@@ -105,7 +105,7 @@ BookStore has **6 logical modules** plus shared code. They map onto the existing
 
 **Depends on:** Cart, Catalogue (stock), Accounts.
 
-## 5. Payments (Razorpay)
+## M05 — Payments (Razorpay)
 
 **Flow:**
 1. `POST /api/orders/create-payment/` validates the address and stock, computes the total, creates a Razorpay order, and saves a PENDING `Order` with `razorpay_order_id`.
@@ -121,7 +121,7 @@ BookStore has **6 logical modules** plus shared code. They map onto the existing
 - **no webhook:** if the browser closes after payment, the order is never confirmed
 - **no refund integration**
 
-## 6. Administration
+## M06 — Administration
 
 **Does:**
 - dashboard KPIs (revenue excludes cancelled/failed orders and unpaid online checkouts)
