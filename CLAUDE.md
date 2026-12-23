@@ -34,6 +34,7 @@ The frontend is at the repository root; the Django project is in `Backend/`. The
 ```
 Bookstore/
 ├── CLAUDE.md, README.md, CONTRIBUTING.md
+├── .github/workflows/  ci.yml: GitHub Actions (backend tests, frontend lint + build)
 ├── docs/                 Project documentation (see table above)
 ├── .audit/               QA audit report + tracker (evidence, issue IDs BUG-xxx)
 ├── index.html            Vite entry; loads Razorpay checkout.js
@@ -84,25 +85,51 @@ Bookstore/
 - Match the existing structure. Don't move or split apps or folders without approval.
 - Don't touch unrelated files. Don't reformat whole files.
 
-## 4. Git / GitHub / GitLab workflow (very important)
+## 4. Git / GitHub workflow (very important)
 
-Repository: https://github.com/Faheem-Shan/Bookly (public, branch `main`). The older `BOOKSTORE-1` repo is superseded.
+Repository: https://github.com/Faheem-Shan/Bookly (public, branch `main`). The older `BOOKSTORE-1` repo is superseded. Pull requests (PRs) on GitHub are the equivalent of GitLab merge requests (MRs).
 
-1. **Never push** to GitHub or GitLab, and never push branches or commits automatically.
-2. **Never connect, log in to, or authenticate** Git accounts or remotes.
-3. **Never claim code has been pushed.** The owner reviews and pushes everything manually.
-4. **Don't create merge requests or pull requests.** Never submit one without explicit approval.
-5. Group small fixes and related changes into normal commits. Not every change needs an MR.
-6. Recommend an MR only for a major feature, a substantial module change or an independent piece of work. Put related tasks from the same development cycle into **one** MR. Split only for a real reason: independent features, separate releases or different reviewers.
-7. Before recommending a commit, push or MR, summarise the changes and the verification results.
+**Rules**
+1. **Never push to `main`** and **never merge.** The owner reviews and merges every PR.
+2. Work on a branch, commit, run the checks, then push **that branch only** to `origin`.
+3. **Never log in, authenticate or change Git credentials.** Use only what is already configured on the machine.
+4. **Opening the PR:**
+   - If the GitHub CLI is installed and logged in (`gh auth status`), create the PR with `gh pr create` using the title and description below.
+   - Otherwise give the owner the link `https://github.com/Faheem-Shan/Bookly/compare/main...<branch>?expand=1` plus the exact title and description to paste.
+5. **PR numbers** (`#1`, `#2`, ...) are assigned by GitHub. Never invent or promise a number; report the real one after the PR exists.
+6. **One PR per meaningful piece of work.**
+   - Small fixes and related changes from the same development cycle go together in one branch/PR.
+   - Split only for a real reason: independent features, separate releases or different reviewers.
+7. Never claim something was pushed, opened or merged unless it actually was.
+
+**Naming** (module codes from `docs/MODULES.md`):
+
+| Code | Module |
+|---|---|
+| M01 | Accounts & authentication |
+| M02 | Catalogue & discovery (incl. AI assistant) |
+| M03 | Cart & wishlist |
+| M04 | Checkout & orders |
+| M05 | Payments (Razorpay) |
+| M06 | Administration |
+
+| Thing | Format | Example |
+|---|---|---|
+| PR title / commit subject | `type(scope): summary` | `feat(M05): Razorpay webhook and refunds` |
+| Branch | `type/scope-short-name` | `feat/M05-razorpay-webhook` |
+
+- **Types:** `feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `test`.
+- **Scopes:** `M01`–`M06`, or `repo` (project-wide), `deps`, `ci`.
+
+**PR description template:** Summary · Module(s) · Files changed · Issues (`BUG-xxx` from `.audit/`) · Tests run and results · Migration / deployment notes.
 
 **End every development task with:**
 - Files modified (paths)
-- Features or bugs changed (use `BUG-xxx` IDs from `.audit/` when relevant)
+- Features or bugs changed (use `BUG-xxx` IDs when relevant)
 - Tests executed, and whether they passed (real results only)
-- Whether a commit is appropriate (suggest a message)
-- Whether an MR is necessary, and why
-- Exactly what the owner should push manually
+- Branch name and commit(s) pushed
+- The PR: its real number if created, or the compare link with title and description
+- Anything the owner must do (review, merge, settings)
 
 ## 5. Development workflow
 
