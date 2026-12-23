@@ -45,4 +45,13 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 
 # Requests per minute per client IP; set THROTTLE_ENABLED=False in tests
 THROTTLE_ENABLED = os.getenv("THROTTLE_ENABLED", "True") == "True"
-THROTTLE_RATES = {"auth": 10, "username_check": 30}
+THROTTLE_RATES = {"auth": 10, "username_check": 30, "ai": 20}
+
+# Uploaded book covers: the same folder Django uses, served at /media/
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(API_DIR.parent / "Backend" / "media")))
+MEDIA_URL = "/media/"
+
+PAGE_SIZE = 8  # same as Django REST framework's PAGE_SIZE
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
