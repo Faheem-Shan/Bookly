@@ -64,23 +64,18 @@ jobs:
       # The tests create and drop their own bookstore_api_test database on this service.
       DATABASE_URL: postgres://bookstore:bookstore@localhost:5432/bookstore
       SECRET_KEY: ci-only-not-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
+    defaults:
+      run:
+        working-directory: api
     steps:
       - uses: actions/checkout@v4
-      # Skips cleanly on branches that don't contain the FastAPI backend yet.
-      - id: present
-        run: echo "api=$([ -f api/requirements.txt ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
-      - if: steps.present.outputs.api == 'yes'
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: api/requirements.txt
-      - if: steps.present.outputs.api == 'yes'
-        working-directory: api
-        run: pip install -r requirements.txt
-      - if: steps.present.outputs.api == 'yes'
-        working-directory: api
-        run: python -m pytest
+      - run: pip install -r requirements.txt
+      - run: python -m pytest
 
   frontend:
     name: Frontend (lint + build)

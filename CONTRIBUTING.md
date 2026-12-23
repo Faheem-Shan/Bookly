@@ -35,7 +35,7 @@
 
   - **Types:** `feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `test`.
   - **Scopes:** `M01`–`M06`, `repo`, `deps`, `ci`.
-- **PR size:** group related changes from one development cycle into one PR. Split only for independent features, separate releases or different reviewers. PR numbers are assigned by GitHub.
+- **PR size:** one PR per development task. Docs, CI changes the task needs, small fixes and review fixes go into the same PR as separate commits. Open a new PR only for a separate main piece of work (for example the next module). PR numbers are assigned by GitHub.
 - **Every PR description includes:** a summary, the module(s) and files affected, linked issue IDs (`BUG-xxx` from `.audit/`), tests run with results, and any migration or deployment notes. CI must be green before merging.
 
 ## Line endings

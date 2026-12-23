@@ -100,9 +100,9 @@ Repository: https://github.com/Faheem-Shan/Bookly (public, branch `main`). The o
    - If the GitHub CLI is installed and logged in (`gh auth status`), create the PR with `gh pr create` using the title and description below.
    - Otherwise give the owner the link `https://github.com/Faheem-Shan/Bookly/compare/main...<branch>?expand=1` plus the exact title and description to paste.
 5. **PR numbers** (`#1`, `#2`, ...) are assigned by GitHub. Never invent or promise a number; report the real one after the PR exists.
-6. **One PR per meaningful piece of work.**
-   - Small fixes and related changes from the same development cycle go together in one branch/PR.
-   - Split only for a real reason: independent features, separate releases or different reviewers.
+6. **One PR per development task. Don't open extra PRs for small changes.**
+   - Docs updates, CI changes the task needs, small fixes and review fixes go into the **same** branch/PR as the task, as separate commits.
+   - Open a new PR only for a separate main piece of work (for example the next module, M02, M03, …) or when the owner asks.
 7. Never claim something was pushed, opened or merged unless it actually was.
 
 **Naming** (module codes from `docs/MODULES.md`):
