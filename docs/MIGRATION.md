@@ -14,7 +14,7 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 | 2 | M03 Cart & wishlist | `routers/cart.py`, `routers/wishlist.py`, `services/cart_service.py` | **Done** (16 pytest tests; an 18-step cart/wishlist sequence identical to Django) |
 | 2 | M04 Checkout & orders | `routers/orders.py`, `services/order_service.py`, `services/email_service.py` | **Done** (16 pytest tests; an 8-step COD/history sequence identical to Django) |
 | 2 | M05 Payments (Razorpay) | `routers/payments.py`, `services/payment_service.py`, `schemas/payment.py` | **Done** (17 pytest tests; an 8-step create/verify sequence identical to Django with a mocked gateway; one real Razorpay test-mode order) |
-| 2 | M06 Administration | — | Not started |
+| 2 | M06 Administration | `routers/admin.py`, `services/admin_service.py`, `schemas/admin.py` | **Done** (17 pytest tests; a 27-step admin sequence identical to Django) |
 | 2 | Switch-over: React → FastAPI; delete `Backend/`; `alembic stamp 0001_baseline`; first migration replaces Django's 13 foreign keys with the `ON DELETE` rules in `app/models` (Django enforced them in Python) | — | Not started |
 | 3 | Next.js frontend replaces `src/` | — | Not started |
 
@@ -27,9 +27,9 @@ Layered: each layer only calls the one below it.
 | Folder | Responsibility | Files |
 |---|---|---|
 | `app/main.py` | Creates the app; registers routers, error handlers, CORS, `/media` | — |
-| `app/routers/` | HTTP endpoints only: read the request, call a service, return a schema | `auth`, `books`, `ai`, `cart`, `wishlist`, `orders`, `payments` |
-| `app/services/` | Business rules and database work | `auth_service`, `book_service`, `ai_service`, `cart_service`, `order_service`, `payment_service`, `email_service` |
-| `app/schemas/` | Input validation and the JSON shape of responses (DRF-compatible) | `user`, `book`, `cart`, `order`, `payment` |
+| `app/routers/` | HTTP endpoints only: read the request, call a service, return a schema | `auth`, `books`, `ai`, `cart`, `wishlist`, `orders`, `payments`, `admin` |
+| `app/services/` | Business rules and database work | `auth_service`, `book_service`, `ai_service`, `cart_service`, `order_service`, `payment_service`, `admin_service`, `email_service` |
+| `app/schemas/` | Input validation and the JSON shape of responses (DRF-compatible) | `user`, `book`, `cart`, `order`, `payment`, `admin` |
 | `app/models/` | SQLAlchemy models mapped onto Django's existing tables | `user`, `book`, `cart`, `order` |
 | `app/core/` | Settings, security (passwords, tokens, JWT), shared dependencies | `config`, `security`, `dependencies` |
 | `app/database/` | Engine, session, declarative base | `connection`, `base` |
@@ -38,8 +38,6 @@ Layered: each layer only calls the one below it.
 | `alembic/`, `alembic.ini` | Migrations: only the `0001_baseline` (no-op) until the switch-over | `env.py`, `versions/0001_baseline.py` |
 | `Dockerfile`, `.dockerignore` | Container image (non-root, tests excluded) | — |
 | `.env.example`, `README.md` | Settings template; how to run, test and build | — |
-
-**Added with its module** (not created empty): `routers/admin.py`, `services/admin_service.py` (M06).
 
 There is no `models/payment.py`: Razorpay fields live on `Order`.
 
@@ -98,4 +96,5 @@ Compatibility is pinned by `api/app/tests/test_compat.py`, using values generate
 - **Cart item order:** Django returns cart lines in no guaranteed order (its query has no ORDER BY, so the order can change after an update). FastAPI always returns them in the order they were added.
 
 - **Throttling** is in memory per process (login/register/reset: 10 per minute per IP). Move it to Redis before running several API processes.
+- **Category delete:** the database has no `ON DELETE` rules (Django enforces them in Python), so `admin_service.delete_category` does Django's cleanup explicitly: order items keep their history (`product` → NULL), and the deleted books' cart and wishlist rows are removed.
 - **Registration email failure** returns 503 and saves nothing. Django created the user, then deleted it; the result is the same.

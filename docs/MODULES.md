@@ -147,6 +147,8 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **Depends on:** every other module.
 
+**FastAPI port (done):** `api/app/routers/admin.py`, `services/admin_service.py`, `schemas/admin.py`, status email in `services/email_service.py`. Tests: `api/app/tests/test_admin.py`.
+
 **Note:** a second, overlapping product write API exists in `ProductViewSet` (staff-only). The admin UI uses `/api/admin/products/`.
 
 ## Shared code
