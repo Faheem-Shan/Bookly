@@ -42,7 +42,7 @@ Add Docker only when it pays off:
 
 ## CI/CD
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+`.github/workflows/ci.yml` runs once on every push, to any branch. A pull request shows the results for its head commit, so its checks are already done when it is opened:
 
 | Job | Steps |
 |---|---|

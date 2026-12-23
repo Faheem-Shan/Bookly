@@ -111,6 +111,8 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **Depends on:** Cart, Catalogue (stock), Accounts.
 
+**FastAPI port (done):** `api/app/orders.py` (address validation, COD checkout, history, checkout helpers shared with M05), `api/app/emails.py` (confirmation email). Tests: `api/tests/test_orders.py`.
+
 ## M05 — Payments (Razorpay)
 
 **Flow:**
