@@ -111,7 +111,9 @@ def create_items_and_deduct_stock(db, order, items):
 
 
 def cart_items_for_update(db, user):
-    cart = db.scalar(select(Cart).where(Cart.user_id == user.id))
+    """Lock the user's cart row first: a second, simultaneous checkout (double click) waits
+    here, then sees the already-emptied cart instead of placing a duplicate order."""
+    cart = db.scalar(select(Cart).where(Cart.user_id == user.id).with_for_update())
     if cart is None:
         raise ApiError(404, {"error": "Cart not found"})
     items = list(db.scalars(select(CartItem).where(CartItem.cart_id == cart.id).order_by(CartItem.id)))

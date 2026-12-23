@@ -125,6 +125,40 @@ def test_empty_cart_and_missing_cart(client, buyer, make_user, auth_headers):
     assert no_cart.status_code == 404 and no_cart.json() == {"error": "Cart not found"}
 
 
+def test_double_submit_places_one_order(client, buyer):
+    """Two checkouts in a row: the second finds the cart already emptied."""
+    from app.models import Order
+    first = client.post(COD, json={"shipping_address": VALID_ADDRESS}, headers=buyer["headers"])
+    second = client.post(COD, json={"shipping_address": VALID_ADDRESS}, headers=buyer["headers"])
+    assert first.status_code == 200 and second.json() == {"error": "Cart is empty"}
+    assert count(Order) == 1 and stock_of(buyer["book"]) == 3
+
+
+def test_concurrent_checkouts_cannot_duplicate_an_order(make_user, make_product, client, auth_headers):
+    """Real concurrency: two sessions race; the cart row lock lets exactly one order through."""
+    import threading
+    from app.models import Order
+    make_user("racer")
+    headers = auth_headers("racer")
+    book = make_product(title="Race", stock=10)
+    client.post("/api/cart/add/", json={"product_id": book.id, "quantity": 1}, headers=headers)
+    results, barrier = [], threading.Barrier(2)
+
+    def checkout():
+        from fastapi.testclient import TestClient
+        from app.main import app
+        local = TestClient(app)
+        barrier.wait()
+        results.append(local.post(COD, json={"shipping_address": VALID_ADDRESS}, headers=headers).status_code)
+
+    threads = [threading.Thread(target=checkout) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(results) == [200, 400] and count(Order) == 1 and stock_of(book) == 9
+
+
 def test_requires_auth(client):
     assert client.post(COD, json={"shipping_address": VALID_ADDRESS}).status_code == 401
     assert client.get("/api/orders/").status_code == 401
