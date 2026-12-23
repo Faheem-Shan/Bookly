@@ -11,6 +11,7 @@ Instructions for Claude when working on this project. Detailed references live i
 | Running locally, env vars | `docs/SETUP.md` |
 | Production, Docker, CI/CD | `docs/DEPLOYMENT.md` |
 | Coding and Git rules (for humans too) | `CONTRIBUTING.md` |
+| How to review a PR (passes, severity, note format) | `CODEX.md` |
 | Known bugs, open issues, test evidence | `.audit/BOOKSTORE_COMPLETE_QA_AUDIT_REPORT.md` |
 
 ## 1. Project overview
@@ -145,6 +146,7 @@ Repository: https://github.com/Faheem-Shan/Bookly (public, branch `main`). The o
 6. Check for regressions in neighbouring workflows (cart → checkout → orders → admin).
 7. Update the `docs/` file affected (API, database, modules).
 8. Give the summary from §4.
+9. **Reviewing a PR:** follow `CODEX.md` and post the review note on the PR, ending with the `Critical / Major / Minor / Info` counts. When the reviewer also wrote the change, mark it as a self-review.
 
 Never report a test as passing unless it was actually run.
 GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend checks on every push, so keep them passing.
