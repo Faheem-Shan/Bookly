@@ -4,8 +4,8 @@
 
 | Item | Status |
 |---|---|
-| Dockerfile / docker-compose | **None** in the local project or on GitHub (`Faheem-Shan/BOOKSTORE-1`) |
-| CI/CD pipeline | **None.** There is no `.gitlab-ci.yml` and no `.github/workflows/`, locally or on GitHub. |
+| Dockerfile / docker-compose | **None** in the local project or on GitHub (`Faheem-Shan/Bookly`) |
+| CI/CD pipeline | **GitHub Actions: `.github/workflows/ci.yml`** (tests + lint + build; no deployment stage yet). Both jobs were run in Linux containers before commit and passed. |
 | Hosting hints in code | `ALLOWED_HOSTS` always adds `.onrender.com`; `gunicorn` and `whitenoise` are in `requirements.txt`. This suggests Render was planned. No deployment config exists. |
 | Production readiness | **Not ready.** See the blockers below and `.audit/BOOKSTORE_COMPLETE_QA_AUDIT_REPORT.md` §12. |
 
@@ -40,40 +40,16 @@ Add Docker only when it pays off:
 - **Now (optional):** nothing. The single `docker run` for Redis in `docs/SETUP.md` is enough.
 - **At deployment / CI stage:** one `Backend/Dockerfile` (python-slim, `pip install -r requirements.txt`, gunicorn), plus a small `docker-compose.yml` with `db` (postgres), `redis`, `web` and `worker`. Don't containerise the frontend unless the host needs it; it is a static build.
 
-## CI/CD: recommended pipeline (not yet created)
+## CI/CD
 
-Keep it small: test, lint and build on every push. Add deployment later. Tests need PostgreSQL but **not** Redis, SMTP or Razorpay: `settings.py` switches automatically when running `manage.py test`.
+`.github/workflows/ci.yml` runs on every push and pull request:
 
-Example for GitLab (`.gitlab-ci.yml`). Adapt it to GitHub Actions if the project stays on GitHub:
+| Job | Steps |
+|---|---|
+| `backend` | Python 3.14 + a PostgreSQL 16 service → `pip install` → `manage.py check` → `makemigrations --check` → `manage.py test` |
+| `frontend` | Node 22 → `npm ci` → `npx eslint .` → `npm run build` |
 
-```yaml
-stages: [test]
-
-backend-tests:
-  stage: test
-  image: python:3.12
-  services: [postgres:16]
-  variables:
-    POSTGRES_DB: bookstore
-    POSTGRES_USER: bookstore
-    POSTGRES_PASSWORD: bookstore
-    DATABASE_URL: postgres://bookstore:bookstore@postgres:5432/bookstore
-    SECRET_KEY: ci-only-not-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
-    DEBUG: "False"
-  script:
-    - cd Backend
-    - pip install -r requirements.txt
-    - python manage.py check
-    - python manage.py makemigrations --check --dry-run
-    - python manage.py test
-
-frontend:
-  stage: test
-  image: node:22
-  script:
-    - npm ci
-    - npx eslint .
-    - npm run build
-```
-
-When should you add it? Add this test-only pipeline as soon as the project is under git: it is cheap and protects the audited fixes. Add the deploy stage, Docker images and environment secrets in the final deployment phase.
+- **Docker:** only used as GitHub's PostgreSQL service container. No Dockerfile is needed.
+- **Secrets:** none required. The workflow uses throwaway CI-only values; tests switch off Redis, SMTP and Razorpay automatically.
+- **Not included yet:** deployment, Docker images, production secrets. Add these in the final deployment phase.
+- **After the first green run:** in GitHub go to Settings → Branches and add a rule requiring both CI jobs to pass before merging into `main`.

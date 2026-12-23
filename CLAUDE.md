@@ -86,7 +86,7 @@ Bookstore/
 
 ## 4. Git / GitHub / GitLab workflow (very important)
 
-Repository: https://github.com/Faheem-Shan/BOOKSTORE-1 (public, branch `main`).
+Repository: https://github.com/Faheem-Shan/Bookly (public, branch `main`). The older `BOOKSTORE-1` repo is superseded.
 
 1. **Never push** to GitHub or GitLab, and never push branches or commits automatically.
 2. **Never connect, log in to, or authenticate** Git accounts or remotes.
@@ -120,6 +120,7 @@ Repository: https://github.com/Faheem-Shan/BOOKSTORE-1 (public, branch `main`).
 8. Give the summary from §4.
 
 Never report a test as passing unless it was actually run.
+GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend checks on every push, so keep them passing.
 
 ## 6. Database safety
 

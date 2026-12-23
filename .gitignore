@@ -25,3 +25,6 @@ dist-ssr
 
 # Office lock files (e.g. ~$report.xlsx while open in Excel)
 ~$*
+
+# Local environment files (use .env.example as the template)
+.env

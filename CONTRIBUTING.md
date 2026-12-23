@@ -23,7 +23,7 @@
 
 ## Git workflow
 
-- The repository is `https://github.com/Faheem-Shan/BOOKSTORE-1` (branch `main`).
+- The repository is `https://github.com/Faheem-Shan/Bookly` (branch `main`).
 - **Only the project owner pushes.** Tools and assistants never push, never authenticate remotes, and never open MRs/PRs without approval.
 - **Commits:** group related changes. One meaningful commit per logical change is better than many tiny ones. Message format:
 
