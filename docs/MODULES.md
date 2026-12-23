@@ -125,6 +125,8 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **Config:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
 
+**FastAPI port (done):** `api/app/routers/payments.py`, `services/payment_service.py` (HMAC signature, gateway cross-check, locked fulfilment, FAILED + refund log), `schemas/payment.py`. Tests: `api/app/tests/test_payments.py`.
+
 **Missing:**
 - **no webhook:** if the browser closes after payment, the order is never confirmed
 - **no refund integration**

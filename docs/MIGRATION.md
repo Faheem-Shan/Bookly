@@ -13,7 +13,7 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 | 2 | M02 Catalogue & discovery (incl. AI assistant) | `routers/books.py`, `routers/ai.py`, `services/book_service.py`, `services/ai_service.py` | **Done** (25 pytest tests; 16/16 responses identical to Django on the same data) |
 | 2 | M03 Cart & wishlist | `routers/cart.py`, `routers/wishlist.py`, `services/cart_service.py` | **Done** (16 pytest tests; an 18-step cart/wishlist sequence identical to Django) |
 | 2 | M04 Checkout & orders | `routers/orders.py`, `services/order_service.py`, `services/email_service.py` | **Done** (16 pytest tests; an 8-step COD/history sequence identical to Django) |
-| 2 | M05 Payments (Razorpay) | — | Not started |
+| 2 | M05 Payments (Razorpay) | `routers/payments.py`, `services/payment_service.py`, `schemas/payment.py` | **Done** (17 pytest tests; an 8-step create/verify sequence identical to Django with a mocked gateway; one real Razorpay test-mode order) |
 | 2 | M06 Administration | — | Not started |
 | 2 | Switch-over: React → FastAPI; delete `Backend/`; `alembic stamp 0001_baseline`; first migration replaces Django's 13 foreign keys with the `ON DELETE` rules in `app/models` (Django enforced them in Python) | — | Not started |
 | 3 | Next.js frontend replaces `src/` | — | Not started |
@@ -27,9 +27,9 @@ Layered: each layer only calls the one below it.
 | Folder | Responsibility | Files |
 |---|---|---|
 | `app/main.py` | Creates the app; registers routers, error handlers, CORS, `/media` | — |
-| `app/routers/` | HTTP endpoints only: read the request, call a service, return a schema | `auth`, `books`, `ai`, `cart`, `wishlist`, `orders` |
-| `app/services/` | Business rules and database work | `auth_service`, `book_service`, `ai_service`, `cart_service`, `order_service`, `email_service` |
-| `app/schemas/` | Input validation and the JSON shape of responses (DRF-compatible) | `user`, `book`, `cart`, `order` |
+| `app/routers/` | HTTP endpoints only: read the request, call a service, return a schema | `auth`, `books`, `ai`, `cart`, `wishlist`, `orders`, `payments` |
+| `app/services/` | Business rules and database work | `auth_service`, `book_service`, `ai_service`, `cart_service`, `order_service`, `payment_service`, `email_service` |
+| `app/schemas/` | Input validation and the JSON shape of responses (DRF-compatible) | `user`, `book`, `cart`, `order`, `payment` |
 | `app/models/` | SQLAlchemy models mapped onto Django's existing tables | `user`, `book`, `cart`, `order` |
 | `app/core/` | Settings, security (passwords, tokens, JWT), shared dependencies | `config`, `security`, `dependencies` |
 | `app/database/` | Engine, session, declarative base | `connection`, `base` |
@@ -39,9 +39,7 @@ Layered: each layer only calls the one below it.
 | `Dockerfile`, `.dockerignore` | Container image (non-root, tests excluded) | — |
 | `.env.example`, `README.md` | Settings template; how to run, test and build | — |
 
-**Added with their modules** (not created empty):
-- `routers/payments.py`, `services/payment_service.py`, `schemas/payment.py` (M05)
-- `routers/admin.py`, `services/admin_service.py` (M06)
+**Added with its module** (not created empty): `routers/admin.py`, `services/admin_service.py` (M06).
 
 There is no `models/payment.py`: Razorpay fields live on `Order`.
 
