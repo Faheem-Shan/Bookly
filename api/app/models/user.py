@@ -6,12 +6,10 @@ Django migration, or the two backends will disagree.
 """
 from datetime import datetime
 
-from decimal import Decimal
-
-from sqlalchemy import BigInteger, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Table, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .db import Base
+from ..database.base import Base
 
 
 class User(Base):
@@ -71,73 +69,3 @@ class BlacklistedToken(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     blacklisted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     token_id: Mapped[int] = mapped_column(ForeignKey("token_blacklist_outstandingtoken.id", ondelete="CASCADE"), unique=True)
-
-
-class Category(Base):
-    __tablename__ = "products_category"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
-class Product(Base):
-    __tablename__ = "products_product"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    category_id: Mapped[int] = mapped_column(ForeignKey("products_category.id", ondelete="CASCADE"))
-    title: Mapped[str] = mapped_column(String(200))
-    author: Mapped[str] = mapped_column(String(200))
-    description: Mapped[str] = mapped_column(Text)
-    price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
-    offer_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
-    stock: Mapped[int] = mapped_column(Integer, default=0)
-    popular: Mapped[bool] = mapped_column(Boolean, default=False)
-    image: Mapped[str | None] = mapped_column(String(100))  # path relative to MEDIA_ROOT, e.g. "products/x.jpg"
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
-
-    category: Mapped[Category] = relationship()
-
-    @property
-    def effective_price(self):
-        return self.offer_price or self.price
-
-
-class Cart(Base):
-    __tablename__ = "cart_cart"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("auth_user.id", ondelete="CASCADE"), unique=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-    items: Mapped[list["CartItem"]] = relationship(order_by="CartItem.id")
-
-
-class CartItem(Base):
-    __tablename__ = "cart_cartitem"
-    __table_args__ = (UniqueConstraint("cart_id", "product_id"),)
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    cart_id: Mapped[int] = mapped_column(ForeignKey("cart_cart.id", ondelete="CASCADE"))
-    product_id: Mapped[int] = mapped_column(ForeignKey("products_product.id", ondelete="CASCADE"))
-    quantity: Mapped[int] = mapped_column(Integer, default=1)
-
-    product: Mapped[Product] = relationship()
-
-
-wishlist_products = Table(
-    "wishlist_wishlist_products", Base.metadata,
-    Column("id", BigInteger, primary_key=True),
-    Column("wishlist_id", ForeignKey("wishlist_wishlist.id", ondelete="CASCADE")),
-    Column("product_id", ForeignKey("products_product.id", ondelete="CASCADE")),
-    UniqueConstraint("wishlist_id", "product_id"),
-)
-
-
-class Wishlist(Base):
-    __tablename__ = "wishlist_wishlist"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("auth_user.id", ondelete="CASCADE"), unique=True)
-

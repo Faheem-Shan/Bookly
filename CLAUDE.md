@@ -37,7 +37,9 @@ The frontend is at the repository root; the Django project is in `Backend/`. The
 Bookstore/
 ├── CLAUDE.md, README.md, CONTRIBUTING.md
 ├── .github/workflows/  ci.yml: GitHub Actions (backend tests, frontend lint + build)
-├── api/                FastAPI backend (migration from Django in progress; M01–M03 done) — see docs/MIGRATION.md
+├── api/                FastAPI backend (migration from Django in progress; M01–M04 done) — see docs/MIGRATION.md
+│   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/
+│   └── tests/          pytest (creates and drops <db>_api_test)
 ├── docs/                 Project documentation (see table above)
 ├── .audit/               QA audit report + tracker (evidence, issue IDs BUG-xxx)
 ├── index.html            Vite entry; loads Razorpay checkout.js
@@ -77,6 +79,7 @@ Bookstore/
   - checkout helpers in `orders/views.py`
   - `bookstore_backend/test_utils.py` in tests
 - Never hardcode backend URLs. Use `VITE_API_BASE_URL`.
+- **FastAPI (`api/`) layers:** endpoints only in `routers/`, business rules and database work in `services/`, request validation and response JSON in `schemas/`, tables in `models/`. Routers never query the database directly for business rules; services never build HTTP responses. Add a file to a layer only when a module needs it (no empty placeholders).
 - Put backend business rules (prices, totals, stock, permissions) on the server. The frontend only displays them.
 - Follow Django/DRF conventions:
   - serializers for validation

@@ -1,8 +1,9 @@
 """M01 Accounts & Authentication — the scenarios from Backend/accounts/tests.py, on FastAPI."""
 import re
 
-from app import config, emails
-from app.security import RESET_SALT, VERIFY_SALT, encode_uid, make_user_token
+from app.core import config
+from app.services import email_service as emails
+from app.core.security import RESET_SALT, VERIFY_SALT, encode_uid, make_user_token
 
 
 def _link_params(body):
@@ -10,7 +11,7 @@ def _link_params(body):
 
 
 def _db_user(username):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import User
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
@@ -19,7 +20,7 @@ def _db_user(username):
 
 
 def _set_blocked(username, value=True):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Profile, User
     from sqlalchemy import select
     with SessionLocal() as db:
@@ -244,7 +245,7 @@ def test_check_username(client, make_user):
 
 
 def test_login_is_throttled(client, monkeypatch):
-    from app import deps
+    from app.core import dependencies as deps
     monkeypatch.setattr(config, "THROTTLE_ENABLED", True)
     deps._hits.clear()
     statuses = [client.post("/api/auth/login/", json={"username": "x", "password": "y"}).status_code for _ in range(11)]

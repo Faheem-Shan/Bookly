@@ -9,7 +9,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-API_DIR = Path(__file__).resolve().parent.parent
+API_DIR = Path(__file__).resolve().parents[2]  # api/
 load_dotenv(API_DIR / ".env")
 load_dotenv(API_DIR.parent / "Backend" / ".env")  # does not override values already set
 

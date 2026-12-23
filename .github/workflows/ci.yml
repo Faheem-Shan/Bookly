@@ -3,9 +3,10 @@
 # when `manage.py test` runs (see TESTING block in Backend/bookstore_backend/settings.py).
 name: CI
 
+# Runs once per push (every branch). A PR's checks are the results for its head commit,
+# so they are already finished when the PR is opened; no second, duplicate run.
 on:
   push:
-  pull_request:
 
 jobs:
   backend:

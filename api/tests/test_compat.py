@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import jwt
 
-from app import security
+from app.core import security
 
 DJANGO_SECRET = "compat-test-secret-key-0123456789abcdefghijklmnopqrstuvwxyz"
 DJANGO_HASH = "pbkdf2_sha256$1000$fixedsalt1234567890ab$EUutBqLqb4CoAhJDe4a05/ZAn+MFrtSW18VzStBO+TU="

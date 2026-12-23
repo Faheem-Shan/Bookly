@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from app import config
+from app.core import config
 
 LIST = "/api/products/"
 

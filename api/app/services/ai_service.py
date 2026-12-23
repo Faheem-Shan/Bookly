@@ -1,4 +1,4 @@
-"""M02 AI book assistant: POST /api/ai/chat/ (port of Backend/ai_assistant/views.py).
+"""M02 AI book assistant rules (port of Backend/ai_assistant/views.py); endpoint in routers/ai.py.
 
 Catalogue questions (price limit, category, author, in stock, cheapest, "what books do
 you have") are answered straight from the database. Anything else goes to Gemini with
@@ -8,18 +8,15 @@ import logging
 import re
 from decimal import Decimal, InvalidOperation
 
-from fastapi import APIRouter, Body, Depends
 from sqlalchemy import and_, false, func, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import selectinload
 
-from . import config
-from .catalogue import EFFECTIVE_PRICE
-from .db import get_db
-from .deps import ApiError, get_optional_user, throttle
-from .models import Category, Product
+from ..core import config
+from ..models import Category, Product
+from ..utils.exceptions import ApiError
+from .book_service import EFFECTIVE_PRICE
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 BROAD_PHRASES = ("what books do you have", "what books are available", "show me your books",
                  "show all books", "what categories do you have", "which categories do you have", "your catalogue")
@@ -82,8 +79,8 @@ def _price(product):
     return f"{product.offer_price or product.price:.2f}"
 
 
-@router.post("/chat/", dependencies=[Depends(throttle("ai"))])
-def chat(payload: dict = Body(default={}), db: Session = Depends(get_db), user=Depends(get_optional_user)):
+def answer(db, payload):
+    """Return the assistant's answer text for a chat request body, or raise a 400/502/503."""
     message = payload.get("message").strip() if isinstance(payload.get("message"), str) else ""
     if not message:
         raise ApiError(400, {"error": "Message is required."})
@@ -99,12 +96,12 @@ def chat(payload: dict = Body(default={}), db: Session = Depends(get_db), user=D
 
     if q["broad"] or q["structured"]:
         if q["structured"] and not products:
-            return {"answer": "I could not find books matching those filters."}
+            return "I could not find books matching those filters."
         all_categories = list(db.scalars(select(Category.name).join(Product)
                                          .where(Product.is_deleted.is_(False)).distinct().order_by(Category.name)))
         if q["category_question"] and not q["structured"]:
             names = ", ".join(all_categories) if all_categories else "No categories are available right now."
-            return {"answer": f"Our book categories are: {names}."}
+            return f"Our book categories are: {names}."
 
         lines = [f"{i}. {p.title} by {p.author} (INR {_price(p)}, {p.stock} in stock)" for i, p in enumerate(products, 1)]
         if q["structured"]:
@@ -116,9 +113,9 @@ def chat(payload: dict = Body(default={}), db: Session = Depends(get_db), user=D
         answer = heading + ("\n".join(lines) if lines else "No books are available right now.")
         if total > len(products):
             answer += f"\n\nShowing the first {len(products)} books."
-        return {"answer": answer}
+        return answer
 
-    return {"answer": _ask_gemini(message, products, payload.get("history"))}
+    return _ask_gemini(message, products, payload.get("history"))
 
 
 def _ask_gemini(message, products, history):

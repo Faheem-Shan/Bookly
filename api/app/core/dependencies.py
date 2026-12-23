@@ -1,27 +1,15 @@
-"""Request dependencies: the current user and simple rate limiting."""
+"""Request dependencies: the current user, staff check and simple rate limiting."""
 import time
 from collections import defaultdict, deque
 
 from fastapi import Depends, Request
-from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from ..database.connection import get_db
+from ..models import User
+from ..utils.exceptions import ApiError
 from . import config
-from .db import get_db
-from .models import User
 from .security import TokenError, decode_jwt
-
-
-class ApiError(Exception):
-    """Raised anywhere in a request; rendered as JSON with the given status (see main.py)."""
-
-    def __init__(self, status_code, body):
-        self.status_code = status_code
-        self.body = body
-
-
-def error_response(exc: ApiError):
-    return JSONResponse(status_code=exc.status_code, content=exc.body)
 
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
@@ -49,6 +37,26 @@ def get_optional_user(request: Request, db: Session = Depends(get_db)):
     if not request.headers.get("Authorization"):
         return None
     return get_current_user(request, db)
+
+
+async def read_payload(request: Request):
+    """JSON or multipart body as a plain dict (file uploads stay UploadFile objects)."""
+    if request.headers.get("content-type", "").startswith(("multipart/form-data", "application/x-www-form-urlencoded")):
+        form = await request.form()
+        return dict(form)
+    try:
+        body = await request.json()
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def require_staff(user):
+    """Same as DRF's IsAdminUser for a user that may be None (public endpoints)."""
+    if user is None:
+        raise ApiError(401, {"detail": "Authentication credentials were not provided."})
+    if not user.is_staff:
+        raise ApiError(403, {"detail": "You do not have permission to perform this action."})
 
 
 # ── Rate limiting ────────────────────────────────────────────────────────────

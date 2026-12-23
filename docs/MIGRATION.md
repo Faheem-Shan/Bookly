@@ -9,14 +9,56 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 
 | Phase | Module | FastAPI code | Status |
 |---|---|---|---|
-| 1 | M01 Accounts & authentication | `api/app/auth.py`, `security.py`, `deps.py`, `emails.py` | **Done** (35 pytest tests) |
-| 2 | M02 Catalogue & discovery (incl. AI assistant) | `api/app/catalogue.py`, `assistant.py` | **Done** (25 pytest tests; 16/16 responses identical to Django on the same data) |
-| 2 | M03 Cart & wishlist | `api/app/shopping.py` | **Done** (16 pytest tests; an 18-step cart/wishlist sequence identical to Django) |
-| 2 | M04 Checkout & orders | — | Not started |
+| 1 | M01 Accounts & authentication | `routers/auth.py`, `services/auth_service.py`, `core/security.py` | **Done** (35 pytest tests) |
+| 2 | M02 Catalogue & discovery (incl. AI assistant) | `routers/books.py`, `routers/ai.py`, `services/book_service.py`, `services/ai_service.py` | **Done** (25 pytest tests; 16/16 responses identical to Django on the same data) |
+| 2 | M03 Cart & wishlist | `routers/cart.py`, `routers/wishlist.py`, `services/cart_service.py` | **Done** (16 pytest tests; an 18-step cart/wishlist sequence identical to Django) |
+| 2 | M04 Checkout & orders | `routers/orders.py`, `services/order_service.py`, `services/email_service.py` | **Done** (16 pytest tests; an 8-step COD/history sequence identical to Django) |
 | 2 | M05 Payments (Razorpay) | — | Not started |
 | 2 | M06 Administration | — | Not started |
 | 2 | Switch-over: React → FastAPI; delete `Backend/`; Alembic baseline | — | Not started |
 | 3 | Next.js frontend replaces `src/` | — | Not started |
+
+All paths above are under `api/app/`.
+
+## FastAPI folder structure (`api/`)
+
+Layered: each layer only calls the one below it.
+
+| Folder | Responsibility | Files |
+|---|---|---|
+| `app/main.py` | Creates the app; registers routers, error handlers, CORS, `/media` | — |
+| `app/routers/` | HTTP endpoints only: read the request, call a service, return a schema | `auth`, `books`, `ai`, `cart`, `wishlist`, `orders` |
+| `app/services/` | Business rules and database work | `auth_service`, `book_service`, `ai_service`, `cart_service`, `order_service`, `email_service` |
+| `app/schemas/` | Input validation and the JSON shape of responses (DRF-compatible) | `user`, `book`, `cart`, `order` |
+| `app/models/` | SQLAlchemy models mapped onto Django's existing tables | `user`, `book`, `cart`, `order` |
+| `app/core/` | Settings, security (passwords, tokens, JWT), shared dependencies | `config`, `security`, `dependencies` |
+| `app/database/` | Engine, session, declarative base | `connection`, `base` |
+| `app/utils/` | `ApiError` and formatting helpers | `exceptions`, `helpers` |
+| `tests/` | pytest suite (isolated `<db>_api_test` database) | one file per module + `test_compat.py` |
+
+**Added later, when needed** (not created empty):
+- `routers/payments.py` + `services/payment_service.py` (M05)
+- `routers/admin.py` + `services/admin_service.py` (M06)
+- `alembic/` (at the switch-over, when FastAPI takes over the schema)
+- `Dockerfile` (deployment phase)
+
+There is no `models/payment.py`: Razorpay fields live on `Order`. At the switch-over `Backend/` (Django) is deleted and `api/` can be renamed to `backend/`.
+
+**Request bodies** are read as plain dicts and validated in `schemas/`, not as Pydantic models. This is deliberate: the API must return Django REST framework's exact 400 error shapes, which the React (later Next.js) app relies on. Pydantic request models can be adopted after the switch-over if the frontend is updated at the same time.
+
+## Planned Next.js structure (phase 3)
+
+Phase 3 ports the existing pages 1:1 first (same look, same URLs such as `/shop`, `/product/<slug>`, `/my-orders`), then improves the design in follow-up PRs. Planned layout, with only folders the app needs:
+
+| Folder | Holds | From today's `src/` |
+|---|---|---|
+| `app/` | Routes and layouts: `/`, `shop`, `shop/[category]`, `product/[slug]`, `cart`, `address`, `payment`, `my-orders`, `wishlist`, `profile`, `contact`, auth pages (`login`, `signup`, `forgot-password`, `reset-password`, `verify-email`), `admin/*` | `pages/`, `Admin/`, `App.jsx` routes |
+| `components/` | `layout/` (Header, Footer, Navbar), `books/` (Item, Categories, Hero), `cart/` (CartTotal), `admin/` (Sidebar, Layout), `common/` (Title, ProtectedRoute, BookAssistant) | `components/`, `Admin/AdminSidebar.jsx` |
+| `services/` | `api.ts` (the axios client with token refresh) + one file per area (`auth`, `book`, `cart`, `order`, `payment`, `admin`) | `api/axios.js` + calls now inline in pages |
+| `context/` | `AuthContext`, `CartContext` | `context/` |
+| `lib/`, `utils/` | `media.ts` (image URLs), `slug.ts` (book links) | `utils/` |
+| `types/` | Only if TypeScript is adopted (decision for phase 3) | — |
+| `hooks/` | Only when a hook is shared by several pages | — |
 
 ## How the two backends coexist
 
@@ -29,7 +71,7 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 | JWT | simplejwt: HS256, claims `token_type`, `exp`, `iat`, `jti`, `user_id` (string) | the same. Tokens from either backend work on the other. |
 | Refresh blacklist | `token_blacklist_*` tables | the same tables, so logging out on one backend revokes on both |
 | Reset / verification links | `PasswordResetTokenGenerator` (+ verification salt) | the same algorithm, so a link emailed by either backend works on either |
-| Emails | Celery + Redis | sent directly over SMTP during the request; no Redis needed |
+| Emails | Celery + Redis | sent over SMTP: verification during the request; reset and order confirmation after the response (FastAPI background task). No Redis needed |
 | Book covers | `Backend/media/` served at `/media/` | the same folder (`MEDIA_ROOT`), served at `/media/`; uploads use Django's naming rule |
 
 Compatibility is pinned by `api/tests/test_compat.py`, using values generated by Django, and was checked live on 2026-12-23: FastAPI logged in a Django-created user, and each backend accepted the other's access token.
@@ -51,6 +93,8 @@ Compatibility is pinned by `api/tests/test_compat.py`, using values generated by
 | Phase 3 | the frontend job builds Next.js; same check name |
 
 ## Known differences (intentional)
+
+- **Cart item order:** Django returns cart lines in no guaranteed order (its query has no ORDER BY, so the order can change after an update). FastAPI always returns them in the order they were added.
 
 - **Throttling** is in memory per process (login/register/reset: 10 per minute per IP). Move it to Redis before running several API processes.
 - **Registration email failure** returns 503 and saves nothing. Django created the user, then deleted it; the result is the same.
