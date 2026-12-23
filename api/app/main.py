@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import assistant, auth, catalogue, config
+from . import assistant, auth, catalogue, config, shopping
 from .deps import ApiError, error_response
 
 app = FastAPI(title="Bookly API", version="0.1.0")
@@ -33,6 +33,8 @@ def handle_bad_body(request: Request, exc: RequestValidationError):
 app.include_router(auth.router)
 app.include_router(catalogue.router)
 app.include_router(assistant.router)
+app.include_router(shopping.cart_router)
+app.include_router(shopping.wishlist_router)
 
 # Book covers (same folder as Django's MEDIA_ROOT)
 app.mount(config.MEDIA_URL.rstrip("/"), StaticFiles(directory=config.MEDIA_ROOT, check_dir=False), name="media")

@@ -68,7 +68,8 @@ def clean_tables(test_database):
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "TRUNCATE token_blacklist_blacklistedtoken, token_blacklist_outstandingtoken, "
-            "accounts_profile, auth_user, products_product, products_category RESTART IDENTITY CASCADE")
+            "accounts_profile, auth_user, products_product, products_category, cart_cartitem, cart_cart, "
+            "wishlist_wishlist_products, wishlist_wishlist RESTART IDENTITY CASCADE")
 
 
 @pytest.fixture

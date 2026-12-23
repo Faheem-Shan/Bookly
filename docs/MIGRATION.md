@@ -11,7 +11,7 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 |---|---|---|---|
 | 1 | M01 Accounts & authentication | `api/app/auth.py`, `security.py`, `deps.py`, `emails.py` | **Done** (35 pytest tests) |
 | 2 | M02 Catalogue & discovery (incl. AI assistant) | `api/app/catalogue.py`, `assistant.py` | **Done** (25 pytest tests; 16/16 responses identical to Django on the same data) |
-| 2 | M03 Cart & wishlist | — | Not started |
+| 2 | M03 Cart & wishlist | `api/app/shopping.py` | **Done** (16 pytest tests; an 18-step cart/wishlist sequence identical to Django) |
 | 2 | M04 Checkout & orders | — | Not started |
 | 2 | M05 Payments (Razorpay) | — | Not started |
 | 2 | M06 Administration | — | Not started |

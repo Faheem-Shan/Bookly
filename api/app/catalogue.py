@@ -39,10 +39,12 @@ def _money(value):
 
 
 def media_url(request, path):
-    """Absolute URL of an uploaded file, like DRF's ImageField with a request in context."""
+    """URL of an uploaded file, like DRF's ImageField: absolute when a request is given
+    (views with request context), relative "/media/..." otherwise (cart, wishlist)."""
     if not path:
         return None
-    return str(request.base_url).rstrip("/") + config.MEDIA_URL + path
+    relative = config.MEDIA_URL + path
+    return str(request.base_url).rstrip("/") + relative if request is not None else relative
 
 
 def product_json(request, product):

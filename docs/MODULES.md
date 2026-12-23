@@ -89,6 +89,8 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 
 **Depends on:** Catalogue.
 
+**FastAPI port (done):** `api/app/shopping.py` (cart and wishlist, row locking, BUG-012 rollback). Tests: `api/tests/test_shopping.py`.
+
 ## M04 — Checkout & Orders
 
 **Does:**
