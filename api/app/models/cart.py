@@ -33,8 +33,8 @@ class CartItem(Base):
 wishlist_products = Table(
     "wishlist_wishlist_products", Base.metadata,
     Column("id", BigInteger, primary_key=True),
-    Column("wishlist_id", ForeignKey("wishlist_wishlist.id", ondelete="CASCADE")),
-    Column("product_id", ForeignKey("products_product.id", ondelete="CASCADE")),
+    Column("wishlist_id", ForeignKey("wishlist_wishlist.id", ondelete="CASCADE"), nullable=False),
+    Column("product_id", ForeignKey("products_product.id", ondelete="CASCADE"), nullable=False),
     UniqueConstraint("wishlist_id", "product_id"),
 )
 

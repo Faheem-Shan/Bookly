@@ -12,7 +12,7 @@ import psycopg2
 import pytest
 from dotenv import dotenv_values
 
-API_DIR = Path(__file__).resolve().parent.parent
+API_DIR = Path(__file__).resolve().parents[2]  # api/
 
 
 def _base_database_url():

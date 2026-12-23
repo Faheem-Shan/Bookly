@@ -7,6 +7,7 @@ python-dotenv==1.2.4
 email-validator==2.4.0
 python-multipart==0.0.37
 pillow==13.0.0
+alembic==1.20.1
 # AI book assistant (same versions as Backend/)
 langchain-core==1.6.5
 langchain-google-genai==4.4.0

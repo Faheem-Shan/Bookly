@@ -38,8 +38,9 @@ Bookstore/
 ├── CLAUDE.md, README.md, CONTRIBUTING.md
 ├── .github/workflows/  ci.yml: GitHub Actions (backend tests, frontend lint + build)
 ├── api/                FastAPI backend (migration from Django in progress; M01–M04 done) — see docs/MIGRATION.md
-│   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/
-│   └── tests/          pytest (creates and drops <db>_api_test)
+│   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/ (pytest)
+│   ├── alembic/        migrations (baseline only until Django is removed: never upgrade a real DB yet)
+│   └── Dockerfile, .env.example, README.md
 ├── docs/                 Project documentation (see table above)
 ├── .audit/               QA audit report + tracker (evidence, issue IDs BUG-xxx)
 ├── index.html            Vite entry; loads Razorpay checkout.js
