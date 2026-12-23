@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timezone
 
 from email_validator import EmailNotValidError, validate_email
-from fastapi import APIRouter, Body, Depends, Response
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -146,7 +146,10 @@ def login(payload: dict = Body(default={}), db: Session = Depends(get_db)):
         raise ApiError(400, {"success": False, "message": "Username and password are required"})
 
     user = db.scalar(select(User).where(User.username == username))
-    if user is None or not verify_password(password, user.password):
+    if user is None:
+        hash_password(password)  # same work as a real check, so timing doesn't reveal which usernames exist
+        raise ApiError(401, {"success": False, "message": "Invalid credentials"})
+    if not verify_password(password, user.password):
         raise ApiError(401, {"success": False, "message": "Invalid credentials"})
     if not user.is_active:
         raise ApiError(403, {"success": False, "message": "Please verify your email address before logging in."})
@@ -218,16 +221,20 @@ def check_username(username: str = "", db: Session = Depends(get_db)):
 
 
 @router.post("/forgot-password/", dependencies=[Depends(throttle("auth"))])
-def forgot_password(payload: dict = Body(default={}), db: Session = Depends(get_db)):
+def forgot_password(background: BackgroundTasks, payload: dict = Body(default={}), db: Session = Depends(get_db)):
     email = _text(payload, "email")
     user = db.scalar(select(User).where(func.lower(User.email) == email.lower()).order_by(User.id)) if email else None
     if user:
-        try:
-            emails.send_password_reset_email(user, encode_uid(user.id), make_user_token(user, RESET_SALT))
-        except Exception:
-            # Same generic answer either way, so nobody can tell which emails are registered
-            logger.exception("Password reset email could not be sent for user %s", user.id)
+        # Sent after the response, so response time doesn't reveal which emails are registered
+        background.add_task(_send_reset_email, user, encode_uid(user.id), make_user_token(user, RESET_SALT))
     return {"message": "If an account exists with this email, a reset link has been sent."}
+
+
+def _send_reset_email(user, uid, token):
+    try:
+        emails.send_password_reset_email(user, uid, token)
+    except Exception:
+        logger.exception("Password reset email could not be sent for user %s", user.id)
 
 
 def _user_from_uid(db, uidb64):
