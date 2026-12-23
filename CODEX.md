@@ -111,7 +111,8 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 - One commit does one thing.
 - `package-lock.json` changes together with `package.json`.
 - The PR targets `main`, which only the owner merges.
-- `.github/workflows/` is changed only by a `ci` PR.
+- A change to `.github/workflows/` must serve the PR's task and be named in the description, as its own `ci:` commit.
+- Small related changes (docs, CI, fixes) belong in the task's PR, not in separate PRs (`CLAUDE.md` §4 rule 6).
 
 **Pass 2 — API contract**
 - Request and response shapes match `docs/API.md`, or `docs/API.md` is updated in the same PR.

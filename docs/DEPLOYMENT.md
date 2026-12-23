@@ -47,6 +47,7 @@ Add Docker only when it pays off:
 | Job | Steps |
 |---|---|
 | `backend` | Python 3.14 + a PostgreSQL 16 service → `pip install` → `manage.py check` → `makemigrations --check` → `manage.py test` |
+| `api` | Python 3.14 + a PostgreSQL 16 service → `pip install -r api/requirements.txt` → `python -m pytest` |
 | `frontend` | Node 22 → `npm ci` → `npx eslint .` → `npm run build` |
 
 - **Docker:** only used as GitHub's PostgreSQL service container. No Dockerfile is needed.

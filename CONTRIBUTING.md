@@ -24,7 +24,7 @@
 ## Git workflow
 
 - **Repository:** `https://github.com/Faheem-Shan/Bookly`. Keep `main` stable.
-- **CI** (`.github/workflows/ci.yml`) runs `Backend (Django tests)` and `Frontend (lint + build)` on every push and pull request. Branch protection, which would block a merge while CI is red, is **not enabled yet**. Until it is, check that both jobs are green before merging.
+- **CI** (`.github/workflows/ci.yml`) runs `Backend (Django tests)` and `Frontend (lint + build)` on every push and pull request. Branch protection on `main` is **active**: direct pushes and force pushes are blocked, every change needs a pull request, and both jobs must pass before merging.
 - **Never commit directly to `main`.** Every change goes through a branch and a pull request, which the owner reviews and merges. Assistants may push feature branches and prepare PRs, but never push to `main` and never merge.
 - **Naming** (module codes M01–M06 are listed in `CLAUDE.md` §4 and `docs/MODULES.md`):
 
@@ -35,7 +35,7 @@
 
   - **Types:** `feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `test`.
   - **Scopes:** `M01`–`M06`, `repo`, `deps`, `ci`.
-- **PR size:** group related changes from one development cycle into one PR. Split only for independent features, separate releases or different reviewers. PR numbers are assigned by GitHub.
+- **PR size:** one PR per development task. Docs, CI changes the task needs, small fixes and review fixes go into the same PR as separate commits. Open a new PR only for a separate main piece of work (for example the next module). PR numbers are assigned by GitHub.
 - **Every PR description includes:** a summary, the module(s) and files affected, linked issue IDs (`BUG-xxx` from `.audit/`), tests run with results, and any migration or deployment notes. CI must be green before merging.
 
 ## Line endings
