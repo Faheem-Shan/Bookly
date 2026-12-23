@@ -34,6 +34,7 @@ The frontend is at the repository root; the Django project is in `Backend/`. The
 ```
 Bookstore/
 ├── CLAUDE.md, README.md, CONTRIBUTING.md
+├── .github/workflows/  ci.yml: GitHub Actions (backend tests, frontend lint + build)
 ├── docs/                 Project documentation (see table above)
 ├── .audit/               QA audit report + tracker (evidence, issue IDs BUG-xxx)
 ├── index.html            Vite entry; loads Razorpay checkout.js

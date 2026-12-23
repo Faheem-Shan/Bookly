@@ -23,7 +23,8 @@
 
 ## Git workflow
 
-- **Repository:** `https://github.com/Faheem-Shan/Bookly`. `main` is always stable and protected by CI.
+- **Repository:** `https://github.com/Faheem-Shan/Bookly`. Keep `main` stable.
+- **CI** (`.github/workflows/ci.yml`) runs `Backend (Django tests)` and `Frontend (lint + build)` on every push and pull request. Branch protection, which would block a merge while CI is red, is **not enabled yet**. Until it is, check that both jobs are green before merging.
 - **Never commit directly to `main`.** Every change goes through a branch and a pull request, which the owner reviews and merges. Assistants may push feature branches and prepare PRs, but never push to `main` and never merge.
 - **Naming** (module codes M01–M06 are listed in `CLAUDE.md` §4 and `docs/MODULES.md`):
 
