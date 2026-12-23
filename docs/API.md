@@ -1,6 +1,6 @@
 # API reference
 
-- **Two backends (migration in progress, `docs/MIGRATION.md`):** Django on port 8000 serves everything below. FastAPI (`api/`, port 8001) serves the same `/api/auth/*` endpoints with identical requests and responses.
+- **Two backends (migration in progress, `docs/MIGRATION.md`):** Django on port 8000 serves everything below. FastAPI (`api/`, port 8001) serves the same `/api/auth/*`, `/api/products/*` and `/api/ai/chat/` endpoints with identical requests and responses.
 - **Base URL:** `http://127.0.0.1:8000/api/` in development (frontend: `VITE_API_BASE_URL`).
 - **Format:** JSON. Product create/update with an image uses `multipart/form-data`.
 - **Auth:** send `Authorization: Bearer <access>`. Unless marked *Public*, an endpoint needs a logged-in user.

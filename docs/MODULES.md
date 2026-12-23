@@ -73,6 +73,8 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 - `ProductDetails.jsx`: `/product/:slug-id`
 - `Item.jsx`: book card
 
+**FastAPI port (done):** `api/app/catalogue.py` (books, categories, filters, staff writes, image upload), `api/app/assistant.py` (AI chat). Tests: `api/tests/test_catalogue.py`.
+
 **Incomplete:** the home-page category tiles (`Categories.jsx`) come from the static list in `assets/data.jsx`, not from the API.
 
 ## M03 — Cart & Wishlist
