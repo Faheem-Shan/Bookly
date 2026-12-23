@@ -30,6 +30,8 @@ os.environ.setdefault("SECRET_KEY", "test-only-secret-key-0123456789abcdefghijkl
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["THROTTLE_ENABLED"] = "False"
 os.environ["PASSWORD_ITERATIONS"] = "1000"  # fast hashing in tests only
+os.environ["RAZORPAY_KEY_ID"] = "rzp_test_dummy"  # the gateway is always mocked in tests
+os.environ["RAZORPAY_KEY_SECRET"] = "test_secret_for_unit_tests"
 os.environ["FRONTEND_BASE_URL"] = "http://localhost:5173"
 os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="bookly-test-media-")  # uploads never touch Backend/media
 
