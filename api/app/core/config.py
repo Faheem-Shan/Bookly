@@ -53,5 +53,9 @@ MEDIA_URL = "/media/"
 
 PAGE_SIZE = 8  # same as Django REST framework's PAGE_SIZE
 
+# Razorpay (test keys locally); the same variables Django uses
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
