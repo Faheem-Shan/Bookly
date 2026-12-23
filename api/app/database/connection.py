@@ -1,7 +1,8 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
-from . import config
+from ..core import config
+
 
 def _sqlalchemy_url(url):
     """Django-style postgres:// URL -> SQLAlchemy URL using psycopg2 (the driver Django uses)."""
@@ -13,10 +14,6 @@ def _sqlalchemy_url(url):
 
 engine = create_engine(_sqlalchemy_url(config.DATABASE_URL), pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-
-
-class Base(DeclarativeBase):
-    pass
 
 
 def get_db():

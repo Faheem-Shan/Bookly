@@ -20,7 +20,7 @@ def items(client, headers):
 
 
 def cart_rows():
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import CartItem
     with SessionLocal() as db:
         return db.scalar(select(func.count()).select_from(CartItem))
@@ -111,7 +111,7 @@ def test_carts_are_isolated_per_user(client, shopper, make_user, auth_headers, m
 
 
 def test_cart_read_query_count_does_not_grow_with_items(client, shopper, make_product):
-    from app.db import engine
+    from app.database.connection import engine
     for i in range(6):
         add(client, shopper, make_product(title=f"B{i}").id)
     statements = []
@@ -148,7 +148,7 @@ def test_wishlist_invalid_product_id_400(client, shopper):
 
 
 def test_deleted_product_cannot_be_added_and_is_hidden(client, shopper, make_product):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Product
     gone = make_product(title="Gone", is_deleted=True)
     assert client.post("/api/wishlist/add/", json={"product_id": gone.id}, headers=shopper).status_code == 404

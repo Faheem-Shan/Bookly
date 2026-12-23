@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import func, select
 
-from app import emails
+from app.services import email_service as emails
 
 VALID_ADDRESS = {
     "full_name": "Asha Reader", "phone": "9876543210", "address_line1": "12 Library Road",
@@ -25,13 +25,13 @@ def buyer(make_user, auth_headers, make_product, client):
 
 
 def db_get(model, **where):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     with SessionLocal() as db:
         return db.scalar(select(model).filter_by(**where))
 
 
 def count(model):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     with SessionLocal() as db:
         return db.scalar(select(func.count()).select_from(model))
 
@@ -97,7 +97,7 @@ def test_phone_with_country_code_is_normalised(client, buyer):
 
 
 def test_insufficient_stock_rolls_back(client, buyer):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Order, Product
     with SessionLocal() as db:
         db.get(Product, buyer["book"].id).stock = 1
@@ -108,7 +108,7 @@ def test_insufficient_stock_rolls_back(client, buyer):
 
 
 def test_deleted_product_cannot_be_checked_out(client, buyer):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Product
     with SessionLocal() as db:
         db.get(Product, buyer["book"].id).is_deleted = True
@@ -172,7 +172,7 @@ def test_confirmation_email_escapes_user_input(client, buyer):
 # ── Order history ────────────────────────────────────────────────────────────
 
 def test_history_lists_only_own_real_orders(client, buyer, make_user, make_product):
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Order, User
     client.post(COD, json={"shipping_address": VALID_ADDRESS}, headers=buyer["headers"])
     with SessionLocal() as db:

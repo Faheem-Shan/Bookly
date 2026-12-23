@@ -5,7 +5,7 @@ import re
 import smtplib
 from email.message import EmailMessage
 
-from . import config
+from ..core import config
 
 logger = logging.getLogger(__name__)
 outbox = []  # filled instead of sending when EMAIL_BACKEND=memory (tests)

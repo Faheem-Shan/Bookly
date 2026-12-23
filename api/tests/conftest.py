@@ -49,8 +49,9 @@ def test_database():
         cur.execute(f'DROP DATABASE IF EXISTS "{TEST_DB}"')
         cur.execute(f'CREATE DATABASE "{TEST_DB}"')
 
-    from app.db import Base, engine
-    from app import models  # noqa: F401  (registers the tables)
+    from app.database.base import Base
+    from app.database.connection import engine
+    import app.models  # noqa: F401  (registers the tables)
     Base.metadata.create_all(engine)
     yield
     engine.dispose()
@@ -61,8 +62,8 @@ def test_database():
 
 @pytest.fixture(autouse=True)
 def clean_tables(test_database):
-    from app.db import engine
-    from app import emails
+    from app.database.connection import engine
+    from app.services import email_service as emails
     yield
     emails.outbox.clear()
     with engine.begin() as connection:
@@ -83,9 +84,9 @@ def client():
 def make_user():
     """Create a user directly in the database (active by default)."""
     from datetime import datetime, timezone
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Profile, User
-    from app.security import hash_password
+    from app.core.security import hash_password
 
     def _make(username="reader", password="Str0ng!Passw0rd", email=None, is_active=True,
               is_staff=False, blocked=False):
@@ -120,7 +121,7 @@ def auth_headers(login):
 @pytest.fixture
 def make_category():
     from datetime import datetime, timezone
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Category
 
     def _make(name="Fiction"):
@@ -139,7 +140,7 @@ def make_product(make_category):
     from datetime import datetime, timezone
     from decimal import Decimal
     from sqlalchemy import select
-    from app.db import SessionLocal
+    from app.database.connection import SessionLocal
     from app.models import Category, Product
 
     def _make(category=None, title="Dracula", price="350.00", offer_price=None, stock=10, **extra):
