@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaMoneyBillWave, FaShieldAlt, FaTruck } from "react-icons/fa";
 import { getBooks } from "@/services/book.service";
 import Item from "@/components/books/Item";
 import Hero from "@/components/books/Hero";
@@ -19,7 +19,8 @@ export default function HomePage() {
 
     const fetchFeatured = async () => {
       try {
-        const data = await getBooks();
+        // Newest books that are in stock: sold-out covers make the home page look broken
+        const data = await getBooks({ in_stock: "true" });
         setBooks(data.results || []);
       } catch (err) {
         console.error("Failed to load featured books", err);
@@ -47,6 +48,27 @@ export default function HomePage() {
   return (
     <section className="bg-slate-50/40 min-h-screen">
       <Hero books={popularBooks} loading={popularLoading} />
+
+      {/* What every order gets (the ₹499 rule mirrors backend/app/services/order_service.py) */}
+      <div className="max-padd-container mt-6">
+        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { icon: FaTruck, title: "Free delivery", text: "On orders of ₹499 or more" },
+            { icon: FaMoneyBillWave, title: "Cash on Delivery", text: "Pay when your books arrive" },
+            { icon: FaShieldAlt, title: "Secure payments", text: "UPI, cards and netbanking via Razorpay" },
+          ].map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <Icon className="text-base" />
+              </span>
+              <span>
+                <span className="block text-sm font-bold text-slate-900">{title}</span>
+                <span className="block text-xs text-slate-500">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="max-padd-container py-10">
         <Categories />

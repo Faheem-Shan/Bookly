@@ -24,6 +24,9 @@ export interface LoginResponse {
 export interface Category {
   id: number;
   name: string;
+  // Public category list only (not the admin list): in-stock books and a cover for the home tiles
+  book_count?: number;
+  cover?: string | null;
 }
 
 export interface Book {

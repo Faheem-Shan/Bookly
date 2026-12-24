@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from 'react';
 import bg from "@/assets/images/bg.jpg";
 import bgHero from "@/assets/images/bg-hero.png";
@@ -68,6 +69,24 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
                     }`}
                   />
                 ))}
+
+                {/* Headline and first step for a new visitor, over a dark fade so it stays readable */}
+                <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent px-6 pb-16 pt-24 sm:px-10">
+                  <h1 className="max-w-xl text-3xl font-bold leading-tight text-white sm:text-4xl">
+                    Find your next favourite book
+                  </h1>
+                  <p className="mt-2 max-w-md text-sm text-white/80 sm:text-base">
+                    Classics, regional favourites and comics, delivered to your door.
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <Link href="/shop" className="rounded-full bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-blue-700">
+                      Shop now
+                    </Link>
+                    <a href="#categories" className="rounded-full bg-white/15 px-6 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 backdrop-blur-sm transition hover:bg-white/25">
+                      Browse categories
+                    </a>
+                  </div>
+                </div>
 
                 {/* Minimal Floating Video Switcher Dots */}
                 <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1.5 bg-slate-950/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/20 shadow-xl">
