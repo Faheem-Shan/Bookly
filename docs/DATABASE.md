@@ -2,7 +2,7 @@
 
 PostgreSQL, configured by `DATABASE_URL` in `backend/.env`. SQLAlchemy 2 models live in `backend/app/models/`; the schema is managed by **Alembic** (`backend/alembic/`).
 
-**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields` and `0004_rate_limit_hits`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
+**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields`, `0004_rate_limit_hits` and `0005_email_outbox`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
 
 The table names come from the original Django backend (`auth_user`, `products_product`, …) and were kept so existing data needed no conversion. `bookly` also still holds Django's own tables, which the app no longer uses: `django_migrations`, `django_session`, `django_admin_log`, `django_content_type`, and the `auth_group` and `auth_permission` tables. They're harmless; dropping them is a separate, approved migration.
 
@@ -92,6 +92,12 @@ Unverified online orders can only move to CANCELLED or FAILED. Moving to CANCELL
 |---|---|
 | `api_rate_limit_hit` | One row per rate-limited request: `key` (`<scope>:<client ip>`), `hit_at`. Expired rows (older than a minute) are deleted on each check. Not linked to other tables. |
 
+### `email.py`: EmailOutbox
+
+| Table | Notes |
+|---|---|
+| `email_outbox` | Every email: `to_address`, `subject`, `body`/`html_body` (emptied once sent or failed, so reset links don't stay), `status` (`pending`/`sent`/`failed`), `attempts`, `next_attempt_at`, `last_error`, `created_at`, `sent_at`. Finished rows are deleted after 30 days. Not linked to other tables. |
+
 ## Migrations (Alembic)
 
 | Revision | What it does |
@@ -100,6 +106,7 @@ Unverified online orders can only move to CANCELLED or FAILED. Moving to CANCELL
 | `0002_database_delete_rules` | Replaces the 13 foreign keys (Django's had no `ON DELETE`) with the rules above. Constraints only, no data changes; reversible with `alembic downgrade 0001_baseline`. |
 | `0003_order_refund_fields` | Adds two nullable columns to `orders_order`: `razorpay_refund_id`, `refunded_at`. Existing rows stay NULL (not refunded). Reversible: the downgrade drops the columns (losing only refund records made after it). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
 | `0004_rate_limit_hits` | New table `api_rate_limit_hit` (id, key, hit_at; indexes on key and hit_at) for rate limits shared by every API process. Rows live about a minute. New table only; reversible (the downgrade drops it). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
+| `0005_email_outbox` | New table `email_outbox` (to, subject, body, status, attempts, next attempt, last error, timestamps; index on status + next_attempt_at). New table only; reversible (the downgrade drops the queue). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
 
 Verified 2026-12-24:
 - **Fresh database:** an empty database built with `alembic upgrade head` matches the models exactly (`alembic check`: no changes).

@@ -45,6 +45,7 @@ uvicorn app.main:app --reload     # http://127.0.0.1:8000 ; API docs at /docs
 | `API_DOCS` | no | `True` to serve `/docs` and `/redoc` when `DEBUG=False` (default: same as `DEBUG`) |
 | `EMAIL_BACKEND` | no | `smtp` (default), `console`, `file` (writes to `EMAIL_FILE_PATH`) or `memory` |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | for smtp | Gmail address and app password |
+| `EMAIL_RETRY_WORKER`, `EMAIL_RETRY_INTERVAL_SECONDS` | no | Retry loop for failed emails on/off (default on) and how often it checks (default 60) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for online payment | Use `rzp_test_...` keys locally |
 | `RAZORPAY_WEBHOOK_SECRET` | prod | Secret of the webhook set in the Razorpay dashboard (`docs/DEPLOYMENT.md`). Not needed for local checkout. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | for AI chat | Without the key the assistant answers catalogue questions only (others return 503) |

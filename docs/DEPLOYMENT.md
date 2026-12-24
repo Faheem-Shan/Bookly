@@ -22,7 +22,7 @@
    - **Webhook (implemented):** in the Razorpay dashboard (Settings → Webhooks), add `https://<api-host>/api/orders/razorpay-webhook/` with the events `payment.captured` and `order.paid`, and a secret. Put that secret in `RAZORPAY_WEBHOOK_SECRET`. Without it the webhook answers 503, and orders whose customer closed the browser after paying stay pending.
    - **Refunds (implemented):** admins refund FAILED or CANCELLED paid orders from the admin orders page (full amount, via the Razorpay API). Live refunds need a funded Razorpay balance.
    - Swap in live keys.
-3. **Email retries:** reset, order and status emails are sent once by background tasks. Move them to a queue with retries (for example Redis + a worker) if delivery must be guaranteed.
+3. **Email retries (implemented):** every email is stored in `email_outbox`, sent at once, and if Gmail fails retried after 1 min, 5 min, 30 min and 2 h by a loop inside each API process (claimed with `SKIP LOCKED`, so never sent twice at the same time). After 5 attempts it's marked `failed` and logged as `EMAIL FAILED`. Watch the logs for that line. Bodies are erased once sent or failed; finished rows are deleted after 30 days.
 4. **Media:** book covers are written to `MEDIA_ROOT` and served by the backend. On a host without a persistent disk, mount a volume or use object storage.
 5. **Several processes:** supported. Rate limits are shared through the database (table `api_rate_limit_hit`), so `uvicorn --workers N` or several containers are fine.
 
@@ -33,7 +33,7 @@
 | Backend | `docker build -t bookly-api backend`, then run with env vars (`backend/.env.example`). Or on a host: `pip install -r requirements.txt` then `uvicorn app.main:app --host 0.0.0.0 --port 8000` |
 | Release step | `python -m alembic upgrade head` (safe to re-run) |
 | Frontend | `npm ci && npm run build` with `NEXT_PUBLIC_API_BASE_URL=https://<api-host>/api/` (read at build time), then `npm start` (Node 20.9+, port 5173 by default) or any Next.js host. Set the backend's `FRONTEND_BASE_URL` and `CORS_ALLOWED_ORIGINS` to the frontend's address. |
-| Services | PostgreSQL only. Redis is needed only if you add queued emails. |
+| Services | PostgreSQL only (it also holds the email queue and the rate limits). |
 
 ```powershell
 docker build -t bookly-api backend

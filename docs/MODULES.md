@@ -86,7 +86,6 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 **Incomplete:**
 - Saved addresses live only in `localStorage`.
 - Customers can't cancel orders.
-- Emails are sent once, with no retry queue.
 
 **Depends on:** Cart, Catalogue (stock), Accounts.
 
