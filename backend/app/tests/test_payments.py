@@ -168,11 +168,19 @@ def test_valid_payment_marks_paid_deducts_stock_clears_cart(client, pending):
     assert len(emails.outbox) == 1 and "Online (Razorpay)" in emails.outbox[0]["html"]
 
 
-def test_replay_is_rejected(client, pending):
+def test_replay_succeeds_without_fulfilling_twice(client, pending):
+    """A repeated verify of the same payment (or one arriving after the webhook) shows success, changes nothing."""
     assert verify(client, pending).status_code == 200
     client.post("/api/cart/add/", json={"product_id": pending["book"].id, "quantity": 2}, headers=pending["headers"])
-    assert verify(client, pending).status_code == 404
-    assert stock_of(pending["book"]) == 3
+    response = verify(client, pending)
+    assert response.status_code == 200 and response.json()["order_id"] == pending["order_id"]
+    assert stock_of(pending["book"]) == 3 and cart_lines() == 1 and len(emails.outbox) == 1
+
+
+def test_verify_with_another_payment_for_a_paid_order_is_rejected(client, pending):
+    assert verify(client, pending).status_code == 200
+    other = verify(client, pending, razorpay_payment_id="pay_OTHER", razorpay_signature=signature(payment_id="pay_OTHER"))
+    assert other.status_code == 404
 
 
 def test_forged_signature_rejected(client, pending):
@@ -224,7 +232,7 @@ def test_cart_changed_after_payment_is_recorded_as_failed(client, pending):
 
 
 def test_concurrent_verifies_fulfil_the_order_once(client, pending):
-    """Two simultaneous verify calls for the same payment: exactly one succeeds, stock drops once."""
+    """Two simultaneous verify calls for the same payment: the order is fulfilled once, both see success."""
     import threading
     from fastapi.testclient import TestClient
     from app.main import app
@@ -243,4 +251,122 @@ def test_concurrent_verifies_fulfil_the_order_once(client, pending):
             t.start()
         for t in threads:
             t.join()
-    assert sorted(results) == [200, 404] and stock_of(pending["book"]) == 3
+    assert results == [200, 200] and stock_of(pending["book"]) == 3
+    assert get_order(pending["order_id"]).status == "PAID" and len(emails.outbox) == 1
+
+
+# ── Razorpay webhook ─────────────────────────────────────────────────────────
+
+WEBHOOK = "/api/orders/razorpay-webhook/"
+WEBHOOK_SECRET = "whsec_test_only"
+
+
+@pytest.fixture
+def webhook_secret(monkeypatch):
+    monkeypatch.setattr(config, "RAZORPAY_WEBHOOK_SECRET", WEBHOOK_SECRET)
+
+
+def webhook_body(event="payment.captured", order_id="order_TEST123", payment_id="pay_TEST456",
+                 amount=46000, status="captured", currency="INR"):
+    import json
+    payment = {"id": payment_id, "order_id": order_id, "amount": amount, "currency": currency, "status": status}
+    return json.dumps({"event": event, "payload": {"payment": {"entity": payment}}}).encode()
+
+
+def send_webhook(client, body, secret=WEBHOOK_SECRET):
+    sig = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    return client.post(WEBHOOK, content=body, headers={"X-Razorpay-Signature": sig, "Content-Type": "application/json"})
+
+
+def test_webhook_completes_an_order_whose_customer_closed_the_browser(client, pending, webhook_secret):
+    response = send_webhook(client, webhook_body())
+    assert response.status_code == 200 and response.json() == {"status": "ok"}
+    order = get_order(pending["order_id"])
+    assert (order.status, order.razorpay_payment_id) == ("PAID", "pay_TEST456")
+    assert stock_of(pending["book"]) == 3 and cart_lines() == 0
+    assert len(emails.outbox) == 1
+
+
+def test_webhook_order_paid_event_is_handled_too(client, pending, webhook_secret):
+    assert send_webhook(client, webhook_body(event="order.paid")).status_code == 200
+    assert get_order(pending["order_id"]).status == "PAID"
+
+
+def test_webhook_with_bad_signature_changes_nothing(client, pending, webhook_secret):
+    response = send_webhook(client, webhook_body(), secret="wrong-secret")
+    assert response.status_code == 400 and response.json() == {"error": "Invalid webhook signature."}
+    no_header = client.post(WEBHOOK, content=webhook_body())
+    assert no_header.status_code == 400
+    assert get_order(pending["order_id"]).status == "PENDING" and stock_of(pending["book"]) == 5
+
+
+def test_webhook_without_configured_secret_is_refused(client, pending, monkeypatch):
+    monkeypatch.setattr(config, "RAZORPAY_WEBHOOK_SECRET", "")
+    assert send_webhook(client, webhook_body(), secret="anything").status_code == 503
+    assert get_order(pending["order_id"]).status == "PENDING"
+
+
+def test_webhook_signed_but_not_json_is_rejected(client, pending, webhook_secret):
+    assert send_webhook(client, b"not json").status_code == 400
+
+
+def test_webhook_ignores_other_events_and_mismatched_payments(client, pending, webhook_secret):
+    for body in (webhook_body(event="payment.failed", status="failed"),
+                 webhook_body(amount=100),
+                 webhook_body(currency="USD"),
+                 webhook_body(status="authorized"),
+                 webhook_body(order_id="order_UNKNOWN")):
+        assert send_webhook(client, body).status_code == 200  # acknowledged so Razorpay stops retrying
+    assert get_order(pending["order_id"]).status == "PENDING" and stock_of(pending["book"]) == 5
+    assert emails.outbox == []
+
+
+def test_webhook_then_browser_verify_fulfils_once(client, pending, webhook_secret):
+    assert send_webhook(client, webhook_body()).status_code == 200
+    response = verify(client, pending)
+    assert response.status_code == 200 and response.json()["order_id"] == pending["order_id"]
+    assert stock_of(pending["book"]) == 3 and len(emails.outbox) == 1
+
+
+def test_browser_verify_then_webhook_and_repeated_deliveries_fulfil_once(client, pending, webhook_secret):
+    assert verify(client, pending).status_code == 200
+    assert send_webhook(client, webhook_body()).status_code == 200
+    assert send_webhook(client, webhook_body(event="order.paid")).status_code == 200
+    assert stock_of(pending["book"]) == 3 and len(emails.outbox) == 1
+
+
+def test_webhook_when_the_cart_changed_records_the_payment_for_refund(client, pending, webhook_secret):
+    client.post("/api/cart/remove/", json={"product_id": pending["book"].id}, headers=pending["headers"])
+    assert send_webhook(client, webhook_body()).status_code == 200
+    order = get_order(pending["order_id"])
+    assert (order.status, order.razorpay_payment_id) == ("FAILED", "pay_TEST456")
+    assert stock_of(pending["book"]) == 5 and emails.outbox == []
+
+
+def test_simultaneous_webhook_and_verify_fulfil_once(client, pending, webhook_secret):
+    """The webhook and the browser's verify race each other: one fulfils, both answer 200, stock drops once."""
+    import threading
+    from fastapi.testclient import TestClient
+    from app.main import app
+    results, barrier = [], threading.Barrier(2)
+    body = {"db_order_id": pending["order_id"], "razorpay_order_id": "order_TEST123",
+            "razorpay_payment_id": "pay_TEST456", "razorpay_signature": signature()}
+
+    def run_verify():
+        local = TestClient(app)
+        barrier.wait()
+        results.append(local.post(VERIFY, json=body, headers=pending["headers"]).status_code)
+
+    def run_webhook():
+        local = TestClient(app)
+        barrier.wait()
+        results.append(send_webhook(local, webhook_body()).status_code)
+
+    with gateway(fake_gateway()):
+        threads = [threading.Thread(target=run_verify), threading.Thread(target=run_webhook)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    assert results == [200, 200] and stock_of(pending["book"]) == 3
+    assert get_order(pending["order_id"]).status == "PAID" and len(emails.outbox) == 1
