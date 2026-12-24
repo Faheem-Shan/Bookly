@@ -59,7 +59,7 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 - `components/books/ProductDetails.tsx`: `/product/<slug>-<id>` and `/shop/<category>/<id>`
 - `components/books/Item.tsx`: book card
 
-**Home page:** the category tiles (`components/books/Categories.tsx`) come from `GET /api/products/categories/` (categories with in-stock books, their count and newest cover); the four tiles in `assets/data.ts` are only shown until the API answers or if it fails. Featured Books lists in-stock books only (`?in_stock=true`).
+**Home page:** the category tiles (`components/books/Categories.tsx`) come from `GET /api/products/categories/` (categories with books, the same count the shop shows, and a cover); the four tiles in `assets/data.ts` are only shown until the API answers or if it fails. Featured Books lists in-stock books only (`?in_stock=true`).
 
 ## M03 — Cart & Wishlist
 

@@ -281,16 +281,20 @@ def test_assistant_validation_and_unconfigured_llm(client, monkeypatch):
     assert response.status_code == 503
 
 
-def test_category_list_gives_in_stock_count_and_newest_cover(client, make_category, make_product):
-    """The home page tiles: only in-stock, not deleted books count; the cover is the newest such book's."""
+def test_category_list_counts_what_the_shop_lists_and_prefers_an_in_stock_cover(client, make_category, make_product):
+    """BS-003: the home tile count equals the shop's count for that category (sold-out books included,
+    deleted ones not); the cover is the newest in-stock book's, else the newest book's."""
     english, tamil, empty = make_category("English"), make_category("Tamil"), make_category("Poetry")
     make_product(title="Old", category=english, stock=2, image="products/old.jpg")
     make_product(title="New", category=english, stock=1, image="products/new.jpg")
     make_product(title="Sold out", category=english, stock=0, image="products/sold.jpg")
     make_product(title="Gone", category=english, stock=5, image="products/gone.jpg", is_deleted=True)
     make_product(title="No cover", category=tamil, stock=3, image=None)
+    make_product(title="Sold-out newest", category=tamil, stock=0, image="products/tamil-sold.jpg")
     rows = {c["name"]: c for c in client.get("/api/products/categories/").json()}
-    assert rows["English"]["book_count"] == 2 and rows["English"]["cover"].endswith("/media/products/new.jpg")
-    assert rows["Tamil"]["book_count"] == 1 and rows["Tamil"]["cover"] is None
+    assert rows["English"]["book_count"] == 3 and rows["English"]["cover"].endswith("/media/products/new.jpg")
+    for name in ("English", "Tamil"):
+        assert client.get(f"/api/products/?category={name}").json()["count"] == rows[name]["book_count"]
+    assert rows["Tamil"]["book_count"] == 2 and rows["Tamil"]["cover"].endswith("/media/products/tamil-sold.jpg")
     assert rows["Poetry"]["book_count"] == 0 and rows["Poetry"]["cover"] is None
     assert set(rows["English"]) == {"id", "name", "book_count", "cover"}

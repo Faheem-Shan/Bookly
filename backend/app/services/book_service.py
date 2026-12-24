@@ -201,14 +201,18 @@ def all_categories(db):
 
 
 def category_book_stats(db):
-    """{category_id: (in-stock book count, cover of its newest in-stock book)} in two queries,
-    for the home page tiles. Categories without an in-stock book are absent."""
-    available = (Product.is_deleted.is_(False), Product.stock > 0)
-    counts = dict(db.execute(select(Product.category_id, func.count()).where(*available)
+    """{category_id: (book count, cover)} in two queries, for the home page tiles.
+
+    The count is the same set of books the shop lists for that category (every book not deleted,
+    sold out or not), so the tile and the shop page agree. The cover prefers the newest in-stock
+    book, then the newest book with an image. Categories without books are absent."""
+    listed = Product.is_deleted.is_(False)
+    counts = dict(db.execute(select(Product.category_id, func.count()).where(listed)
                              .group_by(Product.category_id)).all())
-    # DISTINCT ON (PostgreSQL): the newest in-stock book with a cover, per category
-    covers = dict(db.execute(select(Product.category_id, Product.image).where(*available, Product.image.is_not(None))
-                             .ext(distinct_on(Product.category_id)).order_by(Product.category_id, Product.id.desc())).all())
+    # DISTINCT ON (PostgreSQL): one cover per category, in-stock books first, newest first
+    covers = dict(db.execute(select(Product.category_id, Product.image).where(listed, Product.image.is_not(None))
+                             .ext(distinct_on(Product.category_id))
+                             .order_by(Product.category_id, (Product.stock > 0).desc(), Product.id.desc())).all())
     return {category_id: (count, covers.get(category_id)) for category_id, count in counts.items()}
 
 
