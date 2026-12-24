@@ -180,7 +180,7 @@ export default function AdminOrderStatsPage() {
   if (loading) return <div className="text-center py-20 text-gray-500 font-medium text-base">Generating analytics dashboard...</div>;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+    <div className="max-w-[96rem] mx-auto space-y-6 pb-12">
       
       {/* Header with Date Filter and Export Button */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">

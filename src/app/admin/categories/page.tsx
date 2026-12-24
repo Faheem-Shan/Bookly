@@ -93,7 +93,7 @@ export default function AdminCategoryListPage() {
     };
 
     return (
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-[96rem] mx-auto space-y-6">
             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <h2 className="text-2xl font-bold text-gray-900">Book Categories</h2>
                 <p className="text-sm md:text-base text-gray-500 mt-0.5">Manage book genres and catalog taxonomy ({categories.length} categories)</p>

@@ -176,6 +176,8 @@ export interface DashboardStats {
   deliveredOrders: number;
   pendingOrders: number;
   outOfStock: number;
+  paidOrders: number;
+  refundsDue: number;
   totalRevenue: number;
   recentOrders: AdminOrder[];
   outOfStockProducts: OutOfStockProduct[];

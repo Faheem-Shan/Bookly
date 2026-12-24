@@ -172,7 +172,7 @@ const AdminProductForm = () => {
     if (loading) return <div className="text-center py-20 text-gray-500 text-base animate-pulse">Loading product details...</div>;
 
     return (
-        <div className="max-w-7xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+        <div className="max-w-[96rem] mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
             <h2 className="text-2xl font-bold mb-6 text-gray-900 border-b border-gray-100 pb-4">
                 {isEditMode ? 'Edit Product Details' : 'Add New Book'}
             </h2>

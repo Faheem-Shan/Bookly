@@ -100,7 +100,7 @@ The phone must be a valid 10-digit Indian mobile number (a `+91` prefix is accep
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `dashboard/` | `{totalProducts, totalUsers, totalOrders, deliveredOrders, pendingOrders, outOfStock, totalRevenue, recentOrders, outOfStockProducts}` |
+| GET | `dashboard/` | `{totalProducts, totalUsers, totalOrders, deliveredOrders, pendingOrders, outOfStock, paidOrders, refundsDue, totalRevenue, recentOrders, outOfStockProducts}`. `paidOrders` (paid, not processed yet) and `refundsDue` (captured payment on a failed or cancelled order, not refunded) feed the admin header bell. |
 | GET | `users/` | All users (User object) |
 | PATCH | `users/{id}/toggle-block/` | `{message, is_blocked}`. You can't block yourself or another admin. |
 | GET | `categories/` | **Public** |

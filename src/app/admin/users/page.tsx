@@ -75,7 +75,7 @@ export default function AdminUserListPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="max-w-[96rem] mx-auto">
       {/* Header card, same layout as the other admin pages */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm mb-6">
         <div>

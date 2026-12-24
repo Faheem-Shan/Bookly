@@ -76,6 +76,8 @@ export default function AdminDashboardPage() {
         deliveredOrders: 0,
         pendingOrders: 0,
         outOfStock: 0,
+        paidOrders: 0,
+        refundsDue: 0,
         totalRevenue: 0,
         recentOrders: [],
         outOfStockProducts: [],
@@ -93,6 +95,8 @@ export default function AdminDashboardPage() {
                 deliveredOrders: data.deliveredOrders || 0,
                 pendingOrders: data.pendingOrders || 0,
                 outOfStock: data.outOfStock || 0,
+                paidOrders: data.paidOrders || 0,
+                refundsDue: data.refundsDue || 0,
                 totalRevenue: data.totalRevenue || 0,
                 recentOrders: data.recentOrders || [],
                 outOfStockProducts: data.outOfStockProducts || [],
@@ -148,7 +152,7 @@ export default function AdminDashboardPage() {
     });
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto">
+        <div className="space-y-6 max-w-[96rem] mx-auto">
             
             {/* ── Top Header Banner ───────────────────────────────────────────── */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">

@@ -202,7 +202,7 @@ export default function AdminOrdersPage() {
     if (loading) return <div className="text-center py-20 text-gray-500 text-base animate-pulse">Loading orders...</div>;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-[96rem] mx-auto space-y-6">
             
             {/* Header with Search and Export */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">

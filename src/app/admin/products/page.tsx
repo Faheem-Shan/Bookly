@@ -135,7 +135,7 @@ export default function AdminProductListPage() {
     const isAllSelected = filteredProducts.length > 0 && selectedIds.length === filteredProducts.length;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-[96rem] mx-auto space-y-6">
             
             {/* Header with Search and Add Button */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
