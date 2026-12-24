@@ -24,7 +24,7 @@ python manage.py createsuperuser   # this account becomes an admin in the app
 python manage.py runserver         # http://127.0.0.1:8000
 ```
 
-Create the PostgreSQL database named in `DATABASE_URL` first (for example `CREATE DATABASE bookstore;`).
+Create the PostgreSQL database named in `DATABASE_URL` first: `CREATE DATABASE bookly;`. A copy of existing data can be loaded with `pg_dump -Fc -d <old_db> -f data.dump` then `pg_restore --no-owner -d bookly data.dump`.
 
 **There is no working seed script:** `Backend/seed_data.py` is fully commented out. Add categories and books through the in-app admin panel (`/admin` in the frontend) or Django admin (`http://127.0.0.1:8000/admin/`).
 
@@ -34,7 +34,7 @@ Create the PostgreSQL database named in `DATABASE_URL` first (for example `CREAT
 |---|---|---|
 | `SECRET_KEY` | yes | Django secret. Use 50+ random characters. |
 | `DEBUG` | yes | `True` locally, `False` in production |
-| `DATABASE_URL` | yes | `postgres://USER:PASSWORD@localhost:5432/bookstore` |
+| `DATABASE_URL` | yes | `postgres://USER:PASSWORD@localhost:5432/bookly` |
 | `FRONTEND_BASE_URL` | yes | Used in email links (`http://localhost:5173`) |
 | `ALLOWED_HOSTS` | prod | Comma-separated (default `localhost,127.0.0.1`) |
 | `CORS_ALLOWED_ORIGINS` | prod | Comma-separated frontend origins. If unset, all origins are allowed only when `DEBUG=True`. |
@@ -92,7 +92,7 @@ npx eslint .                              # expect 0 errors
 npx vite build
 ```
 
-`manage.py test` creates and destroys its own `test_bookstore` database. Your data is never touched.
+`manage.py test` creates and destroys its own `test_bookly` database, and `python -m pytest` in `api/` uses `bookly_api_test`. Your data is never touched.
 
 ## 7. FastAPI backend (`api/`, migration in progress)
 

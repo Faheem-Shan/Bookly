@@ -1,6 +1,8 @@
 # Database
 
-PostgreSQL, configured by `DATABASE_URL` in `Backend/.env` (parsed by `dj-database-url`, `conn_max_age=600`). The user model is Django's built-in `auth.User`.
+PostgreSQL, configured by `DATABASE_URL` in `Backend/.env` (parsed by `dj-database-url`, `conn_max_age=600`). FastAPI (`api/`) reads the same value.
+
+**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database: 21 tables, all data, and Django's 40 migration records. It is stamped at Alembic revision `0001_baseline`. The old `bookstore` database is left unchanged as a backup and can be dropped once you no longer need it. The user model is Django's built-in `auth.User`.
 
 ## Relationships
 

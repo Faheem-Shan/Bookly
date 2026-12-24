@@ -37,7 +37,7 @@ The frontend is at the repository root; the Django project is in `Backend/`. The
 Bookstore/
 ├── CLAUDE.md, README.md, CONTRIBUTING.md
 ├── .github/workflows/  ci.yml: GitHub Actions (backend tests, frontend lint + build)
-├── api/                FastAPI backend (migration from Django in progress; M01–M05 done) — see docs/MIGRATION.md
+├── api/                FastAPI backend (migration from Django in progress; all modules M01–M06 done; switch-over next) — see docs/MIGRATION.md
 │   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/ (pytest)
 │   ├── alembic/        migrations (baseline only until Django is removed: never upgrade a real DB yet)
 │   └── Dockerfile, .env.example, README.md
@@ -159,7 +159,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 
 ## 6. Database safety
 
-- Never delete or overwrite existing data without approval. Use a separate database for experiments; `manage.py test` already creates its own `test_bookstore` database.
+- Never delete or overwrite existing data without approval. Use a separate database for experiments; `manage.py test` already creates its own `test_bookly` database (FastAPI tests: `bookly_api_test`).
 - Never run destructive migrations (dropping columns or tables, data rewrites) without approval.
 - Before a schema change, check relationships in `docs/DATABASE.md`. Watch out for `Product.category` being `CASCADE`, and `OrderItem.product` being `SET_NULL`.
 - Explain every new migration: what it changes, whether it is reversible, and the data impact. Run `makemigrations --check` afterwards.
