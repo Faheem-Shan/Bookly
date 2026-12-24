@@ -21,7 +21,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <CartProvider>
         <main className="min-h-screen flex flex-col">
           <Toaster position="bottom-right" toastOptions={{ duration: 3000 }} />
-          <div className="flex-1">{children}</div>
+          {/* On phones, keep space under the content so the chat button never hides the last buttons (BS-020) */}
+          <div className={`flex-1 ${isAdmin ? "" : "pb-20 sm:pb-0"}`}>{children}</div>
           {!isAdmin && <BookAssistant />}
           {showFooter && <Footer />}
         </main>

@@ -40,7 +40,7 @@ const BookAssistant = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[60] flex flex-col items-end gap-3">
       {open && (
         <section className="flex h-[min(560px,calc(100vh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
           <header className="flex items-center justify-between bg-slate-950 px-4 py-3 text-white">
@@ -103,7 +103,7 @@ const BookAssistant = () => {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-700"
+        className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-700"
         aria-label={open ? "Close Bookly Assistant" : "Open Bookly Assistant"}
       >
         {open ? <X size={23} /> : <MessageCircle size={23} />}
