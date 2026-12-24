@@ -38,10 +38,10 @@ def _record_refresh(db, token, claims, user_id):
     return outstanding
 
 
-def issue_tokens(db, user):
-    refresh, claims = make_jwt(user.id, "refresh")
+def issue_tokens(db, user, mfa=False):
+    refresh, claims = make_jwt(user.id, "refresh", mfa)
     _record_refresh(db, refresh, claims, user.id)
-    access, _ = make_jwt(user.id, "access")
+    access, _ = make_jwt(user.id, "access", mfa)
     return access, refresh
 
 
@@ -164,6 +164,8 @@ def login(db, username, password):
         raise ApiError(403, {"success": False, "message": "Please verify your email address before logging in."})
     if user.is_blocked:
         raise ApiError(403, {"success": False, "message": "Your account is blocked. Contact support."})
+    if user.is_staff and user.profile and user.profile.totp_enabled:
+        return user, None, None  # the password was right; the router asks for the 2FA code next
     access, refresh = issue_tokens(db, user)
     db.commit()
     return user, access, refresh
@@ -183,7 +185,7 @@ def rotate_refresh_token(db, token):
     outstanding = _outstanding(db, claims)
     if outstanding is not None:
         _blacklist(db, outstanding)
-    access, refresh = issue_tokens(db, user)
+    access, refresh = issue_tokens(db, user, mfa=bool(claims.get("mfa")))  # a refresh keeps the 2FA mark
     db.commit()
     return access, refresh
 
