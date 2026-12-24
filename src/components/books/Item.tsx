@@ -63,14 +63,14 @@ const Item = ({ book }: ItemProps) => {
 
   return (
     <div
-      className={`group relative overflow-hidden p-4 bg-white rounded-2xl h-full flex flex-col transition-all duration-300 border border-slate-100/90 shadow-sm ${
+      className={`group relative overflow-hidden p-3 bg-white rounded-2xl h-full flex flex-col transition-all duration-300 border border-slate-100/90 shadow-sm ${
         isOutOfStock
           ? "opacity-85 grayscale-[15%]"
           : "hover:shadow-xl hover:-translate-y-1 hover:border-blue-100"
       }`}
     >
       {/* IMAGE CONTAINER */}
-      <Link href={detailPath} className="relative block overflow-hidden rounded-xl bg-slate-50/70 p-3 mb-3">
+      <Link href={detailPath} className="relative block overflow-hidden rounded-xl bg-slate-50/70 p-2 mb-3">
         {/* Discount Badge */}
         {discountPct > 0 && !isOutOfStock && (
           <span className="absolute top-2.5 left-2.5 z-10 bg-indigo-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-md">
@@ -106,11 +106,11 @@ const Item = ({ book }: ItemProps) => {
       <div className="flex flex-col flex-grow">
         <div className="flex justify-between items-start gap-2">
           <Link href={detailPath} className="flex-1 min-w-0">
-            <h3 className="font-bold text-sm leading-5 min-h-10 text-slate-900 line-clamp-2 group-hover:text-blue-600 transition-colors" title={book.title}>
+            <h3 className="font-bold text-base leading-6 min-h-12 text-slate-900 line-clamp-2 group-hover:text-blue-600 transition-colors" title={book.title}>
               {book.title}
             </h3>
             {book.author && (
-              <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+              <p className="text-[13px] text-slate-600 truncate mt-1">
                 by {book.author}
               </p>
             )}
@@ -118,17 +118,17 @@ const Item = ({ book }: ItemProps) => {
 
           <div className="text-right shrink-0">
             {hasOffer && (
-              <p className="line-through text-[11px] text-slate-400 font-medium">
+              <p className="line-through text-[13px] text-slate-400">
                 ₹{Number(book.price)}
               </p>
             )}
-            <p className="font-extrabold text-sm text-blue-600">
+            <p className="font-bold text-lg leading-6 text-blue-600">
               ₹{Number(book.offer_price ?? book.price)}
             </p>
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-500 line-clamp-2 mt-2 flex-grow leading-relaxed">
+        <p className="text-xs text-slate-500 line-clamp-2 mt-2 flex-grow leading-relaxed">
           {book.description}
         </p>
 
