@@ -76,7 +76,7 @@ export default function AdminUserListPage() {
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header card, same layout as the other admin pages */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm mb-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
           <p className="text-sm md:text-base text-gray-500 mt-0.5">Customer and admin accounts ({users.length} total)</p>

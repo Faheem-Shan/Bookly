@@ -127,8 +127,8 @@ def validated_product_fields(payload, db, partial, current=None):
 
     price = fields.get("price", current.price if current else None)
     offer = fields.get("offer_price", current.offer_price if current else None)
-    if price is not None and price < 0:
-        raise ApiError(400, {"price": ["Price cannot be negative."]})
+    if price is not None and price <= 0:
+        raise ApiError(400, {"price": ["Price must be greater than 0."]})
     if offer is not None and offer < 0:
         raise ApiError(400, {"offer_price": ["Offer price cannot be negative."]})
     if offer is not None and price is not None and offer > price:

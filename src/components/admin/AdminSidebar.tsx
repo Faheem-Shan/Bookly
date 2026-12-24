@@ -46,10 +46,11 @@ const AdminSidebar = () => {
 
   return (
     <aside
-      onMouseEnter={() => setIsHovered(true)}
+      // Expands on hover only on wider screens; on a phone a tap would leave it open over the page
+      onMouseEnter={() => setIsHovered(window.matchMedia('(min-width: 768px)').matches)}
       onMouseLeave={() => setIsHovered(false)}
       className={`h-screen bg-white border-r border-gray-100 shadow-sm flex flex-col flex-shrink-0 select-none z-30 transition-all duration-300 ease-in-out ${
-        isHovered ? 'w-64' : 'w-20'
+        isHovered ? 'w-64' : 'w-16 md:w-20'
       }`}
     >
       {/* BRAND / LOGO HEADER */}
@@ -88,7 +89,7 @@ const AdminSidebar = () => {
                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
           >
-            <item.icon className="h-6 w-6 flex-shrink-0" />
+            <item.icon className="h-5 w-5 flex-shrink-0" />
             <span className={`whitespace-nowrap transition-all duration-300 overflow-hidden ${
               isHovered ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 pointer-events-none'
             }`}>
@@ -114,7 +115,7 @@ const AdminSidebar = () => {
           title={!isHovered ? "Logout" : undefined}
           className="flex items-center gap-3 px-3.5 py-2.5 w-full rounded-xl text-red-600 font-bold text-sm hover:bg-red-50 hover:text-red-700 transition-colors"
         >
-          <FiLogOut className="h-6 w-6 flex-shrink-0" />
+          <FiLogOut className="h-5 w-5 flex-shrink-0" />
           <span className={`whitespace-nowrap transition-all duration-300 overflow-hidden ${
             isHovered ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 pointer-events-none'
           }`}>

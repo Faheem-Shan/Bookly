@@ -331,3 +331,21 @@ def test_customer_cannot_set_language(client, make_product, auth_headers, make_u
     make_user()
     response = client.patch(f"{LIST}{book.id}/", json={"language": "Tamil"}, headers=auth_headers())
     assert response.status_code == 403
+
+
+def test_price_must_be_above_zero_and_the_database_refuses_bad_values(client, make_category, make_product, staff_headers):
+    category = make_category()
+    base = {"title": "T", "author": "A", "description": "D", "category": category.id}
+    zero = client.post(LIST, json={**base, "price": "0"}, headers=staff_headers)
+    assert zero.status_code == 400 and zero.json()["price"] == ["Price must be greater than 0."]
+
+    import pytest
+    from sqlalchemy import update
+    from sqlalchemy.exc import IntegrityError
+    from app.database.connection import SessionLocal
+    from app.models import Product
+    book = make_product()
+    for values in ({"price": 0}, {"price": -5}, {"offer_price": 999}, {"offer_price": -1}, {"stock": -1}):
+        with SessionLocal() as db, pytest.raises(IntegrityError):
+            db.execute(update(Product).where(Product.id == book.id).values(**values))
+            db.commit()

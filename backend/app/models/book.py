@@ -2,7 +2,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..database.base import Base
@@ -22,6 +22,13 @@ LANGUAGES = ("English", "Malayalam", "Hindi", "Tamil")
 
 class Product(Base):
     __tablename__ = "products_product"
+    # The database also refuses impossible prices and stock (the API checks them first)
+    __table_args__ = (
+        CheckConstraint("price > 0", name="products_product_price_positive"),
+        CheckConstraint("offer_price IS NULL OR (offer_price >= 0 AND offer_price <= price)",
+                        name="products_product_offer_price_valid"),
+        CheckConstraint("stock >= 0", name="products_product_stock_not_negative"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     # RESTRICT: the database refuses to delete a category that still has books (Django used CASCADE)

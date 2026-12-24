@@ -5,12 +5,7 @@ import toast from 'react-hot-toast';
 import { HiOutlineChevronDown, HiOutlineDownload, HiOutlineSearch } from 'react-icons/hi';
 import { errorMessage } from '@/services/api';
 import { getAdminOrders, refundOrder, updateOrderStatus } from '@/services/admin.service';
-import type { AdminOrder, Order, OrderStatus } from '@/types';
-
-// The details modal also reads the full shipping address; the admin order list does not
-// include these fields today, so they render empty (as before).
-type AdminOrderWithAddress = AdminOrder &
-    Partial<Pick<Order, 'shipping_address_line1' | 'shipping_address_line2' | 'shipping_state' | 'shipping_phone'>>;
+import type { AdminOrder, OrderStatus } from '@/types';
 
 interface StatusDropdownProps {
     orderId: number;
@@ -86,17 +81,17 @@ const StatusDropdown = ({ orderId, orderNumber, initialStatus, onStatusUpdateSuc
 };
 
 export default function AdminOrdersPage() {
-    const [orders, setOrders] = useState<AdminOrderWithAddress[]>([]);
+    const [orders, setOrders] = useState<AdminOrder[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedStatusFilter, setSelectedStatusFilter] = useState("All");
     const [searchTerm, setSearchTerm] = useState("");
-    const [selectedOrderModal, setSelectedOrderModal] = useState<AdminOrderWithAddress | null>(null);
+    const [selectedOrderModal, setSelectedOrderModal] = useState<AdminOrder | null>(null);
     const [refundingId, setRefundingId] = useState<number | null>(null);
 
     const fetchOrders = async () => {
         setLoading(true);
         try {
-            const data: AdminOrderWithAddress[] = await getAdminOrders();
+            const data: AdminOrder[] = await getAdminOrders();
             data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
             setOrders(data);
         } catch {
@@ -123,7 +118,7 @@ export default function AdminOrdersPage() {
         // A status change (e.g. cancelling a paid order) can make an order refundable; the
         // server decides, so reload the list quietly to pick up its new `refundable` flag.
         getAdminOrders()
-            .then((data: AdminOrderWithAddress[]) => {
+            .then((data: AdminOrder[]) => {
                 data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
                 setOrders(data);
                 setSelectedOrderModal(prev => (prev ? data.find(o => o.id === prev.id) ?? prev : prev));
@@ -131,7 +126,7 @@ export default function AdminOrdersPage() {
             .catch(() => { /* the list keeps the local update */ });
     };
 
-    const handleRefund = async (order: AdminOrderWithAddress) => {
+    const handleRefund = async (order: AdminOrder) => {
         const amount = Number(order.total || 0).toFixed(2);
         if (!window.confirm(`Refund ₹${amount} for ${order.order_number} to the customer through Razorpay? This cannot be undone.`)) return;
         setRefundingId(order.id);
@@ -177,7 +172,7 @@ export default function AdminOrdersPage() {
             const date = new Date(order.created_at).toLocaleDateString();
             const payment = order.payment_method || (order.razorpay_payment_id ? "Razorpay (Paid)" : "Cash on Delivery");
             const status = order.status || "PENDING";
-            const items = (order.items || []).map(i => `${i.quantity}x ${i.product_title || 'Book'}`).join(' | ');
+            const items = (order.items || []).map(i => `${i.quantity}x ${i.book_title}`).join(' | ');
             const total = Number(order.total || 0).toFixed(2);
 
             return [
@@ -209,14 +204,14 @@ export default function AdminOrdersPage() {
         <div className="max-w-7xl mx-auto space-y-6">
             
             {/* Header with Search and Export */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">Customer Orders</h2>
                     <p className="text-sm md:text-base text-gray-500 mt-0.5">Review, process, and update customer shipments ({orders.length} total)</p>
                 </div>
 
                 <div className="flex items-center gap-3 w-full md:w-auto flex-wrap">
-                    <div className="relative flex-1 min-w-[200px] md:w-72">
+                    <div className="relative flex-1 min-w-0 md:w-72">
                         <HiOutlineSearch className="absolute left-3.5 top-3 text-gray-400 text-base" />
                         <input 
                             type="text" 
@@ -282,7 +277,7 @@ export default function AdminOrdersPage() {
                                     <td className="px-6 py-4 text-sm">
                                         <p className="font-bold text-gray-900">{customerName}</p>
                                         <p className="text-gray-500 truncate max-w-[180px]">
-                                            {order.shipping_city || order.shipping_pincode ? `📍 ${order.shipping_city || ''} (${order.shipping_pincode || ''})` : ''}
+                                            {order.shipping_city || order.shipping_pincode ? `📍 ${[order.shipping_city, order.shipping_pincode && `(${order.shipping_pincode})`].filter(Boolean).join(' ')}` : ''}
                                         </p>
                                         <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded mt-1 ${
                                             isPaid ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
@@ -300,7 +295,7 @@ export default function AdminOrdersPage() {
                                         <div className="max-h-16 overflow-y-auto space-y-1">
                                             {order.items?.map((item, idx) => (
                                                 <p key={idx} className="text-gray-700 truncate max-w-[200px]">
-                                                    <span className="font-bold text-black">{item.quantity}x</span> {item.product_title}
+                                                    <span className="font-bold text-black">{item.quantity}x</span> {item.book_title}
                                                 </p>
                                             ))}
                                         </div>
@@ -387,9 +382,23 @@ export default function AdminOrdersPage() {
 
                             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
                                 <p className="font-bold text-gray-500 uppercase tracking-wider text-xs mb-1">Shipping Address</p>
-                                <p className="text-gray-700">{selectedOrderModal.shipping_address_line1} {selectedOrderModal.shipping_address_line2}</p>
-                                <p className="text-gray-700">{selectedOrderModal.shipping_city}, {selectedOrderModal.shipping_state} - {selectedOrderModal.shipping_pincode}</p>
-                                {selectedOrderModal.shipping_phone && <p className="text-gray-500 mt-1">📞 {selectedOrderModal.shipping_phone}</p>}
+                                {/* Only the parts that were saved; older orders may have no address */}
+                                {(() => {
+                                    const o = selectedOrderModal;
+                                    const street = [o.shipping_address_line1, o.shipping_address_line2].filter(Boolean).join(', ');
+                                    const place = [o.shipping_city, o.shipping_state].filter(Boolean).join(', ');
+                                    const cityLine = [place, o.shipping_pincode].filter(Boolean).join(' - ');
+                                    if (!street && !cityLine && !o.shipping_phone) {
+                                        return <p className="text-gray-500 italic">No shipping address was saved for this order.</p>;
+                                    }
+                                    return (
+                                        <>
+                                            {street && <p className="text-gray-700">{street}</p>}
+                                            {cityLine && <p className="text-gray-700">{cityLine}</p>}
+                                            {o.shipping_phone && <p className="text-gray-500 mt-1">📞 {o.shipping_phone}</p>}
+                                        </>
+                                    );
+                                })()}
                             </div>
                         </div>
 
@@ -407,7 +416,7 @@ export default function AdminOrdersPage() {
                                 <tbody className="divide-y divide-gray-50">
                                     {selectedOrderModal.items?.map((item, idx) => (
                                         <tr key={idx}>
-                                            <td className="p-3 font-semibold text-gray-900">{item.product_title}</td>
+                                            <td className="p-3 font-semibold text-gray-900">{item.book_title}</td>
                                             <td className="p-3 text-center font-bold text-gray-700">{item.quantity}</td>
                                             <td className="p-3 text-right text-gray-600">₹{item.price}</td>
                                             <td className="p-3 text-right font-bold text-gray-900">₹{(Number(item.price) * item.quantity).toFixed(2)}</td>

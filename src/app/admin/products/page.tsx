@@ -137,14 +137,14 @@ export default function AdminProductListPage() {
         <div className="max-w-7xl mx-auto space-y-6">
             
             {/* Header with Search and Add Button */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">Book Catalog</h2>
                     <p className="text-sm md:text-base text-gray-500 mt-0.5">Manage stock, pricing, and book catalog entries ({filteredProducts.length} items)</p>
                 </div>
                 
                 <div className="flex items-center gap-3 w-full md:w-auto flex-wrap">
-                    <div className="relative flex-1 min-w-[200px] md:w-72">
+                    <div className="relative flex-1 min-w-0 md:w-72">
                         <HiOutlineSearch className="absolute left-3.5 top-3 text-gray-400 text-base" />
                         <input 
                             type="text"

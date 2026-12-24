@@ -94,7 +94,7 @@ export default function AdminCategoryListPage() {
 
     return (
         <div className="max-w-7xl mx-auto space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <h2 className="text-2xl font-bold text-gray-900">Book Categories</h2>
                 <p className="text-sm md:text-base text-gray-500 mt-0.5">Manage book genres and catalog taxonomy ({categories.length} categories)</p>
 
@@ -105,7 +105,7 @@ export default function AdminCategoryListPage() {
                         placeholder="e.g. Science Fiction, Self Help, Biography..."
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
-                        className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
+                        className="flex-1 min-w-0 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                     <button
                         type="submit"
