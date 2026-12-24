@@ -48,7 +48,7 @@ const StatCard = ({ icon: Icon, title, value, subtitle, badgeText, badgeType = '
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow transition-all duration-200 relative overflow-hidden group">
             <div className="flex items-start justify-between">
                 <div>
-                    <p className="text-xs sm:text-sm font-semibold text-gray-500 uppercase sm:tracking-wider">{title}</p>
+                    <p className="text-sm font-medium text-gray-500">{title}</p>
                     <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1 sm:mt-1.5 tracking-tight">{value}</h3>
                     {subtitle && <p className="hidden sm:block text-sm text-gray-500 mt-0.5 font-normal">{subtitle}</p>}
                 </div>
@@ -161,9 +161,7 @@ export default function AdminDashboardPage() {
                         <span className="text-gray-300">•</span>
                         <span className="text-sm text-gray-500 font-medium">{currentDate}</span>
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-                        Admin Dashboard Overview
-                    </h1>
+                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Dashboard</h1>
                     <p className="text-sm md:text-base text-gray-500 mt-0.5">
                         Real-time overview of bookstore sales, orders, catalog & inventory.
                     </p>
@@ -191,7 +189,7 @@ export default function AdminDashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 <StatCard
                     icon={FaRupeeSign}
-                    title="Total Revenue"
+                    title="Total revenue"
                     value={`₹${Number(stats.totalRevenue).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                     subtitle="Gross sales across orders"
                     badgeText="Active Revenue"
@@ -202,7 +200,7 @@ export default function AdminDashboardPage() {
 
                 <StatCard
                     icon={FaShoppingCart}
-                    title="Total Orders"
+                    title="Total orders"
                     value={stats.totalOrders}
                     subtitle={`${stats.deliveredOrders} orders completed`}
                     badgeText={`${stats.deliveredOrders} Delivered`}
@@ -213,7 +211,7 @@ export default function AdminDashboardPage() {
 
                 <StatCard
                     icon={FaClipboardList}
-                    title="Pending Orders"
+                    title="Pending orders"
                     value={stats.pendingOrders}
                     subtitle="Awaiting dispatch or verification"
                     badgeText={stats.pendingOrders > 0 ? `${stats.pendingOrders} Needs Attention` : "All Clear"}
