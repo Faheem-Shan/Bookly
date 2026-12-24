@@ -12,7 +12,7 @@ FastAPI (backend/, uvicorn :8000) ──── PostgreSQL "bookly" (SQLAlchemy 2
    ├── Google Gemini via LangChain (AI assistant)
    └── /media/ book covers (backend/media, served by FastAPI)
 
-Browser also loads https://checkout.razorpay.com/v1/checkout.js (src/app/layout.tsx)
+The payment page also loads https://checkout.razorpay.com/v1/checkout.js (about 1.5 MB, so only there)
 ```
 
 ## Frontend
