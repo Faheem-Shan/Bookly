@@ -196,7 +196,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | SEC-04 | Token handling | Verification tokens reusable as password-reset tokens | Medium | BUG-018 | Separate token generator | Fixed |
 | SEC-05 | Payment integrity | Server-side totals, HMAC signature check, gateway amount/status cross-check, replay protection, row locking | - | - | - | Verified OK |
 | SEC-06 | Payment integrity | Customer could be charged for unavailable stock | High | BUG-010 | Pre-payment stock check + FAILED/refund trail | Fixed |
-| SEC-07 | Payment reliability | No webhook; captured payments can be orphaned | High | BUG-039 | Signed webhook | Open |
+| SEC-07 | Payment reliability | No webhook; captured payments can be orphaned | High | BUG-039 | Signed webhook | Fixed (2026-12-24, FastAPI `/api/orders/razorpay-webhook/`) |
 | SEC-08 | Input validation | Unvalidated shipping address (500s, empty orders) | High | BUG-009 | Serializer validation | Fixed |
 | SEC-09 | Input validation | Non-numeric ids -> 500 | Medium | BUG-021 | Parse ids | Fixed |
 | SEC-10 | SQL injection | ORM only; no raw()/extra()/cursor(); injection strings in search return empty results | - | - | - | Verified OK |
@@ -274,7 +274,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 
 | ID | Severity | Module | File(s) | Problem | Root cause | Recommended solution | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| BUG-039 | High | Payments | Backend/orders (missing) | No Razorpay webhook: if the browser closes after payment, money is captured but the order stays unpaid | Confirmation depends solely on the browser calling verify-payment. | Add payment.captured / order.paid webhook with signature verification and idempotent fulfilment. | Open | NOT TESTED (not implemented) |
+| BUG-039 | High | Payments | Backend/orders (missing) | No Razorpay webhook: if the browser closes after payment, money is captured but the order stays unpaid | Confirmation depends solely on the browser calling verify-payment. | Add payment.captured / order.paid webhook with signature verification and idempotent fulfilment. | Fixed (2026-12-24) | PASS: 12 pytest cases in `backend/app/tests/test_payments.py` (signature, ignored events, amount/currency mismatch, webhook-then-verify, verify-then-webhook, repeated deliveries, simultaneous webhook + verify, refund-needed path) |
 | BUG-040 | High | Payments | Backend/orders/views.py | Refunds for captured-but-unfulfillable payments are manual | No refund integration. | Admin 'Refund' action calling client.payment.refund for FAILED orders with a payment id. | Open | Detection verified (FAILED + 'REFUND REQUIRED' log); refund NOT implemented |
 | BUG-041 | High | Deployment security | Backend/.env; Backend/bookstore_backend/settings.py | Weak SECRET_KEY (<32 bytes, Django W009, JWT InsecureKeyLengthWarning); DEBUG=True; HSTS/SSL redirect/secure cookies unset | Development configuration. | Generate a 50+ char random key; DEBUG=False; set SECURE_* settings behind HTTPS (see Deployment sheet). | Open | manage.py check --deploy: 6 warnings |
 | BUG-042 | Medium | Auth / security | src/api/axios.js; AuthContext.jsx | JWTs stored in localStorage (readable by any XSS) | Design choice. | Move refresh token to an httpOnly, Secure, SameSite cookie; keep short-lived access token in memory; add CSP. | Open | Architecture change - needs approval |
@@ -348,7 +348,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | ID | Action | Why | Files | Priority | Effort | Benefit | Status |
 |---|---|---|---|---|---|---|---|
 | ACT-01 | Rotate SECRET_KEY, set DEBUG=False and SECURE_* settings for production | Weak key undermines JWT/reset tokens; debug pages leak internals | Backend/.env, settings.py | P0 - before launch | S (1-2 h) | Closes BUG-041 | Open |
-| ACT-02 | Implement signed Razorpay webhook | Captured payments can be orphaned if the browser closes | orders/views.py, urls.py | P0 - before launch | M (1 day) | No lost paid orders | Open |
+| ACT-02 | Implement signed Razorpay webhook | Captured payments can be orphaned if the browser closes | backend/app/routers/payments.py, services/payment_service.py | P0 - before launch | M (1 day) | No lost paid orders | Done (2026-12-24) |
 | ACT-03 | Add admin refund action for FAILED captured payments | Customers charged without an order must be refunded | admin_panel, AdminOrders.jsx | P0 - before launch | S-M | Financial correctness | Open |
 | ACT-04 | Run Redis + Celery worker in every environment (or synchronous email fallback) | Registration/emails depend on it | deployment | P0 - before launch | S | Registration works | Open |
 | ACT-05 | Put the project under git with CI (tests, lint, build) | No history or automated regression protection | repo | P0 | S | Safe change management | Open |
@@ -375,7 +375,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | Cart | Cart | Implemented (fixed) | Max 20 per line, stock-checked | Guest cart merged at login |
 | Wishlist | Wishlist | Implemented | - | Back-in-stock notifications |
 | Checkout - COD | Orders | Implemented (fixed) | Address validated server-side | - |
-| Checkout - Razorpay | Payments | Partially implemented | No webhook, no refunds | Webhook + refunds (ACT-02/03) |
+| Checkout - Razorpay | Payments | Partially implemented | Webhook done (2026-12-24); no refunds | Refunds (ACT-03) |
 | Order history & tracking | Orders | Implemented | Timeline from status | Order detail page, invoice PDF |
 | Customer order cancellation | Orders | Missing | Only admin can cancel | Allow cancel before SHIPPED |
 | Saved addresses | Checkout | Partially implemented | Stored in browser localStorage only (lost across devices) | Persist addresses server-side |
@@ -403,7 +403,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | Database | Migrations in sync and apply on empty DB | makemigrations --check clean; full migrate on fresh DB OK | Run migrate in release step | READY |
 | Database | Backups | Unknown | Automated Postgres backups + restore test | NOT TESTED |
 | Payments | Razorpay live keys configured server-side only | Test keys in .env | Swap to live keys at launch | WARN |
-| Payments | Webhook | Missing | Implement (ACT-02) | FAIL |
+| Payments | Webhook | Implemented (2026-12-24) | Configure `RAZORPAY_WEBHOOK_SECRET` + dashboard webhook | PASS |
 | Payments | Refund process | Manual | Implement (ACT-03) | FAIL |
 | Background jobs | Redis + Celery worker running | Not running locally | Provision | FAIL |
 | Email | SMTP credentials / provider | Gmail SMTP via app password | Use transactional provider; SPF/DKIM | WARN |

@@ -195,4 +195,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 - **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`). Change all four together.
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
 - **Rate limiting** is in memory, per process. Move it to Redis before running several backend processes.
-- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: Razorpay webhook, refunds, security settings, email retries.
+- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: refunds, security settings, email retries.

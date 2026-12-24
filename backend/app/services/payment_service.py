@@ -2,13 +2,17 @@
 
 1. start_payment: validate the cart, compute the total on the server, create a Razorpay
    order and a PENDING Order holding its id.
-2. verify_and_fulfil: check the HMAC signature AND the gateway's own record of the order
-   and payment (amount, currency, captured), then lock stock and mark the order PAID.
-   If fulfilment fails after the money was captured, the order is marked FAILED with the
-   payment id so it can be refunded.
+2. verify_and_fulfil (browser, after checkout): check the HMAC signature AND the gateway's own
+   record of the order and payment (amount, currency, captured), then fulfil.
+3. handle_webhook (Razorpay, server to server): check the webhook signature and the captured
+   payment, then fulfil. This completes orders whose customer closed the browser after paying.
+Both use _fulfil, which locks the order, cart and stock and marks the order PAID exactly once.
+If fulfilment fails after the money was captured, the order is marked FAILED with the
+payment id so it can be refunded.
 """
 import hashlib
 import hmac
+import json
 import logging
 from datetime import datetime, timezone
 
@@ -69,15 +73,6 @@ def start_payment(db, user, shipping):
     return gateway_order["id"], amount, order.id
 
 
-def _pending_order(db, user, db_order_id, razorpay_order_id, for_update=False):
-    query = select(Order).where(Order.id == db_order_id, Order.user_id == user.id,
-                                Order.razorpay_order_id == razorpay_order_id, Order.status == "PENDING")
-    order = db.scalar(query.with_for_update() if for_update else query)
-    if order is None:
-        raise ApiError(404, {"error": "Order not found or already processed"})
-    return order
-
-
 def _signature_is_valid(razorpay_order_id, payment_id, signature):
     message = f"{razorpay_order_id}|{payment_id}".encode()
     expected = hmac.new(config.RAZORPAY_KEY_SECRET.encode(), message, hashlib.sha256).hexdigest()
@@ -106,26 +101,29 @@ def _gateway_confirms(razorpay_order_id, payment_id, expected_amount, order_id):
     )
 
 
-def verify_and_fulfil(db, user, razorpay_order_id, payment_id, signature, db_order_id):
-    """Returns the PAID order's id, or raises (400/404/502/503) with Django's messages."""
-    if not _configured():
-        logger.error("Razorpay keys are not configured; cannot verify payment.")
-        raise ApiError(503, {"error": "Unable to verify payment right now."})
+def _fulfil(db, order_id, payment_id, signature):
+    """Lock the order, its cart and stock, and mark it PAID, all in one transaction.
 
-    order = _pending_order(db, user, db_order_id, razorpay_order_id)
-    if not _signature_is_valid(razorpay_order_id, payment_id, signature):
-        raise ApiError(400, {"error": "Payment verification failed. Invalid signature."})
-    if not _gateway_confirms(razorpay_order_id, payment_id, _paise(order.total_price), order.id):
-        raise ApiError(400, {"error": "Payment verification failed. Gateway payment details do not match the order."})
-    db.rollback()  # end the read transaction; everything below runs locked in one transaction
-
-    # Lock the order: a second, simultaneous verify of the same payment waits here and then gets a 404
-    order = _pending_order(db, user, db_order_id, razorpay_order_id, for_update=True)
+    Returns (outcome, reason):
+      "paid"          this call fulfilled the order
+      "already_paid"  the order is already PAID with this payment (browser and webhook both came)
+      "failed"        money captured but the cart can't be fulfilled: order FAILED for a refund
+      "not_pending"   the order is in another state (FAILED, CANCELLED, paid by another payment)
+      "duplicate"     this payment id already belongs to another order
+    """
+    # A second, simultaneous call for the same order waits on this lock. populate_existing makes
+    # it read the row as committed by the first call, not the session's cached copy of the order.
+    order = db.scalar(select(Order).where(Order.id == order_id).with_for_update()
+                      .execution_options(populate_existing=True))
+    if order.status != "PENDING":
+        outcome = "already_paid" if order.status == "PAID" and order.razorpay_payment_id == payment_id else "not_pending"
+        db.rollback()
+        return outcome, None
     if db.scalar(select(Order.id).where(Order.razorpay_payment_id == payment_id, Order.id != order.id)):
         db.rollback()
-        raise ApiError(400, {"error": "Payment has already been processed"})
+        return "duplicate", None
 
-    cart = db.scalar(select(Cart).where(Cart.user_id == user.id).with_for_update())
+    cart = db.scalar(select(Cart).where(Cart.user_id == order.user_id).with_for_update())
     items = list(db.scalars(select(CartItem).where(CartItem.cart_id == cart.id).order_by(CartItem.id))) if cart else []
     try:
         if not items:
@@ -141,7 +139,7 @@ def verify_and_fulfil(db, user, razorpay_order_id, payment_id, signature, db_ord
         order.razorpay_signature = signature
         db.commit()
         logger.error("REFUND REQUIRED: payment %s captured for order %s but fulfilment failed: %s", payment_id, order.id, exc)
-        raise ApiError(400, {"error": f"{exc} Your payment was received and will be refunded."})
+        return "failed", str(exc)
 
     create_items_and_deduct_stock(db, order, items)
     order.status = "PAID"
@@ -149,4 +147,83 @@ def verify_and_fulfil(db, user, razorpay_order_id, payment_id, signature, db_ord
     order.razorpay_signature = signature
     db.execute(delete(CartItem).where(CartItem.cart_id == cart.id))
     db.commit()
-    return order.id
+    return "paid", None
+
+
+def verify_and_fulfil(db, user, razorpay_order_id, payment_id, signature, db_order_id):
+    """Returns (order_id, newly_paid), or raises (400/404/502/503) with Django's messages.
+
+    newly_paid is False when the order was already fulfilled with this payment (for example by
+    the webhook a moment earlier): the customer still sees success, and nothing runs twice.
+    """
+    if not _configured():
+        logger.error("Razorpay keys are not configured; cannot verify payment.")
+        raise ApiError(503, {"error": "Unable to verify payment right now."})
+
+    order = db.scalar(select(Order).where(Order.id == db_order_id, Order.user_id == user.id,
+                                          Order.razorpay_order_id == razorpay_order_id))
+    if order is None or order.status not in ("PENDING", "PAID"):
+        raise ApiError(404, {"error": "Order not found or already processed"})
+    if not _signature_is_valid(razorpay_order_id, payment_id, signature):
+        raise ApiError(400, {"error": "Payment verification failed. Invalid signature."})
+    if order.status == "PAID":
+        if order.razorpay_payment_id == payment_id:
+            db.rollback()
+            return order.id, False
+        raise ApiError(404, {"error": "Order not found or already processed"})
+    if not _gateway_confirms(razorpay_order_id, payment_id, _paise(order.total_price), order.id):
+        raise ApiError(400, {"error": "Payment verification failed. Gateway payment details do not match the order."})
+    db.rollback()  # end the read transaction; _fulfil runs locked in its own transaction
+
+    outcome, reason = _fulfil(db, order.id, payment_id, signature)
+    if outcome in ("paid", "already_paid"):
+        return order.id, outcome == "paid"
+    if outcome == "failed":
+        raise ApiError(400, {"error": f"{reason} Your payment was received and will be refunded."})
+    if outcome == "duplicate":
+        raise ApiError(400, {"error": "Payment has already been processed"})
+    raise ApiError(404, {"error": "Order not found or already processed"})
+
+
+FULFIL_EVENTS = ("payment.captured", "order.paid")
+
+
+def handle_webhook(db, body, signature):
+    """Razorpay webhook: returns the order id fulfilled by this call (to send its email), or None.
+
+    Only a correctly signed body is trusted. Events other than a captured payment, unknown
+    orders and orders already handled are acknowledged and ignored, so Razorpay stops retrying.
+    """
+    if not config.RAZORPAY_WEBHOOK_SECRET:
+        logger.error("RAZORPAY_WEBHOOK_SECRET is not configured; webhook rejected.")
+        raise ApiError(503, {"error": "Webhook is not configured."})
+    expected = hmac.new(config.RAZORPAY_WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
+    if not signature or not hmac.compare_digest(expected, signature):
+        raise ApiError(400, {"error": "Invalid webhook signature."})
+    try:
+        event = json.loads(body)
+    except ValueError:
+        raise ApiError(400, {"error": "Invalid webhook body."})
+    if not isinstance(event, dict) or event.get("event") not in FULFIL_EVENTS:
+        return None
+
+    payment = ((event.get("payload") or {}).get("payment") or {}).get("entity") or {}
+    razorpay_order_id, payment_id = payment.get("order_id"), payment.get("id")
+    if not isinstance(razorpay_order_id, str) or not isinstance(payment_id, str):
+        logger.warning("Razorpay webhook %s without payment/order id ignored", event.get("event"))
+        return None
+    order = db.scalar(select(Order).where(Order.razorpay_order_id == razorpay_order_id))
+    if order is None:
+        logger.warning("Razorpay webhook for unknown order %s ignored", razorpay_order_id)
+        return None
+    if not (payment.get("status") == "captured" and payment.get("currency") == "INR"
+            and payment.get("amount") == _paise(order.total_price)):
+        logger.error("Razorpay webhook payment %s does not match order %s; ignored", payment_id, order.id)
+        return None
+    db.rollback()
+
+    outcome, _ = _fulfil(db, order.id, payment_id, None)
+    if outcome == "paid":
+        logger.info("Order %s fulfilled by Razorpay webhook (payment %s)", order.id, payment_id)
+        return order.id
+    return None

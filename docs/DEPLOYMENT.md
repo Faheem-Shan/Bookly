@@ -16,7 +16,10 @@
    - `DEBUG=False`
    - `CORS_ALLOWED_ORIGINS` set to the real frontend origin
    - serve over HTTPS behind a proxy
-2. **Razorpay:** add a signed webhook (`payment.captured`) and a refund action for FAILED captured payments. Swap in live keys.
+2. **Razorpay:**
+   - **Webhook (implemented):** in the Razorpay dashboard (Settings → Webhooks), add `https://<api-host>/api/orders/razorpay-webhook/` with the events `payment.captured` and `order.paid`, and a secret. Put that secret in `RAZORPAY_WEBHOOK_SECRET`. Without it the webhook answers 503, and orders whose customer closed the browser after paying stay pending.
+   - **Still open:** a refund action for FAILED captured payments (they are logged as `REFUND REQUIRED`; refund them in the Razorpay dashboard meanwhile).
+   - Swap in live keys.
 3. **Email retries:** reset, order and status emails are sent once by background tasks. Move them to a queue with retries (for example Redis + a worker) if delivery must be guaranteed.
 4. **Media:** book covers are written to `MEDIA_ROOT` and served by the backend. On a host without a persistent disk, mount a volume or use object storage.
 5. **Several processes:** rate limits live in memory, per process. Move them to Redis before running more than one worker.
