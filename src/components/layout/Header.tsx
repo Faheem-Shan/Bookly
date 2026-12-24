@@ -20,6 +20,9 @@ const Header = () => {
   const [menuOpened, setMenuOpened] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const pillPlaced = useRef(false);
 
   // The account menu closes on Escape or a click outside it (it also opens on hover and on click)
   useEffect(() => {
@@ -43,6 +46,31 @@ const Header = () => {
 
   const router = useRouter();
   const pathname = usePathname();
+
+  // Move the nav pill under the current page's link (no slide on first paint; hidden on other pages)
+  useEffect(() => {
+    const place = () => {
+      const pill = pillRef.current;
+      const link = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!pill) return;
+      if (!link || link.offsetWidth === 0) {
+        pill.style.opacity = "0";
+        return;
+      }
+      if (!pillPlaced.current) pill.style.transition = "none";
+      pill.style.width = `${link.offsetWidth}px`;
+      pill.style.transform = `translateX(${link.offsetLeft}px)`;
+      pill.style.opacity = "1";
+      if (!pillPlaced.current) {
+        void pill.offsetWidth; // apply the first position before turning the slide on
+        pill.style.transition = "";
+        pillPlaced.current = true;
+      }
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [pathname]);
 
   const handleLogout = () => {
     router.replace("/");
@@ -78,15 +106,20 @@ const Header = () => {
         </Link>
 
         {/* NAV (DESKTOP) */}
-        <nav className="hidden md:flex gap-1 lg:gap-2 bg-gray-100/80 rounded-full px-2 py-1">
+        <nav ref={navRef} className="relative hidden md:flex gap-1 lg:gap-2 bg-gray-100/80 rounded-full px-2 py-1">
+          {/* White pill behind the current page's link; it slides when the page changes */}
+          <span
+            ref={pillRef}
+            aria-hidden="true"
+            className="absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-sm opacity-0 transition-all duration-300 ease-out motion-reduce:transition-none"
+          />
           {navItems.map(({ to, label }) => (
             <Link
               key={label}
               href={to}
-              className={`px-4 lg:px-5 py-2 rounded-full text-sm transition ${
-                isActive(to)
-                  ? "bg-white shadow-sm font-semibold text-gray-900"
-                  : "text-gray-600 hover:text-blue-600 font-medium"
+              aria-current={isActive(to) ? "page" : undefined}
+              className={`relative px-4 lg:px-5 py-2 rounded-full text-sm transition-colors ${
+                isActive(to) ? "font-semibold text-gray-900" : "text-gray-600 hover:text-blue-600 font-medium"
               }`}
             >
               {label}
