@@ -26,6 +26,9 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false, // don't advertise the framework
+  // Don't let `next dev` write an AGENTS.md (AI-assistant notes) into the project
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
