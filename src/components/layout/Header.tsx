@@ -88,6 +88,7 @@ const Header = () => {
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`));
 
   const isAdmin = user?.role === "admin";
+  const cartCount = cart?.items?.reduce((acc, i) => acc + i.quantity, 0) ?? 0; // copies, as in the cart
   const displayName = user?.first_name || user?.username || "Account";
   const profileImage = userImg.src;
 
@@ -163,13 +164,13 @@ const Header = () => {
               {/* CART */}
               <Link
                 href={user ? "/cart" : "/login"}
-                aria-label={user && cart?.items?.length ? `Cart (${cart.items.length})` : "Cart"}
+                aria-label={user && cartCount ? `Cart (${cartCount})` : "Cart"}
                 className="relative p-1 text-gray-700 hover:text-blue-600 transition"
               >
                 <TbShoppingBag className="text-2xl" />
-                {user && cart?.items?.length > 0 && (
+                {user && cartCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
-                    {cart.items.length}
+                    {cartCount}
                   </span>
                 )}
               </Link>

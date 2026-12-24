@@ -106,7 +106,7 @@ const Item = ({ book }: ItemProps) => {
       <div className="flex flex-col flex-grow">
         <div className="flex justify-between items-start gap-2">
           <Link href={detailPath} className="flex-1 min-w-0">
-            <h3 className="font-bold text-sm text-slate-900 line-clamp-1 group-hover:text-blue-600 transition-colors">
+            <h3 className="font-bold text-sm leading-5 min-h-10 text-slate-900 line-clamp-2 group-hover:text-blue-600 transition-colors" title={book.title}>
               {book.title}
             </h3>
             {book.author && (

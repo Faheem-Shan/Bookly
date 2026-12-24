@@ -247,7 +247,7 @@ export default function PaymentPage() {
               </div>
             </div>
             <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="mb-4 text-lg font-extrabold text-slate-900">Order summary <span className="text-sm font-semibold text-slate-500">({cart.items?.length || 0} items)</span></h3>
+              <h3 className="mb-4 text-lg font-extrabold text-slate-900">Order summary <span className="text-sm font-semibold text-slate-500">({cart.items?.reduce((acc, i) => acc + i.quantity, 0) || 0} items)</span></h3>
               <ul className="max-h-60 space-y-3 overflow-y-auto">
                 {cart.items?.map((item) => (
                   <li key={item.id} className="flex justify-between gap-4 text-sm">

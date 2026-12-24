@@ -47,11 +47,11 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
         : [];
 
     return (
-        <section className='max-padd-container flex flex-col lg:flex-row gap-6 pt-6 pb-2 lg:pt-8 lg:pb-4 min-h-[440px] lg:min-h-[480px] mt-4 sm:mt-6'>
+        <section className='max-padd-container flex flex-col lg:flex-row gap-6 pt-6 pb-2 lg:pt-8 lg:pb-4 sm:min-h-[440px] lg:min-h-[480px] mt-4 sm:mt-6'>
             
             {/* LEFT SIDE: Hero Video Showcase (100% Clean Video) */}
             <div
-              className="relative lg:w-[70%] w-full rounded-3xl overflow-hidden shadow-md border border-slate-200/60 min-h-[420px] lg:min-h-[450px] flex items-center"
+              className="relative lg:w-[70%] w-full rounded-3xl overflow-hidden shadow-md border border-slate-200/60 min-h-[320px] sm:min-h-[420px] lg:min-h-[450px] flex items-center"
               style={{ backgroundImage: `url(${bg.src})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
             >
                 {/* Background Videos - Stacked with opacity crossfade for zero-lag smooth transitions */}
@@ -71,14 +71,14 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
                 ))}
 
                 {/* Headline and first step for a new visitor, over a dark fade so it stays readable */}
-                <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent px-6 pb-16 pt-24 sm:px-10">
-                  <h1 className="max-w-xl text-3xl font-bold leading-tight text-white sm:text-4xl">
+                <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent px-5 pb-14 pt-16 sm:px-10 sm:pb-16 sm:pt-24">
+                  <h1 className="max-w-xl text-2xl font-bold leading-tight text-white sm:text-4xl">
                     Find your next favourite book
                   </h1>
                   <p className="mt-2 max-w-md text-sm text-white/80 sm:text-base">
                     Classics, regional favourites and comics, delivered to your door.
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-2 sm:mt-5 sm:gap-3">
                     <Link href="/shop" className="rounded-full bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-blue-700">
                       Shop now
                     </Link>

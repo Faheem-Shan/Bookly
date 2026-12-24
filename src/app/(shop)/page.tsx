@@ -51,19 +51,19 @@ export default function HomePage() {
 
       {/* What every order gets (the ₹499 rule mirrors backend/app/services/order_service.py) */}
       <div className="max-padd-container mt-6">
-        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           {[
             { icon: FaTruck, title: "Free delivery", text: "On orders of ₹499 or more" },
             { icon: FaMoneyBillWave, title: "Cash on Delivery", text: "Pay when your books arrive" },
             { icon: FaShieldAlt, title: "Secure payments", text: "UPI, cards and netbanking via Razorpay" },
           ].map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <li key={title} className="flex flex-col items-center gap-1.5 rounded-2xl border border-slate-100 bg-white px-2 py-2.5 text-center shadow-sm sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left">
+              <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                 <Icon className="text-base" />
               </span>
               <span>
-                <span className="block text-sm font-bold text-slate-900">{title}</span>
-                <span className="block text-xs text-slate-500">{text}</span>
+                <span className="block text-xs sm:text-sm font-bold text-slate-900">{title}</span>
+                <span className="hidden sm:block text-xs text-slate-500">{text}</span>
               </span>
             </li>
           ))}
