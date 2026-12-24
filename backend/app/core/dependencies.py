@@ -29,6 +29,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
         raise ApiError(401, {"detail": "User is inactive", "code": "user_inactive"})
     if user.is_blocked:
         raise ApiError(401, {"detail": "Your account is blocked. Contact support.", "code": "user_blocked"})
+    user.mfa_verified = bool(payload.get("mfa"))  # signed in with a two-factor code
     return user
 
 
@@ -57,6 +58,10 @@ def require_staff(user):
         raise ApiError(401, {"detail": "Authentication credentials were not provided."})
     if not user.is_staff:
         raise ApiError(403, {"detail": "You do not have permission to perform this action."})
+    # 2FA is required for admins: the token must come from a login that checked the code
+    if not getattr(user, "mfa_verified", False):
+        raise ApiError(403, {"detail": "Two-factor authentication is required for admin access.",
+                             "code": "two_factor_required"})
 
 
 # ── Rate limiting ────────────────────────────────────────────────────────────

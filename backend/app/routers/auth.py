@@ -6,7 +6,7 @@ from ..core.dependencies import get_current_user, throttle
 from ..database.connection import get_db
 from ..models import User
 from ..schemas.user import login_json, raw_text, text, user_json
-from ..services import auth_service
+from ..services import auth_service, two_factor_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -21,7 +21,38 @@ def register(payload: dict = Body(default={}), db: Session = Depends(get_db)):
 @router.post("/login/", dependencies=[Depends(throttle("auth"))])
 def login(payload: dict = Body(default={}), db: Session = Depends(get_db)):
     user, access, refresh = auth_service.login(db, text(payload, "username"), raw_text(payload, "password"))
+    if access is None:  # admin with 2FA: no tokens until the code is checked
+        return {"success": True, "two_factor_required": True, "ticket": two_factor_service.make_ticket(user)}
     return login_json(user, access, refresh)
+
+
+# ── Two-factor login (required for admins) ───────────────────────────────────
+
+@router.post("/2fa/verify/", dependencies=[Depends(throttle("auth"))])
+def two_factor_verify(payload: dict = Body(default={}), db: Session = Depends(get_db)):
+    user, access, refresh = two_factor_service.verify(db, raw_text(payload, "ticket"), raw_text(payload, "code"))
+    return login_json(user, access, refresh)
+
+
+@router.get("/2fa/")
+def two_factor_status(user: User = Depends(get_current_user)):
+    return two_factor_service.status(user)
+
+
+@router.post("/2fa/setup/", dependencies=[Depends(throttle("auth"))])
+def two_factor_setup(payload: dict = Body(default={}), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return two_factor_service.setup(db, user, raw_text(payload, "code"))
+
+
+@router.post("/2fa/enable/", dependencies=[Depends(throttle("auth"))])
+def two_factor_enable(payload: dict = Body(default={}), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    codes, access, refresh = two_factor_service.enable(db, user, raw_text(payload, "code"))
+    return {**login_json(user, access, refresh), "recovery_codes": codes}
+
+
+@router.post("/2fa/recovery-codes/", dependencies=[Depends(throttle("auth"))])
+def two_factor_recovery_codes(payload: dict = Body(default={}), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return {"recovery_codes": two_factor_service.regenerate_recovery_codes(db, user, raw_text(payload, "code"))}
 
 
 @router.post("/token/refresh/")

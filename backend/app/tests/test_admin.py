@@ -24,9 +24,9 @@ def db():
 
 
 @pytest.fixture
-def admin(make_user, auth_headers):
+def admin(make_user, admin_headers):
     make_user("admin", is_staff=True)
-    return auth_headers("admin")
+    return admin_headers("admin")
 
 
 @pytest.fixture

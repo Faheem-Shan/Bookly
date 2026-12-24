@@ -19,7 +19,12 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | Method | Path | Access | Body / params | Success response |
 |---|---|---|---|---|
 | POST | `register/` | Public, throttled | `username`, `email`, `password`, optional `confirm_password` (must equal `password` when sent: 400 `{confirm_password: [...]}`) | 201 `{success, message}`. The user stays inactive until verified. 400 field errors (password validators, duplicate email or username). The verification email is queued with the account and retried if sending fails, so a mail outage doesn't block signup. |
-| POST | `login/` | Public, throttled | `username`, `password` | 200 `{success, access, refresh, user:{id, username, email, first_name, last_name, role, is_blocked, date_joined}}`. 401 invalid; 403 blocked or unverified. |
+| POST | `login/` | Public, throttled | `username`, `password` | 200 `{success, access, refresh, user:{id, username, email, first_name, last_name, role, is_blocked, two_factor_enabled, date_joined}}`. An admin with 2FA gets `{success, two_factor_required: true, ticket}` instead (no tokens; the ticket lasts 5 minutes). 401 invalid; 403 blocked or unverified. |
+| POST | `2fa/verify/` | Public, throttled | `ticket`, `code` (6-digit app code or a recovery code) | Same body as a normal login, with tokens marked as 2FA-checked. 400 wrong or reused code; 401 expired ticket. |
+| GET | `2fa/` | Admin | — | `{enabled, recovery_codes_left}` |
+| POST | `2fa/setup/` | Admin, throttled | `code` only when 2FA is already on (app or recovery code) | `{secret, otpauth_url, qr_svg}`. A new secret waits for its first code; the old one keeps working until then. |
+| POST | `2fa/enable/` | Admin, throttled | `code` from the new app entry | Login body (2FA-checked tokens) plus `recovery_codes` (8, shown once). 400 wrong code. |
+| POST | `2fa/recovery-codes/` | Admin, throttled | `code` | `{recovery_codes}` (new set; the old ones stop working). |
 | POST | `token/refresh/` | Public | `refresh` | 200 `{access, refresh}`. **Store the new refresh token:** the old one is blacklisted. |
 | POST | `logout/` | Auth | `refresh` (must belong to you) | 204 |
 | GET | `check-username/?username=` | Public, throttled | 3–150 chars | 200 `{available: bool}` |
@@ -95,6 +100,8 @@ The phone must be a valid 10-digit Indian mobile number (a `+91` prefix is accep
 | POST | `razorpay-webhook/` | Razorpay event JSON; header `X-Razorpay-Signature` (HMAC-SHA256 of the raw body with `RAZORPAY_WEBHOOK_SECRET`). **No JWT**: called by Razorpay. | 200 `{"status": "ok"}`. Fulfils the order on `payment.captured` / `order.paid` when the payment is captured for the order's exact amount in INR; other events, unknown orders and already handled orders are acknowledged and ignored. 400 bad signature or body. 503 secret not configured. |
 
 ## Administration — `/api/admin/` (`backend/app/routers/admin.py`; all staff-only unless noted)
+
+**Two-factor login is required:** every staff-only endpoint (here and the book/category writes) also needs a token from a 2FA-checked login (`mfa` claim). Otherwise it returns 403 `{"detail": ..., "code": "two_factor_required"}`; an admin without 2FA sets it up through `/api/auth/2fa/setup/` and `enable/`.
 
 | Method | Path | Notes |
 |---|---|---|

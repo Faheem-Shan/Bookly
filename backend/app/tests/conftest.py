@@ -164,7 +164,23 @@ def make_product(make_category):
 
 
 @pytest.fixture
-def staff_headers(make_user, auth_headers):
-    make_user("staff", is_staff=True)
-    return auth_headers("staff")
+def admin_headers():
+    """Headers for an admin who signed in with a two-factor code (admin endpoints require it)."""
+    def _headers(username):
+        from sqlalchemy import select
+        from app.database.connection import SessionLocal
+        from app.models import User
+        from app.services.auth_service import issue_tokens
+        with SessionLocal() as db:
+            user = db.scalar(select(User).where(User.username == username))
+            user.profile.totp_enabled, user.profile.totp_secret = True, "JBSWY3DPEHPK3PXP"
+            access, _ = issue_tokens(db, user, mfa=True)
+            db.commit()
+        return {"Authorization": f"Bearer {access}"}
+    return _headers
 
+
+@pytest.fixture
+def staff_headers(make_user, admin_headers):
+    make_user("staff", is_staff=True)
+    return admin_headers("staff")

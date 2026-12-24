@@ -23,6 +23,7 @@ def user_json(user):
         "id": user.id, "username": user.username, "email": user.email,
         "first_name": user.first_name, "last_name": user.last_name,
         "role": user.role, "is_blocked": user.is_blocked,
+        "two_factor_enabled": bool(user.profile and user.profile.totp_enabled),
         "date_joined": user.date_joined.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
 

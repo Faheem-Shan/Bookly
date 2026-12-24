@@ -158,7 +158,8 @@ class TokenError(Exception):
     pass
 
 
-def make_jwt(user_id, token_type):
+def make_jwt(user_id, token_type, mfa=False):
+    """mfa=True marks tokens issued after the two-factor code was checked (admin pages need it)."""
     now = datetime.now(timezone.utc)
     lifetime = timedelta(minutes=config.ACCESS_TOKEN_MINUTES) if token_type == "access" \
         else timedelta(days=config.REFRESH_TOKEN_DAYS)
@@ -169,6 +170,8 @@ def make_jwt(user_id, token_type):
         "jti": uuid.uuid4().hex,
         "user_id": str(user_id),
     }
+    if mfa:
+        payload["mfa"] = True
     return jwt.encode(payload, config.SECRET_KEY, algorithm="HS256"), payload
 
 

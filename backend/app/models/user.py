@@ -46,6 +46,13 @@ class Profile(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     role: Mapped[str] = mapped_column(String(10), default="user")
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Two-factor login (required for admins): authenticator secret, a new one waiting for its
+    # first code, the last 30-second step used (a code works once), and hashed recovery codes
+    totp_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_pending_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
+    recovery_codes: Mapped[str | None] = mapped_column(Text)  # JSON list of HMAC hashes
     user_id: Mapped[int] = mapped_column(ForeignKey("auth_user.id", ondelete="CASCADE"), unique=True)
 
     user: Mapped[User] = relationship(back_populates="profile")
