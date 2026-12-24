@@ -45,7 +45,7 @@ const BookAssistant = () => {
         <section className="flex h-[min(560px,calc(100vh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
           <header className="flex items-center justify-between bg-slate-950 px-4 py-3 text-white">
             <div>
-              <p className="text-sm font-semibold">Bookly Assistant</p>
+              <p className="text-sm font-semibold text-white">Bookly Assistant</p>
               <p className="text-[11px] text-slate-300">AI catalogue help</p>
             </div>
             <button
