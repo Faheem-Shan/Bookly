@@ -11,6 +11,7 @@ export interface User {
   last_name: string;
   role: Role;
   is_blocked: boolean;
+  two_factor_enabled?: boolean;
   date_joined: string;
 }
 
@@ -19,6 +20,24 @@ export interface LoginResponse {
   access: string;
   refresh: string;
   user: User;
+}
+
+// Admin with two-factor login: the password step returns a short-lived ticket instead of tokens
+export interface TwoFactorChallenge {
+  success: boolean;
+  two_factor_required: true;
+  ticket: string;
+}
+
+export interface TwoFactorSetup {
+  secret: string;
+  otpauth_url: string;
+  qr_svg: string;
+}
+
+export interface TwoFactorStatus {
+  enabled: boolean;
+  recovery_codes_left: number;
 }
 
 export interface Category {

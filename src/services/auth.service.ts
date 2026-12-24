@@ -1,5 +1,5 @@
 import api from "./api";
-import type { LoginResponse, MessageResponse, User } from "@/types";
+import type { LoginResponse, MessageResponse, TwoFactorChallenge, TwoFactorSetup, TwoFactorStatus, User } from "@/types";
 
 export interface RegisterData {
   username: string;
@@ -9,7 +9,22 @@ export interface RegisterData {
 }
 
 export const login = async (username: string, password: string) =>
-  (await api.post<LoginResponse>("auth/login/", { username, password })).data;
+  (await api.post<LoginResponse | TwoFactorChallenge>("auth/login/", { username, password })).data;
+
+// Two-factor login for admins
+export const verifyTwoFactor = async (ticket: string, code: string) =>
+  (await api.post<LoginResponse>("auth/2fa/verify/", { ticket, code })).data;
+
+export const getTwoFactorStatus = async () => (await api.get<TwoFactorStatus>("auth/2fa/")).data;
+
+export const startTwoFactorSetup = async (code?: string) =>
+  (await api.post<TwoFactorSetup>("auth/2fa/setup/", code ? { code } : {})).data;
+
+export const enableTwoFactor = async (code: string) =>
+  (await api.post<LoginResponse & { recovery_codes: string[] }>("auth/2fa/enable/", { code })).data;
+
+export const newRecoveryCodes = async (code: string) =>
+  (await api.post<{ recovery_codes: string[] }>("auth/2fa/recovery-codes/", { code })).data;
 
 export const logout = (refresh: string) => api.post("auth/logout/", { refresh });
 

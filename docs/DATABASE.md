@@ -2,7 +2,7 @@
 
 PostgreSQL, configured by `DATABASE_URL` in `backend/.env`. SQLAlchemy 2 models live in `backend/app/models/`; the schema is managed by **Alembic** (`backend/alembic/`).
 
-**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields`, `0004_rate_limit_hits`, `0005_email_outbox`, `0006_book_language` and `0007_product_price_checks`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
+**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields`, `0004_rate_limit_hits`, `0005_email_outbox`, `0006_book_language`, `0007_product_price_checks` and `0008_admin_two_factor`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
 
 The table names come from the original Django backend (`auth_user`, `products_product`, …) and were kept so existing data needed no conversion. `bookly` also still holds Django's own tables, which the app no longer uses: `django_migrations`, `django_session`, `django_admin_log`, `django_content_type`, and the `auth_group` and `auth_permission` tables. They're harmless; dropping them is a separate, approved migration.
 
@@ -110,6 +110,7 @@ Unverified online orders can only move to CANCELLED or FAILED. Moving to CANCELL
 | `0005_email_outbox` | New table `email_outbox` (to, subject, body, status, attempts, next attempt, last error, timestamps; index on status + next_attempt_at). New table only; reversible (the downgrade drops the queue). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
 | `0006_book_language` | New column `products_product.language` (not null, default `English`). Books whose category is named English, Malayalam, Hindi or Tamil get that language; the rest (for example Comic) get English. Only the new column is written; reversible (the downgrade drops it). Applied to `bookly` on 2026-12-24: 17 books, 9 English, 6 Malayalam, 1 Hindi, 1 Tamil. |
 | `0007_product_price_checks` | CHECK constraints on `products_product`: `price > 0`, `offer_price` empty or between 0 and `price`, `stock >= 0`. Existing rows checked first (none broke the rules). No data changes; reversible (the downgrade drops them). Applied to `bookly` on 2026-12-24. |
+| `0008_admin_two_factor` | New columns on `accounts_profile`: `totp_secret`, `totp_pending_secret`, `totp_enabled` (default false), `totp_last_step`, `recovery_codes` (JSON list of HMAC hashes). New columns only; reversible (the downgrade drops them, so admins would set up 2FA again). Applied to `bookly` on 2026-12-24; admins set up 2FA at their next login. |
 
 Verified 2026-12-24:
 - **Fresh database:** an empty database built with `alembic upgrade head` matches the models exactly (`alembic check`: no changes).

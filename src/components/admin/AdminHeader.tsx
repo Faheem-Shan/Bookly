@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FiBell, FiChevronDown, FiExternalLink, FiLogOut, FiMenu } from "react-icons/fi";
+import { FiBell, FiChevronDown, FiExternalLink, FiLogOut, FiMenu, FiSettings } from "react-icons/fi";
 import toast from "react-hot-toast";
 import logoImg from "@/assets/images/logo.png";
 import ThemeToggle from "@/components/common/ThemeToggle";
@@ -131,6 +131,9 @@ function ProfileMenu() {
             <p className="text-sm font-semibold text-gray-900 truncate">{name}</p>
             <p className="text-xs text-gray-500">Administrator</p>
           </div>
+          <Link href="/admin/settings" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+            <FiSettings className="h-4 w-4" /> Settings
+          </Link>
           <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
             <FiExternalLink className="h-4 w-4" /> Live store
           </Link>

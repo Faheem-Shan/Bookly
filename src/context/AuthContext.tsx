@@ -3,9 +3,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AUTH_LOGOUT_EVENT, errorMessage } from "@/services/api";
 import * as authService from "@/services/auth.service";
-import type { User } from "@/types";
+import type { LoginResponse, User } from "@/types";
 
-type LoginResult = { success: true; user: User } | { success: false; message: string };
+type LoginResult =
+  | { success: true; user: User }
+  | { success: false; message: string }
+  | { success: false; twoFactorTicket: string }; // admin: ask for the authenticator code next
 
 interface AuthContextValue {
   user: User | null;
@@ -13,6 +16,9 @@ interface AuthContextValue {
   // browser); protected pages wait for it so a logged-in user isn't sent to /login
   ready: boolean;
   login: (username: string, password: string) => Promise<LoginResult>;
+  verifyTwoFactor: (ticket: string, code: string) => Promise<LoginResult>;
+  // Saves tokens and user from a login-shaped response (login, 2FA verify, 2FA enable)
+  startSession: (data: LoginResponse) => void;
   logout: () => Promise<void>;
   updateUser: (fields: Partial<User>) => void;
 }
@@ -51,16 +57,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(AUTH_LOGOUT_EVENT, handleForcedLogout);
   }, []);
 
+  const startSession = ({ access, refresh, user: userData }: LoginResponse) => {
+    localStorage.setItem("access_token", access);
+    localStorage.setItem("refresh_token", refresh);
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
+  };
+
   const login = async (username: string, password: string): Promise<LoginResult> => {
     try {
-      const { access, refresh, user: userData } = await authService.login(username, password);
-      localStorage.setItem("access_token", access);
-      localStorage.setItem("refresh_token", refresh);
-      localStorage.setItem("user", JSON.stringify(userData));
-      setUser(userData);
-      return { success: true, user: userData };
+      const data = await authService.login(username, password);
+      if ("two_factor_required" in data) return { success: false, twoFactorTicket: data.ticket };
+      startSession(data);
+      return { success: true, user: data.user };
     } catch (err) {
       return { success: false, message: errorMessage(err, "Invalid username or password") };
+    }
+  };
+
+  const verifyTwoFactor = async (ticket: string, code: string): Promise<LoginResult> => {
+    try {
+      const data = await authService.verifyTwoFactor(ticket, code);
+      startSession(data);
+      return { success: true, user: data.user };
+    } catch (err) {
+      return { success: false, message: errorMessage(err, "That code is not right.") };
     }
   };
 
@@ -86,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  return <AuthContext.Provider value={{ user, ready, login, logout, updateUser }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, ready, login, verifyTwoFactor, startSession, logout, updateUser }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

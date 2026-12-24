@@ -8,12 +8,17 @@ import { useAuth } from "@/context/AuthContext";
 import { errorMessage } from "@/services/api";
 import * as authService from "@/services/auth.service";
 import PasswordInput from "@/components/common/PasswordInput";
+import type { User } from "@/types";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const { login } = useAuth();
+  const { login, verifyTwoFactor } = useAuth();
   const [needsVerification, setNeedsVerification] = useState(false);
+  // Admin two-factor step: set after a correct password, until the code is accepted
+  const [ticket, setTicket] = useState("");
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
   const [resending, setResending] = useState(false);
   const router = useRouter();
 
@@ -39,19 +44,36 @@ export default function LoginPage() {
 
     const result = await login(username, password);
 
+    if ("twoFactorTicket" in result) {
+      setTicket(result.twoFactorTicket);
+      return;
+    }
     if (!result.success) {
       toast.error(result.message);
       setNeedsVerification(result.message.toLowerCase().includes("verify your email"));
       return;
     }
+    goToHome(result.user);
+  };
 
+  // Admins without two-factor login are sent to set it up first (it is required for admins)
+  const goToHome = (user: User) => {
     toast.success("Logged in successfully!");
+    if (user.role !== "admin") router.replace("/");
+    else router.replace(user.two_factor_enabled ? "/admin" : "/two-factor-setup");
+  };
 
-    if (result.user?.role === "admin") {
-      router.replace("/admin");
-    } else {
-      router.replace("/");
+  const handleCode = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setChecking(true);
+    const result = await verifyTwoFactor(ticket, code);
+    setChecking(false);
+    if (result.success) return goToHome(result.user);
+    if ("message" in result) {
+      toast.error(result.message);
+      if (result.message.toLowerCase().includes("log in again")) setTicket("");  // ticket expired
     }
+    setCode("");
   };
 
   return (
@@ -78,12 +100,46 @@ export default function LoginPage() {
             className="text-3xl mb-1 text-slate-900"
             style={{ fontFamily: "\'Fraunces\', serif", fontWeight: 600 }}
           >
-            Login
+            {ticket ? "Two-step check" : "Login"}
           </h2>
           <p className="text-sm text-gray-500 mb-8">
-            Sign in to keep browsing your shelf.
+            {ticket ? "One more step to keep the admin panel safe." : "Sign in to keep browsing your shelf."}
           </p>
 
+          {ticket ? (
+          <form onSubmit={handleCode} className="space-y-6">
+            <div>
+              <label htmlFor="two-factor-code" className="block text-sm font-medium text-gray-700 mb-1">
+                Authentication code
+              </label>
+              <input
+                id="two-factor-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                maxLength={20}
+                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition tracking-widest text-lg"
+                placeholder="123456"
+                required
+              />
+              <p className="mt-2 text-xs text-gray-500">
+                Open your authenticator app and enter the 6-digit code for Bookly Admin. Lost your phone? Enter one of your recovery codes instead.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={checking}
+              className="w-full py-3 rounded-lg text-white font-medium transition-colors bg-blue-600 hover:bg-blue-700 disabled:opacity-60"
+            >
+              {checking ? "Checking..." : "Verify and sign in"}
+            </button>
+            <button type="button" onClick={() => { setTicket(""); setCode(""); }} className="w-full text-sm text-gray-600 hover:underline">
+              Back to login
+            </button>
+          </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -144,6 +200,7 @@ export default function LoginPage() {
               </Link>
             </p>
           </form>
+          )}
         </div>
       </div>
 

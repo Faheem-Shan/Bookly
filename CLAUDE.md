@@ -24,7 +24,7 @@ BookStore ("Bookly") is an online bookshop. Customers browse and search books, u
 | Frontend | **Next.js 16** (App Router) + **TypeScript** (strict), React 19, Tailwind CSS 4, axios, react-hot-toast, recharts. It replaced the Vite + React Router SPA on 2026-12-24. |
 | Backend | **FastAPI** (Python 3.14), SQLAlchemy 2, Alembic, uvicorn. It replaced the original Django backend on 2026-12-24. |
 | Database | PostgreSQL (`bookly` locally) via `DATABASE_URL` |
-| Auth | JWT (HS256) with refresh rotation and a blacklist; email verification; blocked users rejected on every request |
+| Auth | JWT (HS256) with refresh rotation and a blacklist; email verification; blocked users rejected on every request; **two-factor login (authenticator app + recovery codes) required for admins**: staff endpoints need a 2FA-checked token (`mfa` claim) |
 | Payments | Razorpay: server-side order creation, HMAC signature check plus a gateway cross-check. COD is also supported. |
 | Emails | SMTP (Gmail) through a PostgreSQL outbox: each email is stored, sent at once, and retried on failure (1 min → 2 h, 5 attempts) by a loop inside the API. No Redis or Celery needed |
 | External services | Razorpay, Gmail SMTP, Google Gemini (AI book assistant, via LangChain) |
@@ -39,7 +39,7 @@ Bookstore/
 ├── .github/workflows/  ci.yml: Backend (FastAPI tests) + Frontend (lint + build)
 ├── backend/            FastAPI backend
 │   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/
-│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table, 0005 email outbox, 0006 book language, 0007 price checks)
+│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table, 0005 email outbox, 0006 book language, 0007 price checks, 0008 admin 2FA)
 │   ├── media/          uploaded book covers (gitignored)
 │   └── Dockerfile, requirements.txt, .env.example, README.md
 ├── docs/               Project documentation (see table above)
