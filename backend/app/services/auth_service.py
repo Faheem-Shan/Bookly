@@ -103,13 +103,16 @@ def _registration_errors(db, username, email, password):
     return errors
 
 
-def register(db, username, email, password):
+def register(db, username, email, password, confirm_password=None):
     """Create an inactive user + profile and email a verification link.
 
     The user and the queued email are saved in one transaction. If sending fails, the account
     still exists and the email is retried (see email_service), so the user isn't asked to start over.
     """
     errors = _registration_errors(db, username, email, password)
+    # The sign-up form sends both boxes; checked here too so the rule doesn't live only in the browser
+    if confirm_password is not None and confirm_password != password:
+        errors["confirm_password"] = ["The two passwords don't match."]
     if errors:
         raise ApiError(400, errors)
 

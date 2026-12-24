@@ -13,7 +13,8 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/register/", status_code=201, dependencies=[Depends(throttle("auth"))])
 def register(payload: dict = Body(default={}), db: Session = Depends(get_db)):
-    auth_service.register(db, text(payload, "username"), text(payload, "email"), raw_text(payload, "password"))
+    auth_service.register(db, text(payload, "username"), text(payload, "email"), raw_text(payload, "password"),
+                          payload.get("confirm_password"))
     return {"success": True, "message": "Registration successful. Please verify your email before logging in."}
 
 

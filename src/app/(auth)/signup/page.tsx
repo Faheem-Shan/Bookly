@@ -16,6 +16,7 @@ export default function SignupPage() {
     username: "",
     email: "",
     password: "",
+    confirm_password: "",
   });
 
   // "idle" | "checking" | "available" | "taken"
@@ -23,6 +24,12 @@ export default function SignupPage() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const router = useRouter();
+
+  const passwordRules = [
+    { label: "At least 8 characters", met: formData.password.length >= 8 },
+    { label: "Not only numbers", met: formData.password.length > 0 && !/^\d+$/.test(formData.password) },
+  ];
+  const passwordsMatch = formData.password === formData.confirm_password;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -59,6 +66,11 @@ export default function SignupPage() {
 
     if (usernameStatus === "taken") {
       toast.error("That username is already taken");
+      return;
+    }
+
+    if (formData.password !== formData.confirm_password) {
+      toast.error("The two passwords don't match");
       return;
     }
 
@@ -184,6 +196,42 @@ export default function SignupPage() {
                 placeholder="Enter password"
                 required
               />
+              {/* Live hints for the rules the browser can check; the server checks all of them */}
+              {formData.password && (
+                <ul className="mt-2 space-y-1 text-xs">
+                  {passwordRules.map((rule) => (
+                    <li key={rule.label} className={`flex items-center gap-1.5 ${rule.met ? "text-green-600" : "text-gray-500"}`}>
+                      {rule.met ? <Check size={13} strokeWidth={3} /> : <X size={13} strokeWidth={3} />}
+                      {rule.label}
+                    </li>
+                  ))}
+                  <li className="text-gray-400">Common passwords, or ones like your username or email, are refused.</li>
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Confirm Password
+              </label>
+              <PasswordInput
+                name="confirm_password"
+                onChange={handleChange}
+                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:border-transparent transition ${
+                  !formData.confirm_password
+                    ? "border-gray-300 focus:ring-[#B9A6FF]"
+                    : passwordsMatch
+                    ? "border-green-400 focus:ring-green-200"
+                    : "border-red-400 focus:ring-red-200"
+                }`}
+                placeholder="Re-enter password"
+                required
+              />
+              {formData.confirm_password && (
+                <p className={`text-xs mt-1 ${passwordsMatch ? "text-green-600" : "text-red-500"}`}>
+                  {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                </p>
+              )}
             </div>
 
             <button

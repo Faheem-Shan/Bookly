@@ -359,3 +359,11 @@ def test_simultaneous_requests_never_exceed_the_limit(client, monkeypatch):
 def test_bad_json_body_is_400(client):
     response = client.post("/api/auth/login/", content="not json", headers={"Content-Type": "application/json"})
     assert response.status_code == 400
+
+
+def test_registration_checks_the_confirm_password_box(client):
+    body = {"username": "newreader", "email": "n@example.com", "password": "Fresh!Reader2026"}
+    mismatch = client.post("/api/auth/register/", json={**body, "confirm_password": "Fresh!Reader2027"})
+    assert mismatch.status_code == 400 and mismatch.json()["confirm_password"] == ["The two passwords don't match."]
+    assert _db_user("newreader") is None
+    assert client.post("/api/auth/register/", json={**body, "confirm_password": body["password"]}).status_code == 201

@@ -18,7 +18,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 
 | Method | Path | Access | Body / params | Success response |
 |---|---|---|---|---|
-| POST | `register/` | Public, throttled | `username`, `email`, `password` | 201 `{success, message}`. The user stays inactive until verified. 400 field errors (password validators, duplicate email or username). The verification email is queued with the account and retried if sending fails, so a mail outage doesn't block signup. |
+| POST | `register/` | Public, throttled | `username`, `email`, `password`, optional `confirm_password` (must equal `password` when sent: 400 `{confirm_password: [...]}`) | 201 `{success, message}`. The user stays inactive until verified. 400 field errors (password validators, duplicate email or username). The verification email is queued with the account and retried if sending fails, so a mail outage doesn't block signup. |
 | POST | `login/` | Public, throttled | `username`, `password` | 200 `{success, access, refresh, user:{id, username, email, first_name, last_name, role, is_blocked, date_joined}}`. 401 invalid; 403 blocked or unverified. |
 | POST | `token/refresh/` | Public | `refresh` | 200 `{access, refresh}`. **Store the new refresh token:** the old one is blacklisted. |
 | POST | `logout/` | Auth | `refresh` (must belong to you) | 204 |
