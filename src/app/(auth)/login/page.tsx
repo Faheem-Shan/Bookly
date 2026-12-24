@@ -5,12 +5,28 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { errorMessage } from "@/services/api";
+import * as authService from "@/services/auth.service";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { login } = useAuth();
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resending, setResending] = useState(false);
   const router = useRouter();
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const data = await authService.resendVerification(username);
+      toast.success(data.message, { duration: 6000 });
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't send the link. Please try again later."));
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,6 +40,7 @@ export default function LoginPage() {
 
     if (!result.success) {
       toast.error(result.message);
+      setNeedsVerification(result.message.toLowerCase().includes("verify your email"));
       return;
     }
 
@@ -104,6 +121,17 @@ export default function LoginPage() {
                   Forgot Password?
                 </Link>
               </div>
+              {needsVerification && (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={resending}
+                  className="mt-2 text-xs font-medium hover:underline disabled:opacity-60"
+                  style={{ color: "#6B54C4" }}
+                >
+                  {resending ? "Sending..." : "Didn't get the email? Resend verification link"}
+                </button>
+              )}
             </div>
 
             <button

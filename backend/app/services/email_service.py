@@ -12,6 +12,7 @@ import smtplib
 import time
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
+from urllib.parse import quote
 
 from sqlalchemy import delete, select
 
@@ -133,6 +134,18 @@ def queue_verification_email(db, user, uid, token):
         f"Hi {user.username},\n\n"
         f"Click the link below to verify your account:\n{link}\n\n"
         "If you did not create this account, please ignore this email."
+    ))
+
+
+def send_email_change_confirmation(user, new_email, uid, token):
+    """Sent to the NEW address; the account's email changes only when this link is opened."""
+    link = f"{config.FRONTEND_BASE_URL}/confirm-email?uid={uid}&email={quote(new_email)}&token={token}"
+    days = config.PASSWORD_RESET_TIMEOUT // 86400
+    _send(new_email, "Confirm your new email address - Bookly", (
+        f"Hi {user.username},\n\n"
+        f"Click the link below to use this address for your Bookly account:\n{link}\n\n"
+        "If you did not ask for this, ignore this email; your account keeps its current address. "
+        f"This link expires in {days} days."
     ))
 
 

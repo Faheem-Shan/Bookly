@@ -66,9 +66,27 @@ def get_profile(user: User = Depends(get_current_user)):
 
 
 @router.patch("/profile/")
-def update_profile(payload: dict = Body(default={}), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    auth_service.update_profile(db, user, payload)
-    return {"message": "Profile updated successfully", "user": user_json(user)}
+def update_profile(background: BackgroundTasks, payload: dict = Body(default={}),
+                   user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    new_email = auth_service.update_profile(db, user, payload)
+    if not new_email:
+        return {"message": "Profile updated successfully", "user": user_json(user)}
+    background.add_task(auth_service.send_email_change_link, user, new_email)
+    return {"message": f"Profile updated. We sent a confirmation link to {new_email}; "
+                       "your email changes after you open it.",
+            "pending_email": new_email, "user": user_json(user)}
+
+
+@router.post("/confirm-email-change/", dependencies=[Depends(throttle("auth"))])
+def confirm_email_change(payload: dict = Body(default={}), db: Session = Depends(get_db)):
+    return {"message": auth_service.confirm_email_change(db, payload.get("uid"), payload.get("email"), payload.get("token"))}
+
+
+@router.post("/resend-verification/", dependencies=[Depends(throttle("auth"))])
+def resend_verification(background: BackgroundTasks, payload: dict = Body(default={})):
+    # Checked after the response, so the answer and its timing are the same for every username
+    background.add_task(auth_service.resend_verification, text(payload, "username"))
+    return {"message": "If this account is waiting for verification, a new link has been sent to its email."}
 
 
 @router.post("/change-password/")

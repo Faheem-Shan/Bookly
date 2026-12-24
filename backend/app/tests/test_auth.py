@@ -209,9 +209,82 @@ def test_get_and_patch_profile(client, make_user, auth_headers):
     make_user("me")
     headers = auth_headers("me")
     assert client.get("/api/auth/profile/", headers=headers).json()["username"] == "me"
-    response = client.patch("/api/auth/profile/", json={"first_name": " Asha ", "email": "new@example.com"}, headers=headers)
+    response = client.patch("/api/auth/profile/", json={"first_name": " Asha "}, headers=headers)
     assert response.status_code == 200
-    assert response.json()["user"]["first_name"] == "Asha" and _db_user("me").email == "new@example.com"
+    assert response.json()["user"]["first_name"] == "Asha" and "pending_email" not in response.json()
+
+
+def _confirm_link(mail_body):
+    from urllib.parse import parse_qs, urlparse
+    url = next(word for word in mail_body.split() if "/confirm-email?" in word)
+    query = parse_qs(urlparse(url).query)
+    return {"uid": query["uid"][0], "email": query["email"][0], "token": query["token"][0]}
+
+
+def test_email_change_waits_for_confirmation_from_the_new_address(client, make_user, auth_headers):
+    """BUG-043: a new email is saved only when the link sent to that address is opened."""
+    make_user("me", email="old@example.com")
+    headers = auth_headers("me")
+    response = client.patch("/api/auth/profile/", json={"first_name": "Asha", "email": "New@Example.com"}, headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["pending_email"] == "New@Example.com" and "confirmation link" in body["message"]
+    assert body["user"]["email"] == "old@example.com" and _db_user("me").email == "old@example.com"
+    assert _db_user("me").first_name == "Asha"  # name changes are saved at once
+    [mail] = [m for m in emails.outbox if m["to"] == "New@Example.com"]
+    assert mail["subject"] == "Confirm your new email address - Bookly"
+
+    link = _confirm_link(mail["body"])
+    confirmed = client.post("/api/auth/confirm-email-change/", json=link)
+    assert confirmed.status_code == 200 and confirmed.json() == {"message": "Your email address has been updated."}
+    assert _db_user("me").email == "New@Example.com"
+    again = client.post("/api/auth/confirm-email-change/", json=link)
+    assert again.status_code == 400  # one use only: the token included the old address
+
+
+def test_email_change_link_only_confirms_the_address_it_was_sent_to(client, make_user, auth_headers):
+    make_user("me", email="old@example.com")
+    client.patch("/api/auth/profile/", json={"email": "mine@example.com"}, headers=auth_headers("me"))
+    link = _confirm_link(emails.outbox[-1]["body"])
+    forged = client.post("/api/auth/confirm-email-change/", json={**link, "email": "attacker@example.com"})
+    assert forged.status_code == 400 and _db_user("me").email == "old@example.com"
+    assert client.post("/api/auth/confirm-email-change/", json={}).status_code == 400
+
+
+def test_email_change_rejects_bad_or_taken_addresses_and_ignores_the_same_one(client, make_user, auth_headers):
+    make_user("me", email="me@example.com")
+    make_user("other", email="taken@example.com")
+    headers = auth_headers("me")
+    assert client.patch("/api/auth/profile/", json={"email": "not-an-email"}, headers=headers).json() == {"email": ["Enter a valid email address."]}
+    same = client.patch("/api/auth/profile/", json={"email": "ME@example.com"}, headers=headers)
+    assert same.status_code == 200 and "pending_email" not in same.json() and emails.outbox == []
+
+
+def test_email_taken_after_the_link_was_sent_is_refused(client, make_user, auth_headers):
+    make_user("me", email="me@example.com")
+    client.patch("/api/auth/profile/", json={"email": "free@example.com"}, headers=auth_headers("me"))
+    link = _confirm_link(emails.outbox[-1]["body"])
+    make_user("quick", email="free@example.com")
+    assert client.post("/api/auth/confirm-email-change/", json=link).status_code == 400
+    assert _db_user("me").email == "me@example.com"
+
+
+def test_resend_verification_only_mails_unverified_accounts(client, make_user):
+    """BUG-047: same answer for every username; a new link only for an account waiting for verification."""
+    expected = {"message": "If this account is waiting for verification, a new link has been sent to its email."}
+    client.post("/api/auth/register/", json={"username": "waiting", "email": "w@example.com", "password": "Fresh!Reader2026"})
+    emails.outbox.clear()
+    make_user("verified")
+    for username in ("verified", "nobody", ""):
+        response = client.post("/api/auth/resend-verification/", json={"username": username})
+        assert response.status_code == 200 and response.json() == expected
+    assert emails.outbox == []
+    response = client.post("/api/auth/resend-verification/", json={"username": "waiting"})
+    assert response.json() == expected
+    [mail] = emails.outbox
+    assert mail["to"] == "w@example.com" and "verify-email?uid=" in mail["body"]
+    link = mail["body"].split("verify-email?")[1].split()[0]
+    assert client.get(f"/api/auth/verify-email/?{link}").status_code == 200
 
 
 def test_profile_email_must_be_unique(client, make_user, auth_headers):

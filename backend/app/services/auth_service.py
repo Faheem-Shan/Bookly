@@ -10,9 +10,10 @@ from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import func, select
 
 from ..core.security import (
-    RESET_SALT, VERIFY_SALT, TokenError, check_user_token, decode_jwt, decode_uid, encode_uid,
+    EMAIL_CHANGE_SALT, RESET_SALT, VERIFY_SALT, TokenError, check_user_token, decode_jwt, decode_uid, encode_uid,
     hash_password, make_jwt, make_user_token, password_errors, user_attributes, verify_password,
 )
+from ..database.connection import SessionLocal
 from ..models import BlacklistedToken, OutstandingToken, Profile, User
 from ..utils.exceptions import ApiError
 from . import email_service
@@ -250,17 +251,71 @@ def change_password(db, user, current, new, confirm):
     db.commit()
 
 
+def _email_change_salt(new_email):
+    return f"{EMAIL_CHANGE_SALT}:{new_email.lower()}"
+
+
 def update_profile(db, user, payload):
-    if isinstance(payload.get("email"), str):
-        email = payload["email"].strip()
-        duplicate = db.scalar(select(User.id).where(func.lower(User.email) == email.lower(), User.id != user.id))
-        if email and duplicate:
-            raise ApiError(400, {"error": "An account with this email address already exists."})
-        user.email = email
+    """Saves name changes at once. A new email is NOT saved here: a confirmation link goes to the
+    new address and the email changes only when it is opened (confirm_email_change), so someone
+    with a stolen session can't move the account to their own address.
+    Returns the new address waiting for confirmation, or None."""
     for field in ("first_name", "last_name"):
         if isinstance(payload.get(field), str):
             setattr(user, field, payload[field].strip())
     db.commit()
+
+    email = payload.get("email").strip() if isinstance(payload.get("email"), str) else ""
+    if not email or email.lower() == (user.email or "").lower():
+        return None
+    try:
+        validate_email(email, check_deliverability=False)
+    except EmailNotValidError:
+        raise ApiError(400, {"email": ["Enter a valid email address."]})
+    if db.scalar(select(User.id).where(func.lower(User.email) == email.lower(), User.id != user.id)):
+        raise ApiError(400, {"error": "An account with this email address already exists."})
+    return email
+
+
+def send_email_change_link(user, new_email):
+    """Runs after the response; the email queue retries it if sending fails."""
+    try:
+        email_service.send_email_change_confirmation(user, new_email, encode_uid(user.id),
+                                                     make_user_token(user, _email_change_salt(new_email)))
+    except Exception:
+        logger.exception("Email change confirmation could not be queued for user %s", user.id)
+
+
+def confirm_email_change(db, uid, new_email, token):
+    """Apply a new email address from a confirmation link. Returns the success message."""
+    if not all(isinstance(v, str) and v for v in (uid, new_email, token)):
+        raise ApiError(400, {"error": "Invalid confirmation link."})
+    user = user_from_uid(db, uid)
+    if user is None or not check_user_token(user, token, _email_change_salt(new_email)):
+        raise ApiError(400, {"error": "Invalid or expired confirmation link."})
+    if db.scalar(select(User.id).where(func.lower(User.email) == new_email.lower(), User.id != user.id)):
+        raise ApiError(400, {"error": "An account with this email address already exists."})
+    user.email = new_email  # the token included the old email, so this link can't be used again
+    db.commit()
+    return "Your email address has been updated."
+
+
+def resend_verification(username):
+    """Runs after the response (same timing for every username): queue a new verification link if
+    this account exists and isn't verified yet, then try to send it."""
+    if not username:
+        return
+    try:
+        with SessionLocal() as db:
+            user = db.scalar(select(User).where(User.username == username))
+            if user is None or user.is_active or not user.email:
+                return
+            email = email_service.queue_verification_email(db, user, encode_uid(user.id), make_user_token(user, VERIFY_SALT))
+            db.commit()
+            email_id = email.id
+        email_service.deliver(email_id)
+    except Exception:
+        logger.exception("Verification email could not be resent")
 
 
 def username_available(db, username):
