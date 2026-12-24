@@ -62,7 +62,8 @@ Layered; each layer only calls the one below it:
   - stock and money changes run in one transaction with `SELECT … FOR UPDATE`
   - the cart row is locked at checkout, so a double submit places one order
   - products are soft-deleted
-- **Rate limits:** in memory, per process: login/register/reset 10/min, username check 30/min, AI 20/min.
+- **Rate limits:** per client IP, sliding one-minute window stored in PostgreSQL (shared by every process): login/register/reset 10/min, username check 30/min, AI 20/min.
+- **Security headers:** every API response carries `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, a deny-all `Content-Security-Policy`, and HSTS when `SECURE_HSTS=True`. Optional `ALLOWED_HOSTS` check. `/docs` only when `API_DOCS` (defaults to `DEBUG`).
 - **Tests:** `backend/app/tests/` (pytest). They build and drop `bookly_api_test`, mock Razorpay, and keep emails in memory.
 
 ## Main business flows

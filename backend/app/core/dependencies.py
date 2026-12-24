@@ -1,12 +1,12 @@
 """Request dependencies: the current user, staff check and simple rate limiting."""
-import time
-from collections import defaultdict, deque
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, Request
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
-from ..database.connection import get_db
-from ..models import User
+from ..database.connection import SessionLocal, get_db
+from ..models import RateLimitHit, User
 from ..utils.exceptions import ApiError
 from . import config
 from .security import TokenError, decode_jwt
@@ -60,25 +60,25 @@ def require_staff(user):
 
 
 # ── Rate limiting ────────────────────────────────────────────────────────────
-# In-memory sliding window per scope + client IP. Good for a single server process;
-# move to Redis when the API runs on several processes.
-_hits = defaultdict(deque)
-
-
 def throttle(scope):
+    """Sliding one-minute window per scope + client IP, stored in the database so the limit holds
+    across every API process. A per-key advisory lock makes simultaneous requests count exactly."""
     limit = config.THROTTLE_RATES[scope]
 
     def check(request: Request):
         if not config.THROTTLE_ENABLED:
             return
-        key = (scope, request.client.host if request.client else "unknown")
-        now = time.monotonic()
-        window = _hits[key]
-        while window and now - window[0] > 60:
-            window.popleft()
-        if len(window) >= limit:
-            wait = int(60 - (now - window[0])) + 1
-            raise ApiError(429, {"detail": f"Request was throttled. Expected available in {wait} seconds."})
-        window.append(now)
+        key = f"{scope}:{request.client.host if request.client else 'unknown'}"
+        now = datetime.now(timezone.utc)
+        with SessionLocal() as db:  # its own short transaction, separate from the request's session
+            db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": key})
+            db.execute(delete(RateLimitHit).where(RateLimitHit.hit_at < now - timedelta(seconds=60)))
+            hits = db.scalars(select(RateLimitHit.hit_at).where(RateLimitHit.key == key).order_by(RateLimitHit.hit_at)).all()
+            if len(hits) >= limit:
+                db.commit()
+                wait = int(60 - (now - hits[0]).total_seconds()) + 1
+                raise ApiError(429, {"detail": f"Request was throttled. Expected available in {wait} seconds."})
+            db.add(RateLimitHit(key=key, hit_at=now))
+            db.commit()
 
     return check

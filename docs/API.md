@@ -1,6 +1,6 @@
 # API reference
 
-- **Backend:** FastAPI (`backend/`), port 8000. The interactive docs are at `/docs`. Responses keep the shapes below (DRF-style errors) for frontend compatibility.
+- **Backend:** FastAPI (`backend/`), port 8000. The interactive docs are at `/docs` in development (`DEBUG=True` or `API_DOCS=True`). Responses keep the shapes below (DRF-style errors) for frontend compatibility.
 - **Base URL:** `http://127.0.0.1:8000/api/` in development (frontend: `NEXT_PUBLIC_API_BASE_URL`).
 - **Format:** JSON. Product create/update with an image uses `multipart/form-data`.
 - **Auth:** send `Authorization: Bearer <access>`. Unless marked *Public*, an endpoint needs a logged-in user.
@@ -12,7 +12,7 @@
 
 Errors are returned as `{"error": "..."}`, or as DRF field errors such as `{"field": ["msg"]}`.
 
-Interactive docs (OpenAPI) are served at `/docs` and `/redoc`.
+Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is on (default: in development only).
 
 ## Accounts — `/api/auth/` (`backend/app/routers/auth.py`)
 

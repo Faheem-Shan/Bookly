@@ -18,6 +18,10 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 
 if not SECRET_KEY or not DATABASE_URL:
     raise RuntimeError("SECRET_KEY and DATABASE_URL must be set (see .env.example).")
+# The key signs every login token: a short one could be guessed, letting anyone forge logins
+if not DEBUG and len(SECRET_KEY) < 50:
+    raise RuntimeError("SECRET_KEY must be at least 50 characters when DEBUG=False. "
+                       'Generate one: python -c "import secrets; print(secrets.token_urlsafe(64))"')
 
 # JWT: HS256 with simplejwt-compatible claims (tokens issued before the switch-over stay valid)
 ACCESS_TOKEN_MINUTES = 60
@@ -29,6 +33,10 @@ PASSWORD_RESET_TIMEOUT = 259200  # seconds (3 days), same as Django's default
 
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:5173").rstrip("/")
 CORS_ALLOWED_ORIGINS = _list("CORS_ALLOWED_ORIGINS")
+# Production hardening (see docs/DEPLOYMENT.md)
+ALLOWED_HOSTS = _list("ALLOWED_HOSTS")  # e.g. api.example.com; empty = any host (development)
+SECURE_HSTS = os.getenv("SECURE_HSTS", "False") == "True"  # only when the API is served over HTTPS
+API_DOCS = os.getenv("API_DOCS", str(DEBUG)) == "True"  # /docs and /redoc; off in production by default
 
 # Email: "smtp" sends through Gmail SMTP, "console" prints, "file" writes to EMAIL_FILE_PATH,
 # "memory" keeps them for tests
@@ -39,13 +47,16 @@ EMAIL_PORT = 587
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 
-# Requests per minute per client IP; set THROTTLE_ENABLED=False in tests
+# Requests per minute per client IP, counted in the database (shared by all API processes).
+# Behind a proxy, run uvicorn with --proxy-headers so the client IP is the visitor's, not the proxy's.
+# Set THROTTLE_ENABLED=False in tests
 THROTTLE_ENABLED = os.getenv("THROTTLE_ENABLED", "True") == "True"
 THROTTLE_RATES = {"auth": 10, "username_check": 30, "ai": 20}
 
 # Uploaded book covers, served at /media/
 MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(API_DIR / "media")))
 MEDIA_URL = "/media/"
+MAX_UPLOAD_MB = 5  # largest accepted cover image (the admin form says the same)
 
 PAGE_SIZE = 8  # same as Django REST framework's PAGE_SIZE
 

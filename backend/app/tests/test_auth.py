@@ -245,12 +245,42 @@ def test_check_username(client, make_user):
 
 
 def test_login_is_throttled(client, monkeypatch):
-    from app.core import dependencies as deps
     monkeypatch.setattr(config, "THROTTLE_ENABLED", True)
-    deps._hits.clear()
     statuses = [client.post("/api/auth/login/", json={"username": "x", "password": "y"}).status_code for _ in range(11)]
     assert statuses[:10] == [401] * 10 and statuses[10] == 429
-    deps._hits.clear()
+    assert "Expected available in" in client.post("/api/auth/login/", json={"username": "x", "password": "y"}).json()["detail"]
+
+
+def test_rate_limit_is_stored_in_the_database(client, monkeypatch):
+    """Counted in the database, so every API process sees the same hits (not per-process memory)."""
+    from sqlalchemy import func, select
+    from app.database.connection import SessionLocal
+    from app.models import RateLimitHit
+    monkeypatch.setattr(config, "THROTTLE_ENABLED", True)
+    for _ in range(3):
+        client.post("/api/auth/login/", json={"username": "x", "password": "y"})
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(RateLimitHit).where(RateLimitHit.key.like("auth:%"))) == 3
+
+
+def test_simultaneous_requests_never_exceed_the_limit(client, monkeypatch):
+    import threading
+    from fastapi.testclient import TestClient
+    from app.main import app
+    monkeypatch.setattr(config, "THROTTLE_ENABLED", True)
+    statuses, barrier = [], threading.Barrier(14)
+
+    def run():
+        local = TestClient(app)
+        barrier.wait()
+        statuses.append(local.post("/api/auth/login/", json={"username": "x", "password": "y"}).status_code)
+
+    threads = [threading.Thread(target=run) for _ in range(14)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert statuses.count(401) == 10 and statuses.count(429) == 4
 
 
 def test_bad_json_body_is_400(client):

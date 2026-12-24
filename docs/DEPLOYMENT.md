@@ -11,18 +11,20 @@
 
 ## Production blockers (must do before going live)
 
-1. **Security settings:**
-   - a new random `SECRET_KEY` of 50+ characters (the current one is too short; the JWT library warns about it)
-   - `DEBUG=False`
-   - `CORS_ALLOWED_ORIGINS` set to the real frontend origin
-   - serve over HTTPS behind a proxy
+1. **Security settings (built in; set these in the production environment):**
+   - `DEBUG=False`. The API then **refuses to start** with a `SECRET_KEY` shorter than 50 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(64))"`. Changing the key logs everyone out.
+   - `CORS_ALLOWED_ORIGINS=https://<frontend-host>`: only these origins may call the API from a browser (methods GET/POST/PUT/PATCH/DELETE; headers Authorization, Content-Type). If it's empty in production, a warning is logged and browsers are blocked.
+   - `ALLOWED_HOSTS=<api-host>`: any other `Host` header gets 400.
+   - Serve over HTTPS behind a proxy, then set `SECURE_HSTS=True` (browsers will insist on HTTPS for a year). Run uvicorn with `--proxy-headers` (the Dockerfile does) and `FORWARDED_ALLOW_IPS=<proxy address>`, so rate limits see each visitor's IP and not the proxy's.
+   - Already on by default: security headers on every API response (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy: default-src 'none'`); `/docs`, `/redoc` and `/openapi.json` off unless `API_DOCS=True`; cover uploads limited to 5 MB on the server; rate limits stored in PostgreSQL, so they hold across several processes. The Next.js pages send `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`, without `X-Powered-By`.
+   - Not done yet: a Content-Security-Policy for the Next.js pages (it needs care around Razorpay, Google Fonts and Next.js inline scripts), and moving the refresh token from `localStorage` to an httpOnly cookie (BUG-042).
 2. **Razorpay:**
    - **Webhook (implemented):** in the Razorpay dashboard (Settings → Webhooks), add `https://<api-host>/api/orders/razorpay-webhook/` with the events `payment.captured` and `order.paid`, and a secret. Put that secret in `RAZORPAY_WEBHOOK_SECRET`. Without it the webhook answers 503, and orders whose customer closed the browser after paying stay pending.
    - **Refunds (implemented):** admins refund FAILED or CANCELLED paid orders from the admin orders page (full amount, via the Razorpay API). Live refunds need a funded Razorpay balance.
    - Swap in live keys.
 3. **Email retries:** reset, order and status emails are sent once by background tasks. Move them to a queue with retries (for example Redis + a worker) if delivery must be guaranteed.
 4. **Media:** book covers are written to `MEDIA_ROOT` and served by the backend. On a host without a persistent disk, mount a volume or use object storage.
-5. **Several processes:** rate limits live in memory, per process. Move them to Redis before running more than one worker.
+5. **Several processes:** supported. Rate limits are shared through the database (table `api_rate_limit_hit`), so `uvicorn --workers N` or several containers are fine.
 
 ## What a deployment needs
 
@@ -31,7 +33,7 @@
 | Backend | `docker build -t bookly-api backend`, then run with env vars (`backend/.env.example`). Or on a host: `pip install -r requirements.txt` then `uvicorn app.main:app --host 0.0.0.0 --port 8000` |
 | Release step | `python -m alembic upgrade head` (safe to re-run) |
 | Frontend | `npm ci && npm run build` with `NEXT_PUBLIC_API_BASE_URL=https://<api-host>/api/` (read at build time), then `npm start` (Node 20.9+, port 5173 by default) or any Next.js host. Set the backend's `FRONTEND_BASE_URL` and `CORS_ALLOWED_ORIGINS` to the frontend's address. |
-| Services | PostgreSQL. Redis only if you add queued emails or shared rate limits. |
+| Services | PostgreSQL only. Redis is needed only if you add queued emails. |
 
 ```powershell
 docker build -t bookly-api backend

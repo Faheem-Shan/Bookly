@@ -25,7 +25,11 @@ EFFECTIVE_PRICE = func.coalesce(Product.offer_price, Product.price)
 
 def _save_image(upload, errors):
     """Validate with Pillow (as Django's ImageField does) and save under MEDIA_ROOT/products/."""
-    data = upload.file.read()
+    max_bytes = config.MAX_UPLOAD_MB * 1024 * 1024
+    data = upload.file.read(max_bytes + 1)  # never read more than the limit into memory
+    if len(data) > max_bytes:
+        errors["image"] = [f"The image must be {config.MAX_UPLOAD_MB} MB or smaller."]
+        return None
     try:
         Image.open(BytesIO(data)).verify()
     except (UnidentifiedImageError, OSError, SyntaxError):
