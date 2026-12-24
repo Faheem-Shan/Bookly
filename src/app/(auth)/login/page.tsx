@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import { errorMessage } from "@/services/api";
 import * as authService from "@/services/auth.service";
+import PasswordInput from "@/components/common/PasswordInput";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -104,8 +105,7 @@ export default function LoginPage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Password
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"

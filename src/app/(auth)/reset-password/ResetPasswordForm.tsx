@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { errorData } from "@/services/api";
 import * as authService from "@/services/auth.service";
+import PasswordInput from "@/components/common/PasswordInput";
 
 export default function ResetPasswordForm() {
     const searchParams = useSearchParams();
@@ -85,8 +86,7 @@ export default function ResetPasswordForm() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 New Password
                             </label>
-                            <input
-                                type="password"
+                            <PasswordInput
                                 placeholder="Enter new password"
                                 className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
                                 value={newPassword}
@@ -99,8 +99,7 @@ export default function ResetPasswordForm() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Confirm New Password
                             </label>
-                            <input
-                                type="password"
+                            <PasswordInput
                                 placeholder="Confirm new password"
                                 className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
                                 value={confirmPassword}

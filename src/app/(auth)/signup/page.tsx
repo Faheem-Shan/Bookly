@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { Check, X, Loader2 } from "lucide-react";
 import { errorData } from "@/services/api";
 import * as authService from "@/services/auth.service";
+import PasswordInput from "@/components/common/PasswordInput";
 
 type UsernameStatus = "idle" | "checking" | "available" | "taken";
 
@@ -176,8 +177,7 @@ export default function SignupPage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Password
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 name="password"
                 onChange={handleChange}
                 className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"

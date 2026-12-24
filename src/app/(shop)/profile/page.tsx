@@ -19,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { errorData } from "@/services/api";
 import * as authService from "@/services/auth.service";
 import type { Role, User } from "@/types";
+import PasswordInput from "@/components/common/PasswordInput";
 
 // The profile image is kept only in the browser (saved with the user in localStorage)
 type UserWithAvatar = User & { avatar?: string };
@@ -425,8 +426,7 @@ function ProfileContent() {
                       <FaKey className="text-slate-400 text-xs" />
                       <span>Current Password</span>
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={passwordData.current_password}
                       onChange={(e) =>
@@ -445,8 +445,7 @@ function ProfileContent() {
                       <FaLock className="text-slate-400 text-xs" />
                       <span>New Password</span>
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={passwordData.new_password}
                       onChange={(e) =>
@@ -465,8 +464,7 @@ function ProfileContent() {
                       <FaLock className="text-slate-400 text-xs" />
                       <span>Confirm New Password</span>
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={passwordData.confirm_password}
                       onChange={(e) =>
