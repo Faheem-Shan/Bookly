@@ -8,46 +8,17 @@ import userImg from "@/assets/images/user.png";
 import { FaBars, FaBarsStaggered } from "react-icons/fa6";
 import { RiUserLine } from "react-icons/ri";
 import { TbHeart, TbShoppingBag } from "react-icons/tb";
-import { HiOutlineSearch, HiOutlineSparkles } from "react-icons/hi";
+import { HiOutlineSparkles } from "react-icons/hi";
 import toast from "react-hot-toast";
 import ThemeToggle from "@/components/common/ThemeToggle";
+import QuickMenu from "./QuickMenu";
 
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
-// Book search from any page: goes to the shop with ?search=, which the shop page reads
-function SearchBox({ className = "", autoFocus = false, onDone }: { className?: string; autoFocus?: boolean; onDone?: () => void }) {
-  const [query, setQuery] = useState("");
-  const router = useRouter();
-
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const q = query.trim();
-    router.push(q ? `/shop?search=${encodeURIComponent(q)}` : "/shop");
-    setQuery("");
-    onDone?.();
-  };
-
-  return (
-    <form onSubmit={submit} role="search" className={`relative ${className}`}>
-      <HiOutlineSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search books or authors"
-        aria-label="Search books"
-        autoFocus={autoFocus}
-        className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pl-9 pr-4 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
-      />
-    </form>
-  );
-}
-
 const Header = () => {
   const [menuOpened, setMenuOpened] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
   // The account menu closes on Escape or a click outside it (it also opens on hover and on click)
@@ -125,17 +96,7 @@ const Header = () => {
 
         {/* RIGHT ICONS */}
         <div className="flex items-center gap-4 justify-self-end">
-          {/* SEARCH: a box on wide screens, a button that opens a search row below on smaller ones */}
-          <SearchBox className="hidden xl:block w-56 2xl:w-64" />
-          <button
-            type="button"
-            onClick={() => setSearchOpen((open) => !open)}
-            aria-label={searchOpen ? "Close search" : "Search books"}
-            aria-expanded={searchOpen}
-            className="xl:hidden p-1 text-2xl text-gray-700 hover:text-blue-600 transition"
-          >
-            <HiOutlineSearch />
-          </button>
+          <QuickMenu isAdmin={isAdmin} loggedIn={!!user} />
 
           <ThemeToggle />
 
@@ -283,13 +244,6 @@ const Header = () => {
           </button>
         </div>
       </div>
-
-      {/* SEARCH ROW (screens narrower than lg) */}
-      {searchOpen && (
-        <div className="xl:hidden border-t border-gray-100 bg-white px-6 py-3">
-          <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
-        </div>
-      )}
 
       {/* MOBILE NAV */}
       {menuOpened && (
