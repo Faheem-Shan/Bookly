@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
   // Don't let `next dev` write an AGENTS.md (AI-assistant notes) into the project
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Hide the round "N" Next.js dev-tools button (it only exists in `next dev`, never for visitors)
+  devIndicators: false,
   async headers() {
     return [
       {

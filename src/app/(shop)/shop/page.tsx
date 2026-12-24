@@ -1,20 +1,36 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { FaSearch } from 'react-icons/fa';
 import { getBooks, getCategories } from "@/services/book.service";
 import Item from '@/components/books/Item';
 import type { Book } from "@/types";
 
+// /shop?search=... (from the navbar search) starts the shop with that search.
+// useSearchParams needs a Suspense boundary; a new search remounts the list with the new term.
 export default function ShopPage() {
+  return (
+    <Suspense fallback={null}>
+      <ShopFromUrl />
+    </Suspense>
+  );
+}
+
+function ShopFromUrl() {
+  const search = useSearchParams().get('search') ?? '';
+  return <ShopContent key={search} initialSearch={search} />;
+}
+
+function ShopContent({ initialSearch }: { initialSearch: string }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [categories, setCategories] = useState<string[]>(['All']);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
 
   // Search and Filters State
-  const [searchQuery, setSearchQuery] = useState(''); 
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [sortOption, setSortOption] = useState('price-asc');
   const [currentPage, setCurrentPage] = useState(1);
