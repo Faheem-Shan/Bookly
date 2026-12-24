@@ -11,7 +11,8 @@ import { Autoplay, Pagination } from 'swiper/modules';
 
 const heroVideos = ["/videos/book1.mp4", "/videos/book2.mp4", "/videos/book3.mp4"];
 
-const Hero = ({ books = [] }: { books?: Book[] }) => {
+// `books` are the popular books from the API; `loading` is true until they have arrived
+const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boolean }) => {
     const [videoIndex, setVideoIndex] = useState(0);
 
     // Auto-switch video clip every 7 seconds
@@ -22,7 +23,7 @@ const Hero = ({ books = [] }: { books?: Book[] }) => {
         return () => clearInterval(interval);
     }, []);
 
-    // First 6 popular books (derived from the books prop)
+    // First 6 popular books
     const popularBooks = Array.isArray(books) && books.length > 0
         ? books.filter((item) => item.popular === true).slice(0, 6)
         : [];
@@ -95,7 +96,7 @@ const Hero = ({ books = [] }: { books?: Book[] }) => {
                         </Swiper>
                     ) : (
                         <div className="flex justify-center items-center h-[360px] text-slate-400 text-xs font-medium bg-white/60 rounded-2xl border border-dashed border-slate-200">
-                            Loading popular books...
+                            {loading ? "Loading popular books..." : "No popular books yet."}
                         </div>
                     )}
                 </div>

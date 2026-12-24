@@ -11,6 +11,8 @@ import type { Book } from "@/types";
 
 export default function HomePage() {
   const [books, setBooks] = useState<Book[]>([]);
+  const [popularBooks, setPopularBooks] = useState<Book[]>([]);
+  const [popularLoading, setPopularLoading] = useState(true);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -25,12 +27,26 @@ export default function HomePage() {
       }
     };
 
+    // Popular books come from their own query, not from the 8 newest books above
+    const fetchPopular = async () => {
+      try {
+        const data = await getBooks({ popular: "true" });
+        setPopularBooks(data.results || []);
+      } catch (err) {
+        console.error("Failed to load popular books", err);
+        setPopularBooks([]);
+      } finally {
+        setPopularLoading(false);
+      }
+    };
+
     fetchFeatured();
+    fetchPopular();
   }, []);
 
   return (
     <section className="bg-slate-50/40 min-h-screen">
-      <Hero books={books} />
+      <Hero books={popularBooks} loading={popularLoading} />
 
       <div className="max-padd-container py-10">
         <Categories />
