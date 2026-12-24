@@ -1,5 +1,6 @@
 """All models; importing this package registers every table on Base.metadata."""
 from .book import Category, Product
+from .email import EmailOutbox
 from .cart import Cart, CartItem, Wishlist, wishlist_products
 from .order import Order, OrderItem
 from .rate_limit import RateLimitHit

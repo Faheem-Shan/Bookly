@@ -4,9 +4,12 @@ Layers: routers/ (HTTP endpoints) -> services/ (business rules) -> models/ (tabl
 with schemas/ shaping input and output, core/ for config/security/dependencies,
 database/ for the connection and utils/ for shared helpers.
 """
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -15,13 +18,33 @@ from fastapi.staticfiles import StaticFiles
 
 from .core import config
 from .routers import admin, ai, auth, books, cart, orders, payments, wishlist
+from .services import email_service
 from .utils.exceptions import ApiError, error_response
 
 logger = logging.getLogger(__name__)
 
+
+async def retry_emails_forever():
+    """Every minute, resend queued emails whose earlier attempt failed (see email_service)."""
+    while True:
+        await asyncio.sleep(config.EMAIL_RETRY_INTERVAL_SECONDS)
+        try:
+            await run_in_threadpool(email_service.deliver_due)
+        except Exception:
+            logger.exception("Email retry loop failed; it will try again next round")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    task = asyncio.create_task(retry_emails_forever()) if config.EMAIL_RETRY_WORKER else None
+    yield
+    if task:
+        task.cancel()
+
+
 # The interactive API docs are for development; in production they are off unless API_DOCS=True
 DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
-app = FastAPI(title="Bookly API", version="0.1.0",
+app = FastAPI(title="Bookly API", version="0.1.0", lifespan=lifespan,
               docs_url="/docs" if config.API_DOCS else None,
               redoc_url="/redoc" if config.API_DOCS else None,
               openapi_url="/openapi.json" if config.API_DOCS else None)

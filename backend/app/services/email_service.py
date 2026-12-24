@@ -1,18 +1,107 @@
-"""Verification and password-reset emails (same wording and links as the former Django accounts app)."""
+"""All emails: account, order, status and refund (same wording as the former Django apps).
+
+Every email is first stored in the email_outbox table, then sent. If sending fails it stays
+queued and is retried after 1 min, 5 min, 30 min and 2 h; after 5 failed attempts it is marked
+failed and logged as "EMAIL FAILED". Rows are claimed with SKIP LOCKED, so several API
+processes never send the same email twice at the same time.
+"""
 import html
 import logging
 import re
 import smtplib
 import time
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
+from sqlalchemy import delete, select
+
 from ..core import config
+from ..database.connection import SessionLocal
+from ..models import EmailOutbox
 
 logger = logging.getLogger(__name__)
 outbox = []  # filled instead of sending when EMAIL_BACKEND=memory (tests)
 
+RETRY_DELAYS = [timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30), timedelta(hours=2)]
+MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
+KEEP_FINISHED_FOR = timedelta(days=30)  # sent/failed rows (bodies already emptied) are then deleted
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def queue(db, to, subject, body, html_body=None):
+    """Store an email to send; the caller commits (so it can be saved with other changes). Returns the row."""
+    email = EmailOutbox(to_address=to, subject=subject, body=body, html_body=html_body, status="pending",
+                        attempts=0, next_attempt_at=_now(), created_at=_now())
+    db.add(email)
+    db.flush()
+    return email
+
 
 def _send(to, subject, body, html_body=None):
+    """Queue the email, then try to deliver it at once. A failed delivery stays queued for a retry."""
+    with SessionLocal() as db:
+        email_id = queue(db, to, subject, body, html_body).id
+        db.commit()
+    deliver(email_id)
+
+
+def deliver(email_id):
+    """Send one queued email now, unless another process is already sending it."""
+    with SessionLocal() as db:
+        email = db.scalar(select(EmailOutbox).where(EmailOutbox.id == email_id, EmailOutbox.status == "pending")
+                          .with_for_update(skip_locked=True))
+        if email is not None:
+            _attempt(db, email)
+
+
+def deliver_due(limit=50):
+    """Retry loop: send queued emails whose next attempt is due. Returns how many were tried."""
+    tried = 0
+    while tried < limit:
+        with SessionLocal() as db:
+            email = db.scalar(select(EmailOutbox)
+                              .where(EmailOutbox.status == "pending", EmailOutbox.next_attempt_at <= _now())
+                              .order_by(EmailOutbox.next_attempt_at).limit(1).with_for_update(skip_locked=True))
+            if email is None:
+                break
+            _attempt(db, email)
+        tried += 1
+    with SessionLocal() as db:
+        db.execute(delete(EmailOutbox).where(EmailOutbox.status.in_(("sent", "failed")),
+                                             EmailOutbox.created_at < _now() - KEEP_FINISHED_FOR))
+        db.commit()
+    return tried
+
+
+def _attempt(db, email):
+    """Try one delivery and record the outcome (runs while the row is locked)."""
+    email.attempts += 1
+    try:
+        _deliver(email.to_address, email.subject, email.body, email.html_body)
+    except Exception as exc:
+        email.last_error = f"{type(exc).__name__}: {exc}"[:500]
+        if email.attempts >= MAX_ATTEMPTS:
+            email.status = "failed"
+            email.body, email.html_body = "", None
+            logger.error("EMAIL FAILED after %s attempts: email %s (%s) to %s: %s",
+                         email.attempts, email.id, email.subject, email.to_address, email.last_error)
+        else:
+            email.next_attempt_at = _now() + RETRY_DELAYS[email.attempts - 1]
+            logger.warning("Email %s (%s) not sent, retrying at %s: %s",
+                           email.id, email.subject, email.next_attempt_at.isoformat(), email.last_error)
+    else:
+        email.status = "sent"
+        email.sent_at = _now()
+        email.last_error = None
+        email.body, email.html_body = "", None
+    db.commit()
+
+
+def _deliver(to, subject, body, html_body=None):
+    """The transport itself: memory (tests), console, file (local) or Gmail SMTP."""
     if config.EMAIL_BACKEND == "memory":
         outbox.append({"to": to, "subject": subject, "body": body, "html": html_body})
         return
@@ -37,9 +126,10 @@ def _send(to, subject, body, html_body=None):
         smtp.send_message(message)
 
 
-def send_verification_email(user, uid, token):
+def queue_verification_email(db, user, uid, token):
+    """Queued in the registration transaction (saved together with the new user); returns the row."""
     link = f"{config.FRONTEND_BASE_URL}/verify-email?uid={uid}&token={token}"
-    _send(user.email, "Verify your Bookly account", (
+    return queue(db, user.email, "Verify your Bookly account", (
         f"Hi {user.username},\n\n"
         f"Click the link below to verify your account:\n{link}\n\n"
         "If you did not create this account, please ignore this email."
