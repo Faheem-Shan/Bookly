@@ -94,7 +94,8 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
-      <div className="max-w-7xl mx-auto flex h-16 items-center justify-between gap-4 px-6">
+      {/* Same width and side padding as the page content, so logo and profile line up with it */}
+      <div className="max-padd-container flex h-16 items-center justify-between gap-4">
 
         {/* LOGO */}
         <Link href="/" className="flex items-center gap-2">
