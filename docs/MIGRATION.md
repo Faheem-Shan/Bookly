@@ -15,7 +15,7 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 | 2 | M04 Checkout & orders | `routers/orders.py`, `services/order_service.py`, `services/email_service.py` | **Done** (16 pytest tests; an 8-step COD/history sequence identical to Django) |
 | 2 | M05 Payments (Razorpay) | `routers/payments.py`, `services/payment_service.py`, `schemas/payment.py` | **Done** (17 pytest tests; an 8-step create/verify sequence identical to Django with a mocked gateway; one real Razorpay test-mode order) |
 | 2 | M06 Administration | `routers/admin.py`, `services/admin_service.py`, `schemas/admin.py` | **Done** (17 pytest tests; a 27-step admin sequence identical to Django) |
-| 2 | Switch-over: React → FastAPI; delete `Backend/`; `alembic stamp 0001_baseline`; first migration replaces Django's 13 foreign keys with the `ON DELETE` rules in `app/models` (Django enforced them in Python) | — | Not started |
+| 2 | Switch-over: React → FastAPI; delete `Backend/`; `alembic stamp 0001_baseline` (done for local `bookly`; repeat on any other database); first migration replaces Django's 13 foreign keys with the `ON DELETE` rules in `app/models` (Django enforced them in Python) | — | Not started |
 | 3 | Next.js frontend replaces `src/` | — | Not started |
 
 All paths above are under `api/app/`.
@@ -41,7 +41,7 @@ Layered: each layer only calls the one below it.
 
 There is no `models/payment.py`: Razorpay fields live on `Order`.
 
-**Alembic and the schema:** the models match Django's tables column for column. This was checked read-only with Alembic's comparison on the e2e database. Until the switch-over, Django's migrations own the schema: never run `alembic upgrade` or `--autogenerate` against a real database. `alembic/env.py` never proposes dropping tables, indexes or unique constraints that exist only in the database (Django's). At the switch-over `Backend/` (Django) is deleted and `api/` can be renamed to `backend/`.
+**Alembic and the schema:** the models match Django's tables column for column. This was checked read-only with Alembic's comparison on the e2e database. Until the switch-over, Django's migrations own the schema: never run `alembic upgrade` or `--autogenerate` against a real database. The local `bookly` database is already **stamped at `0001_baseline`** (`alembic current` shows `0001_baseline (head)`), so Alembic is ready to take over. `alembic/env.py` never proposes dropping tables, indexes or unique constraints that exist only in the database (Django's). At the switch-over `Backend/` (Django) is deleted and `api/` can be renamed to `backend/`.
 
 **Request bodies** are read as plain dicts and validated in `schemas/`, not as Pydantic models. This is deliberate: the API must return Django REST framework's exact 400 error shapes, which the React (later Next.js) app relies on. Pydantic request models can be adopted after the switch-over if the frontend is updated at the same time.
 
