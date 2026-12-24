@@ -96,6 +96,10 @@ STATUS_COPY = {  # status -> (title, badge, badge background, badge colour, mess
                   "Your order <strong>{number}</strong> has been delivered. We hope you enjoy your books!"),
     "CANCELLED": ("Order Cancelled", "Cancelled", "#fef2f2", "#b91c1c",
                   "Your order <strong>{number}</strong> has been cancelled. If this was a mistake, please reach out to us."),
+    # Not an order status: sent when an admin refunds the payment
+    "REFUNDED": ("Refund Issued", "Refunded", "#ecfdf5", "#047857",
+                 "We have refunded the payment for your order <strong>{number}</strong>. "
+                 "It usually reaches your account within 5-7 working days, depending on your bank."),
 }
 
 

@@ -59,6 +59,7 @@ def order_json(order):
         "id": order.id, "order_number": f"ORD-{10000 + order.id}", "status": order.status,
         "total_price": money(order.total_price), "created_at": iso(order.created_at),
         "razorpay_order_id": order.razorpay_order_id, "razorpay_payment_id": order.razorpay_payment_id,
+        "refunded_at": iso(order.refunded_at) if order.refunded_at else None,
         "payment_method": "ONLINE" if order.is_online_payment else "COD",
         "shipping_full_name": order.shipping_full_name, "shipping_phone": order.shipping_phone,
         "shipping_address_line1": order.shipping_address_line1, "shipping_address_line2": order.shipping_address_line2,

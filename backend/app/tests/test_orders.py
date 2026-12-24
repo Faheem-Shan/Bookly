@@ -193,6 +193,7 @@ def test_history_lists_only_own_real_orders(client, buyer, make_user, make_produ
     assert cod["order_number"] == f"ORD-{10000 + cod['id']}" and cod["total_price"] == "460.00"
     assert cod["items"][0]["book_title"] == "Dracula" and cod["items"][0]["price"] == "210.00"
     assert set(cod) == {"id", "order_number", "status", "total_price", "created_at", "razorpay_order_id",
-                        "razorpay_payment_id", "payment_method", "shipping_full_name", "shipping_phone",
+                        "razorpay_payment_id", "refunded_at", "payment_method", "shipping_full_name", "shipping_phone",
                         "shipping_address_line1", "shipping_address_line2", "shipping_city", "shipping_state",
                         "shipping_pincode", "items"}
+    assert cod["refunded_at"] is None

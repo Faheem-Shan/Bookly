@@ -21,6 +21,9 @@ class Order(Base):
     razorpay_order_id: Mapped[str | None] = mapped_column(String(100))
     razorpay_payment_id: Mapped[str | None] = mapped_column(String(100))
     razorpay_signature: Mapped[str | None] = mapped_column(String(200))
+    # Set when an admin refunds the captured payment (full amount)
+    razorpay_refund_id: Mapped[str | None] = mapped_column(String(100))
+    refunded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     shipping_full_name: Mapped[str] = mapped_column(String(200), default="")
     shipping_phone: Mapped[str] = mapped_column(String(20), default="")
     shipping_address_line1: Mapped[str] = mapped_column(String(255), default="")
@@ -36,6 +39,11 @@ class Order(Base):
     def is_online_payment(self):
         """Razorpay orders get a razorpay_order_id when checkout starts; COD orders never do."""
         return bool(self.razorpay_order_id)
+
+    @property
+    def is_refundable(self):
+        """Money was captured, the order will not be delivered, and it hasn't been refunded yet."""
+        return bool(self.razorpay_payment_id) and not self.razorpay_refund_id and self.status in ("FAILED", "CANCELLED")
 
 
 class OrderItem(Base):

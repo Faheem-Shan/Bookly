@@ -12,7 +12,7 @@ from ..models import User
 from ..schemas.admin import admin_order_json, dashboard_json
 from ..schemas.book import category_json, product_json
 from ..schemas.user import user_json
-from ..services import admin_service, book_service  # product create/update share the catalogue's validation
+from ..services import admin_service, book_service, payment_service  # products share the catalogue validation; refunds are M05
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -78,6 +78,13 @@ def update_order_status(order_id: int, background: BackgroundTasks, payload: dic
         return {"message": "Status unchanged", "status": status}
     background.add_task(admin_service.send_status_email, order_id, status)  # after the response
     return {"message": "Status updated", "status": status}
+
+
+@router.post("/orders/{order_id}/refund/")
+def refund_order(order_id: int, background: BackgroundTasks, admin: User = Depends(staff_user), db: Session = Depends(get_db)):
+    order = payment_service.refund_order(db, order_id)
+    background.add_task(admin_service.send_status_email, order.id, "REFUNDED")  # after the response
+    return admin_order_json(order)
 
 
 # ── Products ─────────────────────────────────────────────────────────────────
