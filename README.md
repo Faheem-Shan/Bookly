@@ -21,7 +21,6 @@ An online bookshop: customers browse, search and buy books (Cash on Delivery or 
 - Order statistics page
 
 **Not implemented yet:**
-- Razorpay refunds
 - Coupons
 - Reviews
 - Customer order cancellation

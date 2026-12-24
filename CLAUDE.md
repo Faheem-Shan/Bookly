@@ -39,7 +39,7 @@ Bookstore/
 ├── .github/workflows/  ci.yml: Backend (FastAPI tests) + Frontend (lint + build)
 ├── backend/            FastAPI backend
 │   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/
-│   ├── alembic/        migrations (0001 baseline tables, 0002 ON DELETE rules)
+│   ├── alembic/        migrations (0001 baseline tables, 0002 ON DELETE rules, 0003 order refund fields)
 │   ├── media/          uploaded book covers (gitignored)
 │   └── Dockerfile, requirements.txt, .env.example, README.md
 ├── docs/               Project documentation (see table above)
@@ -195,4 +195,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 - **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`). Change all four together.
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
 - **Rate limiting** is in memory, per process. Move it to Redis before running several backend processes.
-- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: refunds, security settings, email retries.
+- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: security settings, email retries.

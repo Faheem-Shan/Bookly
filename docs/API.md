@@ -86,7 +86,7 @@ The phone must be a valid 10-digit Indian mobile number (a `+91` prefix is accep
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `` | — | Your orders (abandoned online checkouts excluded): `[{id, order_number:"ORD-1000N", status, total_price, created_at, razorpay_order_id, razorpay_payment_id, payment_method:"COD"/"ONLINE", shipping_*, items:[{id, product, product_title, book_title, quantity, price, product_image}]}]` |
+| GET | `` | — | Your orders (abandoned online checkouts excluded): `[{id, order_number:"ORD-1000N", status, total_price, created_at, razorpay_order_id, razorpay_payment_id, refunded_at (null unless refunded), payment_method:"COD"/"ONLINE", shipping_*, items:[{id, product, product_title, book_title, quantity, price, product_image}]}]` |
 | POST | `place-cod/` | `shipping_address` | 200 `{message, order_id}`. 400 for address, stock, deleted book or empty cart. |
 | POST | `create-payment/` | `shipping_address` | 200 `{razorpay_order_id, amount (paise), currency, key, db_order_id}`. 400 (address, stock); 502 (gateway down); 503 (keys missing). |
 | POST | `verify-payment/` | `db_order_id`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` | 200 `{message, order_id}`, also when the order is already PAID with this same payment (e.g. the webhook came first); nothing runs twice. 400 if the signature or gateway data don't match, or if the payment was captured but couldn't be fulfilled (order set to FAILED, refund needed). 404 not your order, or already processed with another payment / in another state. 502 gateway lookup failed. |
@@ -102,8 +102,9 @@ The phone must be a valid 10-digit Indian mobile number (a `+91` prefix is accep
 | GET | `categories/` | **Public** |
 | POST | `categories/` | `{name}` (unique, case-insensitive) |
 | PATCH, DELETE | `categories/{id}/` | DELETE returns 409 while the category has active books |
-| GET | `orders/` | `?include_abandoned=true` also returns unpaid online checkouts. Row: `id, order_number, customer_name, status, total, created_at, razorpay_payment_id, items, payment_method, shipping_full_name, shipping_city, shipping_pincode` |
+| GET | `orders/` | `?include_abandoned=true` also returns unpaid online checkouts. Row: `id, order_number, customer_name, status, total, created_at, razorpay_payment_id, razorpay_refund_id, refunded_at, refundable, items, payment_method, shipping_full_name, shipping_city, shipping_pincode`. `refundable` is decided by the server: a captured online payment on a FAILED or CANCELLED order, not refunded yet. |
 | PATCH | `orders/{id}/update-status/` | `{status}` (case-insensitive). Follows the transition table in `docs/DATABASE.md`; cancelling restores stock; queues a status email. |
+| POST | `orders/{id}/refund/` | Full refund of the captured Razorpay payment. Only when `refundable`; the order row is locked during the call, so a double click refunds once. 200 the updated order row; queues a "Refunded" email. 400 not refundable / already refunded; 404 unknown order; 502 Razorpay rejected the refund (nothing recorded); 503 keys missing. |
 | GET, POST | `products/` | Active books / create (multipart; send `offer_price=""` for no discount) |
 | GET, PUT, PATCH, DELETE | `products/{id}/` | DELETE is a soft delete |
 | — | `products/{id}/toggle-stock/` | Routed to the same detail view as `products/{id}/` (legacy alias; the UI doesn't use it) |
