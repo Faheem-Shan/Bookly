@@ -118,7 +118,7 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 - Request and response shapes match `docs/API.md`, or `docs/API.md` is updated in the same PR.
 - Errors are returned through `ApiError` as `{"error": "..."}` or DRF-style field errors (the frontend relies on these shapes).
 - List endpoints keep the documented pagination.
-- The frontend calls the API only through `src/api/axios.js`, and shows backend messages (`err.response?.data?.error`).
+- The frontend calls the API only through `src/services/*.service.ts`, uses the types in `src/types/` (updated with the API), and shows backend messages (`errorMessage()`).
 
 **Pass 3 — Authorization & data isolation**
 - Every view sets the right permission class.
@@ -164,6 +164,7 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 - Nothing shows success before the backend confirms it.
 - Image URLs use `getMediaUrl()` and book links use `createBookSlug()`.
 - No hardcoded backend URLs.
+- TypeScript stays strict: no `any`, no `@ts-ignore` without a reason; `localStorage` is read only in effects or handlers.
 - Changes are scoped to the right context (`AuthContext` or `CartContext`).
 - No commented-out code is added.
 

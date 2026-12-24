@@ -12,9 +12,9 @@
   - Return errors with `ApiError` (`{"error": "..."}` or field errors).
   - Schema changes are Alembic migrations (`docs/DATABASE.md`).
   - Use `logging`, not `print`.
-- **Frontend (React):**
-  - Function components and hooks.
-  - Call the API only through `src/api/axios.js`.
+- **Frontend (Next.js + TypeScript, strict):**
+  - Function components and hooks; `"use client"` for anything with state, effects or browser APIs.
+  - Call the API only through the functions in `src/services/`, typed with `src/types/` (no `any`).
   - Build images with `getMediaUrl()` and book links with `createBookSlug()`.
   - Shared state only in `AuthContext` and `CartContext`.
   - Show backend error messages to the user.

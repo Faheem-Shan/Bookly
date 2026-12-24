@@ -7,7 +7,7 @@ Verified on Windows 11 with Python 3.14, Node 22 and PostgreSQL 18 (port 5432).
 | Tool | Why |
 |---|---|
 | Python 3.14 | FastAPI backend |
-| Node.js 20+ / npm | React frontend |
+| Node.js 20.9+ / npm | Next.js frontend |
 | PostgreSQL | Database |
 
 Redis, Celery and Docker are **not** needed to run the app. Docker is optional, for building the backend image (`docs/DEPLOYMENT.md`).
@@ -52,12 +52,14 @@ uvicorn app.main:app --reload     # http://127.0.0.1:8000 ; API docs at /docs
 ```powershell
 cd C:\Projects\Bookstore
 npm install
-npm run dev                       # http://localhost:5173
+npm run dev                       # Next.js dev server, http://localhost:5173
 ```
+
+Port 5173 is kept from the old Vite setup, so the backend's CORS and email links (`FRONTEND_BASE_URL`) need no change.
 
 | Variable (optional `.env.local`) | Purpose |
 |---|---|
-| `VITE_API_BASE_URL` | Backend API root. Default `http://127.0.0.1:8000/api/`. Also used to build image URLs. |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend API root. Default `http://127.0.0.1:8000/api/`. Also used to build image URLs. Read at build time. |
 
 ## 4. Daily start (2 terminals)
 
@@ -72,7 +74,8 @@ cd backend
 .venv\Scripts\python -m alembic check     # models and migrations agree
 cd ..
 npx eslint .                              # expect 0 errors
-npx vite build
+npm run typecheck                         # TypeScript strict
+npm run build
 ```
 
 ## Troubleshooting
@@ -82,6 +85,6 @@ npx vite build
 | `SECRET_KEY and DATABASE_URL must be set` | `backend/.env` is missing or incomplete |
 | `relation "auth_user" does not exist` | Run `python -m alembic upgrade head` |
 | `alembic upgrade` fails on a Django-made database | Stamp it first: `python -m alembic stamp 0001_baseline` |
-| Images missing | Wrong `VITE_API_BASE_URL`, or files missing from `backend/media/products/` |
+| Images missing | Wrong `NEXT_PUBLIC_API_BASE_URL`, or files missing from `backend/media/products/` |
 | Login says "Please verify your email" | Open the link from the verification email. With `EMAIL_BACKEND=console` or `file` the link is printed or saved locally. |
 | `uvicorn` not found after moving the project | Recreate `.venv`, or run `python -m uvicorn app.main:app` |
