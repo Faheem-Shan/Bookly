@@ -17,4 +17,6 @@ RUN mkdir -p /app/media && useradd --create-home bookly && chown -R bookly /app
 USER bookly
 
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --proxy-headers: behind a reverse proxy, take the visitor's IP from X-Forwarded-For (rate limits
+# are per IP). Set FORWARDED_ALLOW_IPS to the proxy's address; uvicorn trusts only 127.0.0.1 by default.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

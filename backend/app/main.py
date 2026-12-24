@@ -4,9 +4,12 @@ Layers: routers/ (HTTP endpoints) -> services/ (business rules) -> models/ (tabl
 with schemas/ shaping input and output, core/ for config/security/dependencies,
 database/ for the connection and utils/ for shared helpers.
 """
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -14,15 +17,42 @@ from .core import config
 from .routers import admin, ai, auth, books, cart, orders, payments, wishlist
 from .utils.exceptions import ApiError, error_response
 
-app = FastAPI(title="Bookly API", version="0.1.0")
+logger = logging.getLogger(__name__)
+
+# The interactive API docs are for development; in production they are off unless API_DOCS=True
+DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
+app = FastAPI(title="Bookly API", version="0.1.0",
+              docs_url="/docs" if config.API_DOCS else None,
+              redoc_url="/redoc" if config.API_DOCS else None,
+              openapi_url="/openapi.json" if config.API_DOCS else None)
 
 if config.CORS_ALLOWED_ORIGINS or config.DEBUG:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.CORS_ALLOWED_ORIGINS or ["*"],  # "*" only when DEBUG and none configured
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
     )
+else:
+    logger.warning("CORS_ALLOWED_ORIGINS is empty: browsers on other origins (the frontend) can't call the API.")
+
+if config.ALLOWED_HOSTS:
+    # Requests for any other Host header get a 400 (blocks host-header tricks)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.ALLOWED_HOSTS)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"  # browsers must not guess file types
+    response.headers["X-Frame-Options"] = "DENY"  # no API response may be framed
+    response.headers["Referrer-Policy"] = "same-origin"
+    if not request.url.path.startswith(DOCS_PATHS):  # the docs page loads its own scripts
+        # JSON and images only: nothing returned by the API may run scripts or load anything
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    if config.SECURE_HSTS:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
 
 
 @app.exception_handler(ApiError)

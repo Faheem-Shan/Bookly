@@ -25,6 +25,7 @@ TEST_DB = _base.path.lstrip("/") + "_api_test"
 # Must be set BEFORE the app is imported (config reads them at import time)
 os.environ["DATABASE_URL"] = _base._replace(path="/" + TEST_DB).geturl()
 os.environ.setdefault("SECRET_KEY", "test-only-secret-key-0123456789abcdefghijklmnopqrstuvwxyz")
+os.environ["DEBUG"] = "False"  # tests run with production settings, the same locally and in CI
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["THROTTLE_ENABLED"] = "False"
 os.environ["PASSWORD_ITERATIONS"] = "1000"  # fast hashing in tests only
@@ -70,7 +71,8 @@ def clean_tables(test_database):
         connection.exec_driver_sql(
             "TRUNCATE token_blacklist_blacklistedtoken, token_blacklist_outstandingtoken, "
             "accounts_profile, auth_user, products_product, products_category, cart_cartitem, cart_cart, "
-            "wishlist_wishlist_products, wishlist_wishlist, orders_orderitem, orders_order RESTART IDENTITY CASCADE")
+            "wishlist_wishlist_products, wishlist_wishlist, orders_orderitem, orders_order, api_rate_limit_hit "
+            "RESTART IDENTITY CASCADE")
 
 
 @pytest.fixture
