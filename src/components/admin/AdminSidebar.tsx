@@ -59,10 +59,10 @@ const AdminSidebar = () => {
           <div className={`transition-all duration-300 overflow-hidden whitespace-nowrap ${
             isHovered ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 pointer-events-none'
           }`}>
-            <span className="font-extrabold text-xl text-gray-900 tracking-tight">
+            <span className="font-semibold text-xl text-gray-900 tracking-tight">
               Bookl<span className="text-blue-600">y.</span>
             </span>
-            <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">
+            <span className="block text-xs font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">
               Admin Portal
             </span>
           </div>
@@ -71,7 +71,7 @@ const AdminSidebar = () => {
 
       {/* NAVIGATION LINKS */}
       <div className="flex-1 px-3 py-6 overflow-y-auto space-y-1.5 scrollbar-thin overflow-x-hidden">
-        <p className={`px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 whitespace-nowrap transition-all duration-200 ${
+        <p className={`px-3 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 whitespace-nowrap transition-all duration-200 ${
           isHovered ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden mb-0'
         }`}>
           Management
@@ -82,13 +82,13 @@ const AdminSidebar = () => {
             key={item.name}
             href={item.path}
             title={!isHovered ? item.name : undefined}
-            className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-sm transition-all duration-200 ${
+            className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-base transition-all duration-200 ${
               isActive(item.path, item.exact)
                 ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
           >
-            <item.icon className="h-5 w-5 flex-shrink-0" />
+            <item.icon className="h-6 w-6 flex-shrink-0" />
             <span className={`whitespace-nowrap transition-all duration-300 overflow-hidden ${
               isHovered ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 pointer-events-none'
             }`}>
@@ -103,8 +103,8 @@ const AdminSidebar = () => {
         <div className={`px-2 py-1 transition-all duration-300 whitespace-nowrap overflow-hidden ${
           isHovered ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 h-0 py-0'
         }`}>
-          <p className="text-xs font-bold text-gray-900 truncate">{user?.username || "Administrator"}</p>
-          <p className="text-[10px] text-gray-500 font-medium">Logged in as Admin</p>
+          <p className="text-sm font-bold text-gray-900 truncate">{user?.username || "Administrator"}</p>
+          <p className="text-xs text-gray-500 font-medium">Logged in as Admin</p>
         </div>
 
         <ThemeToggle className="mx-3 my-1" />
@@ -112,9 +112,9 @@ const AdminSidebar = () => {
         <button
           onClick={handleLogout}
           title={!isHovered ? "Logout" : undefined}
-          className="flex items-center gap-3 px-3.5 py-2.5 w-full rounded-xl text-red-600 font-bold text-xs hover:bg-red-50 hover:text-red-700 transition-colors"
+          className="flex items-center gap-3 px-3.5 py-2.5 w-full rounded-xl text-red-600 font-bold text-sm hover:bg-red-50 hover:text-red-700 transition-colors"
         >
-          <FiLogOut className="h-5 w-5 flex-shrink-0" />
+          <FiLogOut className="h-6 w-6 flex-shrink-0" />
           <span className={`whitespace-nowrap transition-all duration-300 overflow-hidden ${
             isHovered ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 pointer-events-none'
           }`}>

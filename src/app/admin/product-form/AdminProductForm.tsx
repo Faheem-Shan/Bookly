@@ -169,10 +169,10 @@ const AdminProductForm = () => {
         }
     };
 
-    if (loading) return <div className="text-center py-20 text-gray-500 text-sm animate-pulse">Loading product details...</div>;
+    if (loading) return <div className="text-center py-20 text-gray-500 text-base animate-pulse">Loading product details...</div>;
 
     return (
-        <div className="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100 my-4">
+        <div className="max-w-7xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
             <h2 className="text-2xl font-bold mb-6 text-gray-900 border-b border-gray-100 pb-4">
                 {isEditMode ? 'Edit Product Details' : 'Add New Book'}
             </h2>
@@ -180,18 +180,18 @@ const AdminProductForm = () => {
             <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                 <div className="md:col-span-3">
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Book Title *</label>
-                    <input type="text" name="name" value={productData.name} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-xs font-semibold" placeholder="Enter book title..." required />
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Book Title *</label>
+                    <input type="text" name="name" value={productData.name} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-sm font-semibold" placeholder="Enter book title..." required />
                 </div>
 
                 <div className="md:col-span-1">
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Author *</label>
-                    <input type="text" name="author" value={productData.author} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-xs font-semibold" placeholder="Author name" required />
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Author *</label>
+                    <input type="text" name="author" value={productData.author} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-sm font-semibold" placeholder="Author name" required />
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Category *</label>
-                    <select name="category" value={productData.category} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white text-xs font-semibold" required>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Category *</label>
+                    <select name="category" value={productData.category} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-semibold" required>
                         <option value="">Select Category</option>
                         {categories.map(cat => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -200,8 +200,8 @@ const AdminProductForm = () => {
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Language *</label>
-                    <select name="language" value={productData.language} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white text-xs font-semibold" required>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Language *</label>
+                    <select name="language" value={productData.language} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-semibold" required>
                         {languages.map(lang => (
                             <option key={lang} value={lang}>{lang}</option>
                         ))}
@@ -209,22 +209,22 @@ const AdminProductForm = () => {
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Price (₹) *</label>
-                    <input type="number" name="price" value={productData.price} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-xs font-semibold" placeholder="0.00" step="0.01" required />
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Price (₹) *</label>
+                    <input type="number" name="price" value={productData.price} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-sm font-semibold" placeholder="0.00" step="0.01" required />
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Offer Price (₹) <span className="normal-case font-normal text-gray-400">(optional)</span></label>
-                    <input type="number" name="offerPrice" value={productData.offerPrice} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-xs font-semibold" placeholder="No discount" step="0.01" min="0" />
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Offer Price (₹) <span className="normal-case font-normal text-gray-400">(optional)</span></label>
+                    <input type="number" name="offerPrice" value={productData.offerPrice} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-sm font-semibold" placeholder="No discount" step="0.01" min="0" />
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Stock Quantity (Units) *</label>
-                    <input type="number" name="stock" value={productData.stock} onChange={handleChange} min="0" className="w-full px-4 py-2.5 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-emerald-50/40 text-xs font-semibold" placeholder="e.g. 50" required />
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Stock Quantity (Units) *</label>
+                    <input type="number" name="stock" value={productData.stock} onChange={handleChange} min="0" className="w-full px-4 py-2.5 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-emerald-50/40 text-sm font-semibold" placeholder="e.g. 50" required />
                 </div>
 
                 <div className="md:col-span-3">
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Book Cover Image</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Book Cover Image</label>
 
                     <div className="relative border-2 border-dashed border-gray-300 rounded-2xl p-6 hover:border-black transition-colors bg-gray-50/50 flex flex-col items-center justify-center text-center cursor-pointer">
                         <input
@@ -243,7 +243,7 @@ const AdminProductForm = () => {
                                     alt="Preview"
                                     className="h-40 w-28 object-cover rounded-xl border shadow-md"
                                 />
-                                <p className="text-xs font-bold text-emerald-700 mt-1">✓ Cover Image Selected (Click or drag to change)</p>
+                                <p className="text-sm font-bold text-emerald-700 mt-1">✓ Cover Image Selected (Click or drag to change)</p>
                             </div>
                         ) : (
                             <div className="space-y-2 py-4">
@@ -251,30 +251,30 @@ const AdminProductForm = () => {
                                     📸
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold text-gray-800">Click to upload or drag & drop</p>
-                                    <p className="text-[11px] text-gray-500 mt-0.5">PNG, JPG, or WEBP (Max 5MB)</p>
+                                    <p className="text-sm font-bold text-gray-800">Click to upload or drag & drop</p>
+                                    <p className="text-xs text-gray-500 mt-0.5">PNG, JPG, or WEBP (Max 5MB)</p>
                                 </div>
                             </div>
                         )}
                     </div>
                     {isEditMode && typeof productData.image === 'string' && (
-                        <p className="text-[11px] text-gray-500 mt-2">Leave image unchanged if you don&apos;t wish to replace the current book cover.</p>
+                        <p className="text-xs text-gray-500 mt-2">Leave image unchanged if you don&apos;t wish to replace the current book cover.</p>
                     )}
                 </div>
 
                 <div className="md:col-span-3">
-                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Description</label>
-                    <textarea name="description" value={productData.description} onChange={handleChange} rows={4} className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none resize-none text-xs font-normal" placeholder="Describe the book..." required />
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Description</label>
+                    <textarea name="description" value={productData.description} onChange={handleChange} rows={4} className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none resize-none text-sm font-normal" placeholder="Describe the book..." required />
                 </div>
 
                 <div className="md:col-span-3 flex items-center gap-2.5 py-1">
                     <input id="isPopular" name="isPopular" type="checkbox" checked={productData.isPopular} onChange={handleChange} className="h-4 w-4 rounded border-gray-300 text-slate-900 focus:ring-slate-900 cursor-pointer" />
-                    <label htmlFor="isPopular" className="text-gray-800 font-bold text-xs cursor-pointer">Mark as Popular</label>
+                    <label htmlFor="isPopular" className="text-gray-800 font-bold text-sm cursor-pointer">Mark as Popular</label>
                 </div>
 
                 <div className="md:col-span-3 flex justify-end gap-3 mt-4">
-                    <button type="button" onClick={() => router.push('/admin/products')} className="px-5 py-2 rounded-xl border border-gray-200 font-bold text-xs hover:bg-gray-50 transition">Cancel</button>
-                    <button type="submit" disabled={submitting} className="px-6 py-2 bg-slate-900 text-white rounded-xl font-bold text-xs hover:bg-black shadow-sm transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button type="button" onClick={() => router.push('/admin/products')} className="px-5 py-2 rounded-xl border border-gray-200 font-bold text-sm hover:bg-gray-50 transition">Cancel</button>
+                    <button type="submit" disabled={submitting} className="px-6 py-2 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-black shadow-sm transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
                         {submitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Create Product'}
                     </button>
                 </div>
