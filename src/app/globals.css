@@ -9,6 +9,11 @@
   --color-secondary: #ac81fd;
   --color-tertiary: #fadd6c;
   /* --color-gray-50: #7b7b7b; */
+
+  /* Text slightly less heavy across the site: font-bold = 600, font-extrabold = 700, font-black = 800 */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 800;
 }
 
 html, body {

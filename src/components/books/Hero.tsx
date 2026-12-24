@@ -47,7 +47,7 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
         : [];
 
     return (
-        <section className='max-padd-container flex flex-col lg:flex-row gap-6 pt-6 pb-2 lg:pt-8 lg:pb-4 sm:min-h-[440px] lg:min-h-[480px] mt-4 sm:mt-6'>
+        <section className='max-padd-container flex flex-col lg:flex-row gap-6 pt-5 pb-2 lg:pt-6 lg:pb-4 sm:min-h-[440px] lg:min-h-[480px]'>
             
             {/* LEFT SIDE: Hero Video Showcase (100% Clean Video) */}
             <div
