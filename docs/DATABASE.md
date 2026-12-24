@@ -1,71 +1,79 @@
 # Database
 
-PostgreSQL, configured by `DATABASE_URL` in `Backend/.env` (parsed by `dj-database-url`, `conn_max_age=600`). FastAPI (`api/`) reads the same value.
+PostgreSQL, configured by `DATABASE_URL` in `backend/.env`. SQLAlchemy 2 models live in `backend/app/models/`; the schema is managed by **Alembic** (`backend/alembic/`).
 
-**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database: 21 tables, all data, and Django's 40 migration records. It is stamped at Alembic revision `0001_baseline`. The old `bookstore` database is left unchanged as a backup and can be dropped once you no longer need it. The user model is Django's built-in `auth.User`.
+**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
+
+The table names come from the original Django backend (`auth_user`, `products_product`, …) and were kept so existing data needed no conversion. `bookly` also still holds Django's own tables, which the app no longer uses: `django_migrations`, `django_session`, `django_admin_log`, `django_content_type`, and the `auth_group` and `auth_permission` tables. They're harmless; dropping them is a separate, approved migration.
 
 ## Relationships
 
 ```
-auth.User ──1:1── accounts.Profile
-auth.User ──1:1── cart.Cart ──1:N── cart.CartItem ──N:1── products.Product
-auth.User ──1:1── wishlist.Wishlist ──M:N── products.Product
-auth.User ──1:N── orders.Order ──1:N── orders.OrderItem ──N:1── products.Product (nullable)
-products.Category ──1:N── products.Product
+auth_user ──1:1── accounts_profile
+auth_user ──1:1── cart_cart ──1:N── cart_cartitem ──N:1── products_product
+auth_user ──1:1── wishlist_wishlist ──M:N (wishlist_wishlist_products)── products_product
+auth_user ──1:N── orders_order ──1:N── orders_orderitem ──N:1── products_product (nullable)
+products_category ──1:N── products_product
+auth_user ──1:N── token_blacklist_outstandingtoken ──1:1── token_blacklist_blacklistedtoken
 ```
 
-## Models
+## Delete rules (database-level, migration 0002)
 
-### accounts.Profile — `Backend/accounts/models.py`
+| Foreign key | On delete |
+|---|---|
+| `accounts_profile.user_id`, `cart_cart.user_id`, `wishlist_wishlist.user_id`, `orders_order.user_id` | `CASCADE` (a user's rows go with the user) |
+| `cart_cartitem.cart_id`, `cart_cartitem.product_id`, `wishlist_wishlist_products.*`, `orders_orderitem.order_id`, `token_blacklist_blacklistedtoken.token_id` | `CASCADE` |
+| `orders_orderitem.product_id`, `token_blacklist_outstandingtoken.user_id` | `SET NULL` (order history keeps the title and price snapshot) |
+| `products_product.category_id` | **`RESTRICT`**: a category with books can't be deleted. Django used CASCADE. |
 
-| Field | Type | Notes |
+The admin API also refuses (409) to delete a category with active books. For a category whose books are all soft-deleted, `admin_service.delete_category` removes those books' cart and wishlist rows, sets their order items' `product_id` to NULL, then deletes the books and the category.
+
+## Models (`backend/app/models/`)
+
+### `user.py`: User, Profile, OutstandingToken, BlacklistedToken
+
+| Table | Notes |
+|---|---|
+| `auth_user` | `username` (unique), `email`, `password` (PBKDF2-SHA256, Django format), `is_active` (False until email verified), `is_staff`/`is_superuser` (admin), `date_joined`, `last_login` |
+| `accounts_profile` | `role` (`user`/`admin`), `is_blocked` (blocked users can't log in, and their tokens are rejected at once). Created with the user. |
+| `token_blacklist_outstandingtoken` / `_blacklistedtoken` | Every issued refresh token, and the revoked ones (logout, rotation, password change, block) |
+
+`User.role` is `admin` for any staff or superuser account.
+
+### `book.py`: Category, Product
+
+| Table | Field | Notes |
 |---|---|---|
-| user | OneToOne → User | `CASCADE`, `related_name='profile'`; created automatically by `accounts/signals.py` |
-| role | Char(10) | `user` or `admin`. The API reports `admin` for any `is_staff`/`is_superuser` user. |
-| is_blocked | Bool | Blocked users can't log in, and their existing tokens are rejected. |
+| `products_category` | `name` (100), `created_at` | Name uniqueness (case-insensitive) is checked by the API, not the database |
+| `products_product` | `title`, `author` (200), `description` | |
+| | `price`, `offer_price` (Numeric 10,2; offer nullable) | Customer price = `offer_price or price`. The API rejects negatives and offer > price. |
+| | `stock` (int ≥ 0) | Deducted at order time; restored on cancel |
+| | `popular`, `image` (path under `media/`), `created_at` | |
+| | `is_deleted` | **Soft delete**: hidden everywhere, never exposed by the API |
 
-Email verification uses `User.is_active` (False until the link is opened).
+`bookly` still has the search indexes Django created on `title`, `author`, `is_deleted`, `(is_deleted, created_at)` and `(category_id, is_deleted)`, and Alembic never drops them. A **fresh** database built from the migrations doesn't have these extra indexes yet; it only has primary keys and unique constraints. Fine at today's size; adding them to the models plus a migration is a follow-up.
 
-### products.Category / products.Product — `Backend/products/models.py`
+### `cart.py`: Cart, CartItem, Wishlist
 
-| Model | Field | Notes |
+| Table | Notes |
+|---|---|
+| `cart_cart` | one per user, created on first use |
+| `cart_cartitem` | unique `(cart_id, product_id)`; the API caps a line at 20 and at stock |
+| `wishlist_wishlist`, `wishlist_wishlist_products` | one wishlist per user; unique `(wishlist_id, product_id)` |
+
+### `order.py`: Order, OrderItem
+
+| Table | Field | Notes |
 |---|---|---|
-| Category | name (100), created_at | Name uniqueness is enforced **in the serializer only** (case-insensitive), not in the DB. |
-| Product | category → Category | **`on_delete=CASCADE`**. The admin API refuses to delete a category with active books. |
-| | title (200, indexed), author (200, indexed), description | |
-| | price, offer_price (Decimal 10,2; offer nullable) | The customer price is `offer_price or price`. The serializer rejects negatives and offer > price. |
-| | stock (PositiveInteger, default 0) | Deducted at order time; restored on cancel. |
-| | popular (Bool), image (ImageField → `media/products/`), created_at | |
-| | is_deleted (Bool, indexed) | **Soft delete.** Never exposed by the public API. |
+| `orders_order` | `total_price` | Computed on the server, including shipping (free from ₹499, otherwise ₹40) |
+| | `status` | PENDING, PAID, PROCESSING, SHIPPED, DELIVERED, CANCELLED, FAILED |
+| | `razorpay_order_id` / `_payment_id` / `_signature` | Online payments only. Order id without payment id = abandoned checkout. |
+| | `shipping_*` | Address snapshot taken at order time |
+| `orders_orderitem` | `quantity`, `price`, `product_title`, `product_id` (nullable) | Price and title are snapshots, so history survives product changes |
 
-Default ordering: `-created_at`. Indexes: `(is_deleted, -created_at)` and `(category, is_deleted)`.
+`Order.is_online_payment` is a model helper (no column).
 
-### cart.Cart / cart.CartItem — `Backend/cart/models.py`
-
-| Model | Fields | Notes |
-|---|---|---|
-| Cart | user (1:1, `CASCADE`), created_at | Created on first use |
-| CartItem | cart (`CASCADE`), product (`CASCADE`), quantity | `unique_together (cart, product)`. The API caps a line at 20 and at stock. |
-
-### wishlist.Wishlist — `Backend/wishlist/models.py`
-
-`user` (1:1, `CASCADE`) and `products` (M2M → Product, `related_name='wishlists'`).
-
-### orders.Order / orders.OrderItem — `Backend/orders/models.py`
-
-| Model | Field | Notes |
-|---|---|---|
-| Order | user → User (`CASCADE`) | |
-| | total_price (Decimal 10,2) | Computed on the server, including shipping (free from ₹499, otherwise ₹40) |
-| | status (indexed) | PENDING, PAID, PROCESSING, SHIPPED, DELIVERED, CANCELLED, FAILED |
-| | created_at (indexed) | Default ordering `-created_at` |
-| | razorpay_order_id / razorpay_payment_id / razorpay_signature | Set only for online payments. Order id without payment id = abandoned checkout. |
-| | shipping_full_name, phone, address_line1/2, city, state, pincode | Address snapshot taken at order time |
-| OrderItem | order (`CASCADE`), product (**`SET_NULL`**, nullable), quantity, price, product_title | Price and title are snapshots, so history survives product changes |
-
-Model helpers (no DB column): `Order.is_online_payment`, `Order.is_awaiting_online_payment`.
-
-**Status transitions**, enforced in `admin_panel/views.py` (`ORDER_STATUS_TRANSITIONS`):
+**Status transitions**, enforced in `services/admin_service.py` (`ORDER_STATUS_TRANSITIONS`):
 
 | From | Allowed next |
 |---|---|
@@ -77,22 +85,22 @@ Model helpers (no DB column): `Order.is_online_payment`, `Order.is_awaiting_onli
 
 Unverified online orders can only move to CANCELLED or FAILED. Moving to CANCELLED returns the stock.
 
-### Third-party tables
+## Migrations (Alembic)
 
-`rest_framework_simplejwt.token_blacklist` (OutstandingToken, BlacklistedToken), plus Django's `auth`, `admin`, `sessions` and `contenttypes`.
-
-## Migrations
-
-| App | Files |
+| Revision | What it does |
 |---|---|
-| accounts | `0001_initial` |
-| products | `0001_initial`, `0002_product_popular`, `0003_product_is_deleted`, `0004_alter_product_options`, `0005_phase1_stock_and_order_address` (stock Boolean → PositiveInteger, indexes) |
-| cart | `0001_initial` |
-| wishlist | `0001_initial` |
-| orders | `0001_initial`, `0002_phase1_stock_and_order_address` (Razorpay + shipping fields, `product_title`) |
+| `0001_baseline` | Creates all 12 tables **only on an empty database**. A database made by the former Django backend is stamped at this revision instead (`alembic stamp 0001_baseline`). |
+| `0002_database_delete_rules` | Replaces the 13 foreign keys (Django's had no `ON DELETE`) with the rules above. Constraints only, no data changes; reversible with `alembic downgrade 0001_baseline`. |
 
-All migrations are applied, apply cleanly to an empty database, and `makemigrations --check` reports no changes (verified 2026-12-23).
+Verified 2026-12-24:
+- **Fresh database:** an empty database built with `alembic upgrade head` matches the models exactly (`alembic check`: no changes).
+- **`bookly`:** upgraded from the baseline with no data change.
+- **Down and up:** downgrade and re-upgrade tested on the throwaway e2e database.
 
-Before adding a migration, read the database-safety rules in `CLAUDE.md` §6. **Recommended future migrations** (need approval, and duplicates must be cleaned first):
-- a unique constraint on `Category.name`
-- `Product.category` → `PROTECT`
+**Making a schema change:**
+1. Edit `app/models`.
+2. Run `python -m alembic revision --autogenerate -m "..."`.
+3. **Read and correct the file.** It never drops Django-era tables or indexes, by design (`alembic/env.py`).
+4. Run `python -m alembic upgrade head` and `python -m alembic check`.
+
+See `CLAUDE.md` §6 before any migration. **Recommended future migrations** (need approval; duplicates must be cleaned first): a unique constraint on `products_category.name`, and dropping the unused Django tables.

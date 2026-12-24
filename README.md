@@ -34,34 +34,35 @@ The Contact form is UI-only. Details are in `docs/MODULES.md`.
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, Vite 7, React Router 7, Tailwind CSS 4, axios |
-| Backend | Django 6, Django REST Framework, SimpleJWT |
+| Backend | FastAPI, SQLAlchemy 2, Alembic, uvicorn (Python 3.14) |
 | Database | PostgreSQL |
-| Jobs | Celery + Redis (emails) |
+| Auth | JWT with refresh rotation and blacklist |
 | Integrations | Razorpay, Gmail SMTP, Google Gemini (LangChain) |
+
+The backend was moved from Django to FastAPI with the same API (history: `docs/MIGRATION.md`).
 
 ## Quick start
 
 ```powershell
 # Backend
-cd Backend
-python -m venv venv; venv\Scripts\activate
+cd backend
+python -m venv .venv; .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env            # fill in values
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+python -m alembic upgrade head    # create/update the tables
+uvicorn app.main:app --reload     # http://127.0.0.1:8000 (API docs at /docs)
 
 # Frontend (new terminal, project root)
 npm install
 npm run dev                       # http://localhost:5173
 ```
 
-Registration and emails also need Redis and a Celery worker. See `docs/SETUP.md`.
+No Redis or Celery is needed. Details, including creating the first admin user, are in `docs/SETUP.md`.
 
 ## Tests
 
 ```powershell
-cd Backend; venv\Scripts\python manage.py test   # 105 backend tests
+cd backend; .venv\Scripts\python -m pytest       # 128 backend tests
 cd ..; npx eslint .; npx vite build
 ```
 
@@ -75,6 +76,7 @@ cd ..; npx eslint .; npx vite build
 | `docs/API.md` | All endpoints |
 | `docs/SETUP.md` | Local setup and environment variables |
 | `docs/DEPLOYMENT.md` | Production checklist, Docker, CI/CD |
+| `docs/MIGRATION.md` | Django → FastAPI history, Next.js plan |
 | `CONTRIBUTING.md` | Coding standards and Git workflow |
 | `CLAUDE.md` | Instructions for the Claude coding assistant |
 | `.audit/` | QA audit report and issue tracker |
