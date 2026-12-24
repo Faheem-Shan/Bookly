@@ -372,7 +372,7 @@ export default function AdminOrderStatsPage() {
         </div>
 
         {/* Detailed Status Breakdown Table (2 Cols) */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
           <h3 className="text-base font-bold text-gray-900 mb-1">Fulfillment Status Summary</h3>
           <p className="text-sm text-gray-400 mb-4">Detailed order volume and revenue contribution per status</p>
 
@@ -381,8 +381,8 @@ export default function AdminOrderStatsPage() {
               <thead>
                 <tr className="border-b border-gray-100 text-xs font-bold text-gray-400 uppercase tracking-wider">
                   <th className="pb-2.5">Status</th>
-                  <th className="pb-2.5">Order Count</th>
-                  <th className="pb-2.5">Volume Share</th>
+                  <th className="pb-2.5">Orders</th>
+                  <th className="pb-2.5">Share</th>
                   <th className="pb-2.5 text-right">Revenue</th>
                 </tr>
               </thead>
@@ -401,7 +401,7 @@ export default function AdminOrderStatsPage() {
                       </td>
                       <td className="py-2.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-24 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="hidden sm:block w-24 bg-gray-100 rounded-full h-1.5 overflow-hidden">
                             <div 
                               className="h-full rounded-full transition-all duration-300"
                               style={{ 

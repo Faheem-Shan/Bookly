@@ -111,20 +111,20 @@ export default function AdminDashboardPage() {
         fetchDashboardStats();
     }, []);
 
+    // One badge style per status, always written the same way ("Paid", "Processing", ...)
+    const STATUS_BADGES: Record<string, string> = {
+        PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
+        PAID: 'bg-teal-50 text-teal-700 border-teal-200',
+        PROCESSING: 'bg-purple-50 text-purple-700 border-purple-200',
+        SHIPPED: 'bg-blue-50 text-blue-700 border-blue-200',
+        DELIVERED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        CANCELLED: 'bg-rose-50 text-rose-700 border-rose-200',
+        FAILED: 'bg-rose-50 text-rose-700 border-rose-200',
+    };
     const getStatusBadge = (status: string) => {
-        const s = (status || '').toUpperCase();
-        switch (s) {
-            case 'DELIVERED':
-                return <span className="px-2.5 py-0.5 text-sm font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Delivered</span>;
-            case 'SHIPPED':
-                return <span className="px-2.5 py-0.5 text-sm font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Shipped</span>;
-            case 'PROCESSING':
-                return <span className="px-2.5 py-0.5 text-sm font-semibold rounded-full bg-purple-50 text-purple-700 border border-purple-200">Processing</span>;
-            case 'CANCELLED':
-                return <span className="px-2.5 py-0.5 text-sm font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">Cancelled</span>;
-            default:
-                return <span className="px-2.5 py-0.5 text-sm font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">{status || 'Pending'}</span>;
-        }
+        const s = (status || 'PENDING').toUpperCase();
+        const label = s.charAt(0) + s.slice(1).toLowerCase();
+        return <span className={`px-2.5 py-0.5 text-sm font-semibold rounded-full border ${STATUS_BADGES[s] ?? 'bg-gray-50 text-gray-700 border-gray-200'}`}>{label}</span>;
     };
 
     if (loading) {

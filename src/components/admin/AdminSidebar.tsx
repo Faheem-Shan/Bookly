@@ -139,7 +139,10 @@ const AdminSidebar = () => {
           <p className="text-xs text-gray-500 font-medium">Logged in as Admin</p>
         </div>
 
-        <ThemeToggle className="mx-3 my-1" />
+        <ThemeToggle
+          className="flex items-center gap-3 px-3.5 py-2.5 w-full rounded-xl font-bold text-sm hover:bg-gray-100"
+          labelClassName={`whitespace-nowrap transition-all duration-300 overflow-hidden ${expanded ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0'}`}
+        />
 
         <button
           onClick={handleLogout}
