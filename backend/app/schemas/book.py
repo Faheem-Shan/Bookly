@@ -20,6 +20,12 @@ def product_json(request, product):
     }
 
 
+def category_summary_json(request, category, stats):
+    """Public category list: the category plus its in-stock book count and a cover for the home page."""
+    count, cover = stats.get(category.id, (0, None))
+    return {**category_json(category), "book_count": count, "cover": media_url(request, cover)}
+
+
 def category_json(category):
     return {"id": category.id, "name": category.name}
 
