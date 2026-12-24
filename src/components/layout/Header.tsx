@@ -95,10 +95,10 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
       {/* Same width and side padding as the page content, so logo and profile line up with it */}
-      <div className="max-padd-container flex h-16 items-center justify-between gap-4">
+      <div className="max-padd-container flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
 
         {/* LOGO */}
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2 justify-self-start">
           <img src={logoImg.src} alt="Bookly" className="h-7" />
           <span className="text-xl font-semibold">
             Bookl<span className="text-blue-600">y.</span>
@@ -123,15 +123,15 @@ const Header = () => {
         </nav>
 
         {/* RIGHT ICONS */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 justify-self-end">
           {/* SEARCH: a box on wide screens, a button that opens a search row below on smaller ones */}
-          <SearchBox className="hidden lg:block w-48 xl:w-64" />
+          <SearchBox className="hidden xl:block w-56 2xl:w-64" />
           <button
             type="button"
             onClick={() => setSearchOpen((open) => !open)}
             aria-label={searchOpen ? "Close search" : "Search books"}
             aria-expanded={searchOpen}
-            className="lg:hidden p-1 text-2xl text-gray-700 hover:text-blue-600 transition"
+            className="xl:hidden p-1 text-2xl text-gray-700 hover:text-blue-600 transition"
           >
             <HiOutlineSearch />
           </button>
@@ -199,7 +199,7 @@ const Header = () => {
                   alt=""
                   className="h-10 w-10 rounded-full object-cover ring-2 ring-blue-500/40"
                 />
-                <span className="hidden lg:inline max-w-28 truncate text-sm font-semibold text-slate-800">{displayName}</span>
+                <span className="hidden xl:inline max-w-28 truncate text-sm font-semibold text-slate-800">{displayName}</span>
               </button>
 
               {/* DROPDOWN */}
@@ -273,7 +273,7 @@ const Header = () => {
 
       {/* SEARCH ROW (screens narrower than lg) */}
       {searchOpen && (
-        <div className="lg:hidden border-t border-gray-100 bg-white px-6 py-3">
+        <div className="xl:hidden border-t border-gray-100 bg-white px-6 py-3">
           <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
         </div>
       )}
