@@ -8,8 +8,13 @@ import { CartProvider } from "@/context/CartContext";
 import BookAssistant from "@/components/common/BookAssistant";
 import Footer from "@/components/layout/Footer";
 
-// Pages that show no footer (besides the admin panel)
-const NO_FOOTER = ["/login", "/signup", "/forgot-password", "/reset-password", "/cart", "/address", "/payment"];
+// The footer is for browsing and information pages (home, shop, book, contact, privacy, terms).
+// Sign-in pages, checkout and the customer's own pages (profile, orders, wishlist) stay without it.
+const NO_FOOTER = [
+  "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/confirm-email",
+  "/cart", "/address", "/payment",
+  "/profile", "/my-orders", "/wishlist",
+];
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
