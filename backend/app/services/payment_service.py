@@ -9,6 +9,7 @@
 Both use _fulfil, which locks the order, cart and stock and marks the order PAID exactly once.
 If fulfilment fails after the money was captured, the order is marked FAILED with the
 payment id so it can be refunded.
+4. refund_order (admin): full refund of the captured payment of a FAILED or CANCELLED order.
 """
 import hashlib
 import hmac
@@ -227,3 +228,40 @@ def handle_webhook(db, body, signature):
         logger.info("Order %s fulfilled by Razorpay webhook (payment %s)", order.id, payment_id)
         return order.id
     return None
+
+
+def refund_order(db, order_id):
+    """Refund the full captured amount of a FAILED or CANCELLED online order. Returns the order.
+
+    The order row stays locked during the Razorpay call, so a second click waits and then
+    finds the order already refunded instead of refunding twice.
+    """
+    if not _configured():
+        logger.error("Razorpay keys are not configured; cannot refund.")
+        raise ApiError(503, {"error": "Refunds are currently unavailable."})
+    order = db.scalar(select(Order).where(Order.id == order_id).with_for_update()
+                      .execution_options(populate_existing=True))
+    if order is None:
+        raise ApiError(404, {"error": "Order not found"})
+    if order.razorpay_refund_id:
+        db.rollback()
+        raise ApiError(400, {"error": "This order has already been refunded."})
+    if not order.is_refundable:
+        db.rollback()
+        raise ApiError(400, {"error": "Only failed or cancelled orders with a captured online payment can be refunded."})
+
+    number = f"ORD-{10000 + order.id}"
+    try:
+        refund = razorpay_client().payment.refund(order.razorpay_payment_id,
+                                                  {"amount": _paise(order.total_price), "notes": {"order": number}})
+        refund_id = refund["id"]
+    except Exception:
+        db.rollback()
+        logger.exception("Razorpay refund failed for order %s (payment %s)", order.id, order.razorpay_payment_id)
+        raise ApiError(502, {"error": "Razorpay could not process the refund. Please try again, "
+                                      "or refund it from the Razorpay dashboard."})
+    order.razorpay_refund_id = refund_id
+    order.refunded_at = datetime.now(timezone.utc)
+    db.commit()
+    logger.info("Order %s refunded: refund %s for payment %s", order.id, refund_id, order.razorpay_payment_id)
+    return order

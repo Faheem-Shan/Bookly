@@ -100,6 +100,7 @@ export interface Order {
   created_at: string;
   razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
+  refunded_at: string | null;
   payment_method: "ONLINE" | "COD";
   shipping_full_name: string;
   shipping_phone: string;
@@ -142,6 +143,10 @@ export interface AdminOrder {
   total: number;
   created_at: string;
   razorpay_payment_id: string | null;
+  razorpay_refund_id: string | null;
+  refunded_at: string | null;
+  // Decided by the server: captured payment on a FAILED or CANCELLED order, not refunded yet
+  refundable: boolean;
   items: AdminOrderItem[];
   payment_method: string;
   shipping_full_name: string;

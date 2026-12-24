@@ -138,6 +138,11 @@ export default function MyOrdersPage() {
                         <span className="mx-2 text-gray-300">|</span>
                         Method: <span className="font-semibold text-gray-700">{paymentMethod}</span>
                       </p>
+                      {order.refunded_at && (
+                        <p className="font-semibold text-emerald-700">
+                          Refunded on {new Date(order.refunded_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })} · usually reaches your account in 5-7 working days
+                        </p>
+                      )}
                       <p className="text-gray-800 font-medium">
                         Total Amount: <span className="text-lg font-bold text-gray-900 ml-1">₹{order.total_price}</span>
                       </p>

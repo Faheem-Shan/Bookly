@@ -22,6 +22,10 @@ export const getAdminOrders = async () => (await api.get<AdminOrder[]>("admin/or
 export const updateOrderStatus = (orderId: number, status: OrderStatus) =>
   api.patch(`admin/orders/${orderId}/update-status/`, { status });
 
+// Full refund of the captured Razorpay payment; returns the updated order
+export const refundOrder = async (orderId: number) =>
+  (await api.post<AdminOrder>(`admin/orders/${orderId}/refund/`)).data;
+
 export const getAdminProducts = async () => (await api.get<Book[]>("admin/products/")).data;
 
 export const getAdminProduct = async (id: number | string) => (await api.get<Book>(`admin/products/${id}/`)).data;

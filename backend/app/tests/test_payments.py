@@ -370,3 +370,114 @@ def test_simultaneous_webhook_and_verify_fulfil_once(client, pending, webhook_se
             t.join()
     assert results == [200, 200] and stock_of(pending["book"]) == 3
     assert get_order(pending["order_id"]).status == "PAID" and len(emails.outbox) == 1
+
+
+# ── Refunds (admin) ──────────────────────────────────────────────────────────
+
+def refund_gateway():
+    client_mock = fake_gateway()
+    client_mock.payment.refund.return_value = {"id": "rfnd_TEST789", "payment_id": "pay_TEST456", "amount": 46000}
+    return client_mock
+
+
+def refund(client, order_id, headers, client_mock=None):
+    with gateway(client_mock or refund_gateway()):
+        return client.post(f"/api/admin/orders/{order_id}/refund/", headers=headers)
+
+
+@pytest.fixture
+def failed_paid(client, pending):
+    """Captured payment that couldn't be fulfilled (stock sold out): FAILED, money held."""
+    set_stock(pending["book"], 1)
+    assert verify(client, pending).status_code == 400
+    return pending
+
+
+def test_admin_refunds_a_failed_captured_payment(client, failed_paid, staff_headers):
+    client_mock = refund_gateway()
+    response = refund(client, failed_paid["order_id"], staff_headers, client_mock)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["razorpay_refund_id"] == "rfnd_TEST789" and body["refunded_at"] and body["refundable"] is False
+    client_mock.payment.refund.assert_called_once_with("pay_TEST456", {"amount": 46000, "notes": {"order": body["order_number"]}})
+    order = get_order(failed_paid["order_id"])
+    assert (order.status, order.razorpay_refund_id) == ("FAILED", "rfnd_TEST789")
+    assert any("Refunded" in mail["subject"] for mail in emails.outbox)
+
+
+def test_admin_refunds_a_cancelled_paid_order(client, pending, staff_headers):
+    assert verify(client, pending).status_code == 200
+    for status in ("PROCESSING", "CANCELLED"):
+        assert client.patch(f"/api/admin/orders/{pending['order_id']}/update-status/", json={"status": status},
+                            headers=staff_headers).status_code == 200
+    listed = [o for o in client.get("/api/admin/orders/", headers=staff_headers).json() if o["id"] == pending["order_id"]][0]
+    assert listed["refundable"] is True
+    assert refund(client, pending["order_id"], staff_headers).status_code == 200
+    mine = client.get("/api/orders/", headers=pending["headers"]).json()
+    assert mine[0]["refunded_at"] is not None
+
+
+def test_refund_is_never_issued_twice(client, failed_paid, staff_headers):
+    client_mock = refund_gateway()
+    assert refund(client, failed_paid["order_id"], staff_headers, client_mock).status_code == 200
+    again = refund(client, failed_paid["order_id"], staff_headers, client_mock)
+    assert again.status_code == 400 and again.json() == {"error": "This order has already been refunded."}
+    assert client_mock.payment.refund.call_count == 1
+
+
+def test_orders_that_cannot_be_refunded(client, pending, staff_headers, make_product):
+    # PENDING (no money captured)
+    assert refund(client, pending["order_id"], staff_headers).status_code == 400
+    # PAID and still being delivered
+    assert verify(client, pending).status_code == 200
+    response = refund(client, pending["order_id"], staff_headers)
+    assert response.status_code == 400 and "can be refunded" in response.json()["error"]
+    assert get_order(pending["order_id"]).razorpay_refund_id is None
+
+
+def test_cancelled_cod_order_cannot_be_refunded(client, buyer, staff_headers):
+    placed = client.post("/api/orders/place-cod/", json={"shipping_address": ADDRESS}, headers=buyer["headers"])
+    order_id = placed.json()["order_id"]
+    client.patch(f"/api/admin/orders/{order_id}/update-status/", json={"status": "CANCELLED"}, headers=staff_headers)
+    assert refund(client, order_id, staff_headers).status_code == 400
+
+
+def test_gateway_refund_failure_records_nothing(client, failed_paid, staff_headers):
+    client_mock = refund_gateway()
+    client_mock.payment.refund.side_effect = Exception("BAD_REQUEST_ERROR")
+    response = refund(client, failed_paid["order_id"], staff_headers, client_mock)
+    assert response.status_code == 502 and "Razorpay could not process the refund" in response.json()["error"]
+    assert get_order(failed_paid["order_id"]).razorpay_refund_id is None
+
+
+def test_refund_requires_staff(client, failed_paid, make_user, auth_headers):
+    assert client.post(f"/api/admin/orders/{failed_paid['order_id']}/refund/").status_code == 401
+    assert refund(client, failed_paid["order_id"], failed_paid["headers"]).status_code == 403
+    assert get_order(failed_paid["order_id"]).razorpay_refund_id is None
+
+
+def test_refund_unknown_order_and_missing_keys(client, failed_paid, staff_headers, monkeypatch):
+    assert refund(client, 999999, staff_headers).status_code == 404
+    monkeypatch.setattr(config, "RAZORPAY_KEY_SECRET", "")
+    assert refund(client, failed_paid["order_id"], staff_headers).status_code == 503
+
+
+def test_two_simultaneous_refund_clicks_refund_once(client, failed_paid, staff_headers):
+    import threading
+    from fastapi.testclient import TestClient
+    from app.main import app
+    results, barrier = [], threading.Barrier(2)
+    client_mock = refund_gateway()
+
+    def run():
+        local = TestClient(app)
+        barrier.wait()
+        results.append(local.post(f"/api/admin/orders/{failed_paid['order_id']}/refund/", headers=staff_headers).status_code)
+
+    with gateway(client_mock):
+        threads = [threading.Thread(target=run) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    assert sorted(results) == [200, 400] and client_mock.payment.refund.call_count == 1

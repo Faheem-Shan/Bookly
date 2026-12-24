@@ -99,11 +99,11 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 4. `POST /api/orders/razorpay-webhook/` is Razorpay's server-to-server call after a payment is captured. It checks the webhook signature and the captured amount, then runs the **same** locked fulfilment. This completes orders whose customer closed the browser after paying.
 5. Verify and the webhook can arrive in either order, or at the same moment. The order is fulfilled exactly once, both answer success, and the confirmation email is sent once.
 6. If fulfilment fails *after* capture, the order is set to FAILED with the payment id and a `REFUND REQUIRED` line is logged.
+7. **Refunds:** `POST /api/admin/orders/{id}/refund/` (staff) refunds the full captured amount of a FAILED or CANCELLED online order through Razorpay. It stores `razorpay_refund_id` and `refunded_at` and emails the customer. The order row is locked during the call, so it can't be refunded twice. The admin orders page shows "Refund due" / "Refunded" and a Refund button in the order details; customers see "Refunded on ..." in My Orders.
 
 **Config:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
 
-**Missing:**
-- **no refund integration:** FAILED captured payments are refunded by hand in the Razorpay dashboard
+**Not covered:** partial refunds (always the full amount), and Razorpay's refund-status events (a refund is recorded when Razorpay accepts it).
 
 ## M06 — Administration
 

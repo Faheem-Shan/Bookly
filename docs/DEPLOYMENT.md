@@ -18,7 +18,7 @@
    - serve over HTTPS behind a proxy
 2. **Razorpay:**
    - **Webhook (implemented):** in the Razorpay dashboard (Settings → Webhooks), add `https://<api-host>/api/orders/razorpay-webhook/` with the events `payment.captured` and `order.paid`, and a secret. Put that secret in `RAZORPAY_WEBHOOK_SECRET`. Without it the webhook answers 503, and orders whose customer closed the browser after paying stay pending.
-   - **Still open:** a refund action for FAILED captured payments (they are logged as `REFUND REQUIRED`; refund them in the Razorpay dashboard meanwhile).
+   - **Refunds (implemented):** admins refund FAILED or CANCELLED paid orders from the admin orders page (full amount, via the Razorpay API). Live refunds need a funded Razorpay balance.
    - Swap in live keys.
 3. **Email retries:** reset, order and status emails are sent once by background tasks. Move them to a queue with retries (for example Redis + a worker) if delivery must be guaranteed.
 4. **Media:** book covers are written to `MEDIA_ROOT` and served by the backend. On a host without a persistent disk, mount a volume or use object storage.

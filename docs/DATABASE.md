@@ -2,7 +2,7 @@
 
 PostgreSQL, configured by `DATABASE_URL` in `backend/.env`. SQLAlchemy 2 models live in `backend/app/models/`; the schema is managed by **Alembic** (`backend/alembic/`).
 
-**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
+**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
 
 The table names come from the original Django backend (`auth_user`, `products_product`, …) and were kept so existing data needed no conversion. `bookly` also still holds Django's own tables, which the app no longer uses: `django_migrations`, `django_session`, `django_admin_log`, `django_content_type`, and the `auth_group` and `auth_permission` tables. They're harmless; dropping them is a separate, approved migration.
 
@@ -68,6 +68,7 @@ The admin API also refuses (409) to delete a category with active books. For a c
 | `orders_order` | `total_price` | Computed on the server, including shipping (free from ₹499, otherwise ₹40) |
 | | `status` | PENDING, PAID, PROCESSING, SHIPPED, DELIVERED, CANCELLED, FAILED |
 | | `razorpay_order_id` / `_payment_id` / `_signature` | Online payments only. Order id without payment id = abandoned checkout. |
+| | `razorpay_refund_id`, `refunded_at` | Set when an admin refunds the captured payment (full amount). Refundable = payment captured, status FAILED or CANCELLED, not refunded yet. |
 | | `shipping_*` | Address snapshot taken at order time |
 | `orders_orderitem` | `quantity`, `price`, `product_title`, `product_id` (nullable) | Price and title are snapshots, so history survives product changes |
 
@@ -91,6 +92,7 @@ Unverified online orders can only move to CANCELLED or FAILED. Moving to CANCELL
 |---|---|
 | `0001_baseline` | Creates all 12 tables **only on an empty database**. A database made by the former Django backend is stamped at this revision instead (`alembic stamp 0001_baseline`). |
 | `0002_database_delete_rules` | Replaces the 13 foreign keys (Django's had no `ON DELETE`) with the rules above. Constraints only, no data changes; reversible with `alembic downgrade 0001_baseline`. |
+| `0003_order_refund_fields` | Adds two nullable columns to `orders_order`: `razorpay_refund_id`, `refunded_at`. Existing rows stay NULL (not refunded). Reversible: the downgrade drops the columns (losing only refund records made after it). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
 
 Verified 2026-12-24:
 - **Fresh database:** an empty database built with `alembic upgrade head` matches the models exactly (`alembic check`: no changes).

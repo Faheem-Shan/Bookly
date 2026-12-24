@@ -19,6 +19,9 @@ def admin_order_json(order):
         "customer_name": order.user.username, "status": order.status,
         "total": float(order.total_price), "created_at": iso(order.created_at),
         "razorpay_payment_id": order.razorpay_payment_id,
+        "razorpay_refund_id": order.razorpay_refund_id,
+        "refunded_at": iso(order.refunded_at) if order.refunded_at else None,
+        "refundable": order.is_refundable,
         "items": [{
             "product_title": item.product_title,
             "book_title": (item.product_title if item.product_title.strip()
