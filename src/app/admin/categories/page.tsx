@@ -127,16 +127,16 @@ export default function AdminCategoryListPage() {
                     <table className="w-full text-left divide-y divide-gray-100 text-sm">
                         <thead className="bg-gray-50/70 text-xs font-bold text-gray-400 uppercase tracking-wider">
                             <tr>
-                                <th className="px-6 py-3.5 w-16">ID</th>
-                                <th className="px-6 py-3.5">Category Name</th>
-                                <th className="px-6 py-3.5 text-right w-36">Actions</th>
+                                <th className="hidden sm:table-cell px-6 py-3.5 w-16">ID</th>
+                                <th className="px-3 sm:px-6 py-3.5">Category Name</th>
+                                <th className="px-3 sm:px-6 py-3.5 text-right sm:w-36">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
                             {categories.map((cat) => (
                                 <tr key={cat.id} className="hover:bg-gray-50/60 transition-colors">
-                                    <td className="px-6 py-4 font-mono font-bold text-gray-400">#{cat.id}</td>
-                                    <td className="px-6 py-4 font-bold text-gray-900">
+                                    <td className="hidden sm:table-cell px-6 py-4 font-mono font-bold text-gray-400">#{cat.id}</td>
+                                    <td className="px-3 sm:px-6 py-4 font-bold text-gray-900">
                                         {editingId === cat.id ? (
                                             <input
                                                 type="text"
@@ -149,7 +149,7 @@ export default function AdminCategoryListPage() {
                                             cat.name
                                         )}
                                     </td>
-                                    <td className="px-6 py-4 text-right">
+                                    <td className="px-3 sm:px-6 py-4 text-right whitespace-nowrap">
                                         {editingId === cat.id ? (
                                             <div className="flex items-center justify-end gap-2">
                                                 <button

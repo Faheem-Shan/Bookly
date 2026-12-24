@@ -231,7 +231,8 @@ const AdminProductForm = () => {
                             type="file"
                             name="image"
                             accept="image/*"
-                            onChange={handleImageChange}
+                            onChange={(e) => { e.currentTarget.setCustomValidity(''); handleImageChange(e); }}
+                            onInvalid={(e) => e.currentTarget.setCustomValidity('Please add a cover image for the book.')}
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             required={!isEditMode && !productData.image}
                         />

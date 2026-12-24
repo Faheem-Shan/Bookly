@@ -272,7 +272,7 @@ export default function AdminProductListPage() {
                                                     📖
                                                 </div>
                                             </div>
-                                            <div className="max-w-[9.5rem] sm:max-w-xs">
+                                            <div className="max-w-[7.5rem] min-[360px]:max-w-[9.5rem] sm:max-w-xs">
                                                 <p className="font-bold text-sm text-gray-900 truncate" title={product.title}>
                                                     {product.title}
                                                 </p>

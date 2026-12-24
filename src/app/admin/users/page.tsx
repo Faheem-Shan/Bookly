@@ -117,7 +117,7 @@ export default function AdminUserListPage() {
             <tr>
               <th className="px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Username</th>
               <th className="hidden md:table-cell px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Email</th>
-              <th className="px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Role</th>
+              <th className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Role</th>
               <th className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Status</th>
               <th className="px-2 sm:px-3 md:px-6 py-4 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Action</th>
             </tr>
@@ -136,7 +136,7 @@ export default function AdminUserListPage() {
                       {isSelf && <span className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded font-mono">(You)</span>}
                     </td>
                     <td className="hidden md:table-cell px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap text-gray-600 text-base">{user.email || '—'}</td>
-                    <td className="px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap">
+                    <td className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap">
                       <span className={`px-2.5 py-1 rounded-md text-sm font-semibold uppercase tracking-tight ${
                         isAdmin ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-gray-100 text-gray-700'
                       }`}>
