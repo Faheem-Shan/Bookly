@@ -101,7 +101,7 @@ export default function MyOrdersPage() {
                               {imgUrl ? (
                                 <img
                                   src={imgUrl}
-                                  alt={item.product_title}
+                                  alt={item.book_title}
                                   className="w-full h-full object-cover"
                                   onError={(e) => {
                                     const img = e.currentTarget;
@@ -114,8 +114,8 @@ export default function MyOrdersPage() {
                               )}
                             </div>
                             <div className="flex flex-col">
-                              <h4 className="font-bold text-gray-800 text-sm leading-tight mb-1 truncate max-w-[170px]" title={item.product_title}>
-                                {item.product_title}
+                              <h4 className="font-bold text-gray-800 text-sm leading-tight mb-1 truncate max-w-[170px]" title={item.book_title}>
+                                {item.book_title}
                               </h4>
                               <p className="text-xs text-gray-500 font-medium">
                                 Price: <span className="text-gray-900 font-bold">₹{item.price}</span>
@@ -134,7 +134,7 @@ export default function MyOrdersPage() {
                   <div className="px-6 py-4 bg-gray-50/30 flex flex-wrap justify-between items-center gap-4">
                     <div className="space-y-1 text-xs">
                       <p className="text-gray-600">
-                        Payment: <span className={`font-bold ${order.refunded_at ? 'text-emerald-700' : isPaid ? 'text-green-600' : 'text-amber-600'}`}>{order.refunded_at ? 'REFUNDED' : isPaid ? 'PAID' : 'Pending (COD)'}</span>
+                        Payment: <span className={`font-bold ${order.refunded_at ? 'text-emerald-700' : isPaid ? 'text-green-600' : 'text-amber-600'}`}>{order.refunded_at ? 'Refunded' : isPaid ? 'Paid' : 'Pending (COD)'}</span>
                         <span className="mx-2 text-gray-300">|</span>
                         Method: <span className="font-semibold text-gray-700">{paymentMethod}</span>
                       </p>

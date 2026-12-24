@@ -39,7 +39,7 @@ Bookstore/
 ├── .github/workflows/  ci.yml: Backend (FastAPI tests) + Frontend (lint + build)
 ├── backend/            FastAPI backend
 │   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/
-│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table, 0005 email outbox)
+│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table, 0005 email outbox, 0006 book language, 0007 price checks)
 │   ├── media/          uploaded book covers (gitignored)
 │   └── Dockerfile, requirements.txt, .env.example, README.md
 ├── docs/               Project documentation (see table above)

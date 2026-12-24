@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { FaSearch } from 'react-icons/fa';
-import { getBooks, getCategories } from "@/services/book.service";
+import { getBooks, getCategories, getLanguages } from "@/services/book.service";
 import Item from '@/components/books/Item';
 import type { Book } from "@/types";
 
@@ -32,6 +32,8 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [languageFilter, setLanguageFilter] = useState('All');
+  const [languages, setLanguages] = useState<string[]>([]);
   const [sortOption, setSortOption] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const booksPerPage = 8;
@@ -48,13 +50,14 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
     return () => clearTimeout(handler);
   }, [searchQuery]);
 
-  // 2. Fetch categories for the filter pills
+  // 2. Fetch categories and languages for the filter bar
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const data = await getCategories();
         const names = data.map(cat => cat.name);
         setCategories(['All', ...names]);
+        setLanguages(await getLanguages());
       } catch (err) {
         console.error("Failed to fetch categories", err);
       }
@@ -73,6 +76,7 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
         const data = await getBooks({
           search: searchTerm,
           category: categoryFilter === 'All' ? '' : categoryFilter,
+          language: languageFilter === 'All' ? '' : languageFilter,
           sort: sortOption,
           page: currentPage,
         });
@@ -94,13 +98,18 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
     return () => {
       isCurrent = false;
     };
-  }, [searchTerm, categoryFilter, sortOption, currentPage]);
+  }, [searchTerm, categoryFilter, languageFilter, sortOption, currentPage]);
 
   // Filter changes reset to page 1 in the SAME state update. The previous
   // separate "reset page" effect fired a request for the old page first
   // (often an out-of-range 404 that blanked the grid) and then a second one.
   const changeCategory = (category: string) => {
     setCategoryFilter(category);
+    setCurrentPage(1);
+  };
+
+  const changeLanguage = (language: string) => {
+    setLanguageFilter(language);
     setCurrentPage(1);
   };
 
@@ -115,6 +124,7 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
     setSearchQuery('');
     setSearchTerm('');
     setCategoryFilter('All');
+    setLanguageFilter('All');
     setSortOption('newest');
     setCurrentPage(1);
   };
@@ -155,6 +165,20 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
             </label>
 
             <label className="flex items-center gap-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus-within:border-blue-500">
+              <span className="text-slate-500 shrink-0">Language</span>
+              <select
+                value={languageFilter}
+                onChange={(e) => changeLanguage(e.target.value)}
+                className="w-full md:w-32 py-2.5 bg-transparent font-semibold text-slate-800 outline-none"
+              >
+                <option value="All">All</option>
+                {languages.map((lang) => (
+                  <option key={lang} value={lang}>{lang}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="col-span-2 md:col-span-1 flex items-center gap-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus-within:border-blue-500">
               <span className="text-slate-500 shrink-0">Sort by</span>
               <select
                 value={sortOption}
@@ -168,7 +192,7 @@ function ShopContent({ initialSearch }: { initialSearch: string }) {
             </label>
           </div>
 
-          {(searchQuery || categoryFilter !== 'All' || sortOption !== 'newest') && (
+          {(searchQuery || categoryFilter !== 'All' || languageFilter !== 'All' || sortOption !== 'newest') && (
             <button
               onClick={handleClearFilters}
               className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition shrink-0"

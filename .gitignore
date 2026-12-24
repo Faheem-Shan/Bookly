@@ -33,3 +33,6 @@ next-env.d.ts
 
 # Local environment files (use .env.example as the template)
 .env
+
+# Written by Next.js tooling for AI agents; not part of the project
+AGENTS.md

@@ -47,6 +47,10 @@ def dashboard(db):
         "deliveredOrders": count(Order.status == "DELIVERED"),
         "pendingOrders": count(Order.status == "PENDING"),
         "outOfStock": db.scalar(select(func.count()).select_from(Product).where(Product.stock == 0, active)),
+        # For the admin bell: paid orders not processed yet, and captured payments to refund (same rule as Order.is_refundable)
+        "paidOrders": count(Order.status == "PAID"),
+        "refundsDue": count(Order.razorpay_payment_id.is_not(None), Order.razorpay_refund_id.is_(None),
+                            Order.status.in_(["FAILED", "CANCELLED"])),
         "totalRevenue": float(revenue),
     }
     recent = db.scalars(_orders_with_details().where(real).order_by(Order.created_at.desc()).limit(5)).all()

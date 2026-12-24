@@ -162,9 +162,16 @@ const ProductDetails = () => {
 
             {/* Quick Metadata under cover */}
             <div className="mt-6 text-center space-y-1">
-              <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
-                {book.category_name || book.category || "Literature"}
-              </span>
+              <div className="flex flex-wrap justify-center gap-2">
+                <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
+                  {book.category_name || book.category || "Literature"}
+                </span>
+                {book.language && (
+                  <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                    {book.language}
+                  </span>
+                )}
+              </div>
               <h1 className="text-xl font-bold text-slate-900 pt-2">{book.title}</h1>
               {book.author && (
                 <p className="text-xs text-slate-500 font-medium">by <span className="text-slate-800 font-semibold">{book.author}</span></p>

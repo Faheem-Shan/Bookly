@@ -6,6 +6,7 @@ import { errorMessage } from "@/services/api";
 import { getUsers, toggleUserBlock } from "@/services/admin.service";
 import { useAuth } from "@/context/AuthContext";
 import type { User } from "@/types";
+import { FiShield } from 'react-icons/fi';
 
 export default function AdminUserListPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -74,35 +75,39 @@ export default function AdminUserListPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-        <h1 className="text-3xl font-bold text-gray-800">User Management</h1>
-        
-        {/* Search bar */}
+    <div className="max-w-[96rem] mx-auto">
+      {/* Header card, same layout as the other admin pages */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
+          <p className="text-sm md:text-base text-gray-500 mt-0.5">Customer and admin accounts ({users.length} total)</p>
+        </div>
+
         <div className="w-full md:w-72">
           <input
             type="text"
             placeholder="Search username or email..."
+            aria-label="Search users"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black text-sm"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm"
           />
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="bg-blue-50 border border-blue-200 p-5 rounded-xl shadow-sm">
-          <p className="text-blue-600 text-xs font-bold uppercase tracking-wider">Total Registered Users</p>
-          <p className="text-3xl font-black text-blue-900 mt-1">{users.length}</p>
+          <p className="text-blue-600 text-sm font-bold uppercase tracking-wider">Total Registered Users</p>
+          <p className="text-3xl font-bold text-blue-900 mt-1">{users.length}</p>
         </div>
         <div className="bg-green-50 border border-green-200 p-5 rounded-xl shadow-sm">
-          <p className="text-green-600 text-xs font-bold uppercase tracking-wider">Active Customers</p>
-          <p className="text-3xl font-black text-green-900 mt-1">{users.filter((u) => !u.is_blocked).length}</p>
+          <p className="text-green-600 text-sm font-bold uppercase tracking-wider">Active Accounts</p>
+          <p className="text-3xl font-bold text-green-900 mt-1">{users.filter((u) => !u.is_blocked).length}</p>
         </div>
         <div className="bg-red-50 border border-red-200 p-5 rounded-xl shadow-sm">
-          <p className="text-red-600 text-xs font-bold uppercase tracking-wider">Blocked Accounts</p>
-          <p className="text-3xl font-black text-red-900 mt-1">{users.filter((u) => u.is_blocked).length}</p>
+          <p className="text-red-600 text-sm font-bold uppercase tracking-wider">Blocked Accounts</p>
+          <p className="text-3xl font-bold text-red-900 mt-1">{users.filter((u) => u.is_blocked).length}</p>
         </div>
       </div>
 
@@ -111,11 +116,11 @@ export default function AdminUserListPage() {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Username</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Email</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Role</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Action</th>
+              <th className="px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Username</th>
+              <th className="hidden md:table-cell px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Email</th>
+              <th className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Role</th>
+              <th className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Status</th>
+              <th className="px-2 sm:px-3 md:px-6 py-4 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Action</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -127,21 +132,21 @@ export default function AdminUserListPage() {
 
                 return (
                   <tr key={user.id} className="hover:bg-gray-50 transition">
-                    <td className="px-6 py-4 whitespace-nowrap font-bold text-gray-900 flex items-center gap-2">
+                    <td className="px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap font-bold text-gray-900 flex items-center gap-2">
                       {user.username}
-                      {isSelf && <span className="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded font-mono">(You)</span>}
+                      {isSelf && <span className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded font-mono">(You)</span>}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-gray-600 text-sm">{user.email || '—'}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2.5 py-1 rounded-md text-xs font-extrabold uppercase tracking-tight ${
+                    <td className="hidden md:table-cell px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap text-gray-600 text-base">{user.email || '—'}</td>
+                    <td className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap">
+                      <span className={`px-2.5 py-1 rounded-md text-sm font-semibold uppercase tracking-tight ${
                         isAdmin ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-gray-100 text-gray-700'
                       }`}>
                         {user.role || 'user'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="hidden sm:table-cell px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        className={`px-3 py-1 rounded-full text-sm font-bold ${
                           user.is_blocked
                             ? "bg-red-100 text-red-600"
                             : "bg-green-100 text-green-600"
@@ -150,17 +155,17 @@ export default function AdminUserListPage() {
                         {user.is_blocked ? "Blocked" : "Active"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                    <td className="px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap text-center">
                       {isProtected ? (
-                        <span className="text-xs text-gray-400 font-semibold italic bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 inline-block cursor-not-allowed">
-                          🛡️ Protected (Admin)
+                        <span className="text-sm text-gray-400 font-semibold italic bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 inline-block cursor-not-allowed">
+                          <FiShield className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />Protected<span className="hidden sm:inline"> (Admin)</span>
                         </span>
                       ) : (
                         <button
                           onClick={() =>
                             handleToggleBlock(user.id, user.is_blocked, user.username, user.role)
                           }
-                          className={`px-4 py-2 rounded-lg text-white text-xs font-bold transition shadow-sm ${
+                          className={`px-4 py-2 rounded-lg text-white text-sm font-bold transition shadow-sm ${
                             user.is_blocked
                               ? "bg-emerald-600 hover:bg-emerald-700"
                               : "bg-rose-600 hover:bg-rose-700"

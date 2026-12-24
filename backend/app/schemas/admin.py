@@ -30,7 +30,9 @@ def admin_order_json(order):
             "product_image": media_url(None, item.product.image) if item.product else None,
         } for item in order.items],
         "payment_method": payment_method(order),
-        "shipping_full_name": order.shipping_full_name, "shipping_city": order.shipping_city,
+        "shipping_full_name": order.shipping_full_name, "shipping_phone": order.shipping_phone,
+        "shipping_address_line1": order.shipping_address_line1, "shipping_address_line2": order.shipping_address_line2,
+        "shipping_city": order.shipping_city, "shipping_state": order.shipping_state,
         "shipping_pincode": order.shipping_pincode,
     }
 

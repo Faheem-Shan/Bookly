@@ -13,7 +13,8 @@ function subscribe(onChange: () => void) {
 }
 const isDark = () => document.documentElement.classList.contains("dark");
 
-export default function ThemeToggle({ className = "" }: { className?: string }) {
+// labelClassName: also show the words "Dark theme" / "Light theme" (the admin sidebar uses it)
+export default function ThemeToggle({ className = "", labelClassName }: { className?: string; labelClassName?: string }) {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
 
   const toggle = () => {
@@ -30,7 +31,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       title={dark ? "Light theme" : "Dark theme"}
       className={`p-1 text-gray-700 hover:text-blue-600 transition ${className}`}
     >
-      {dark ? <Sun size={21} strokeWidth={1.8} /> : <Moon size={21} strokeWidth={1.8} />}
+      {dark ? <Sun size={21} strokeWidth={1.8} className="shrink-0" /> : <Moon size={21} strokeWidth={1.8} className="shrink-0" />}
+      {labelClassName && <span className={labelClassName}>{dark ? "Light theme" : "Dark theme"}</span>}
     </button>
   );
 }

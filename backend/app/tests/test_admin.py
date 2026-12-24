@@ -233,3 +233,27 @@ def test_user_list(client, admin, make_user):
     with db() as s:
         from app.models import User
         assert s.scalar(select(func.count()).select_from(User)) == 3
+
+
+def test_admin_order_list_has_the_full_address_and_a_title_for_old_items(client, admin, customer, make_product):
+    book = make_product(title="Khasakkinte Ithihasam", stock=5)
+    order_id = place_cod(client, customer, book, quantity=1)
+    from app.models import OrderItem
+    with db() as s:  # an order saved before titles were stored: empty title snapshot
+        s.query(OrderItem).filter(OrderItem.order_id == order_id).update({"product_title": ""})
+        s.commit()
+
+    order = next(o for o in client.get("/api/admin/orders/", headers=admin).json() if o["id"] == order_id)
+    assert {k: order[f"shipping_{k}"] for k in ("full_name", "phone", "address_line1", "city", "state", "pincode")} == ADDRESS
+    assert order["shipping_address_line2"] == ""
+    assert order["items"][0]["book_title"] == "Khasakkinte Ithihasam"  # falls back to the book's title
+
+
+def test_dashboard_counts_for_the_admin_bell(client, admin, customer):
+    add_order("buyer", razorpay_order_id="o1", razorpay_payment_id="p1", status="PAID")          # to process
+    add_order("buyer", razorpay_order_id="o2", razorpay_payment_id="p2", status="CANCELLED")     # refund due
+    add_order("buyer", razorpay_order_id="o3", razorpay_payment_id="p3", status="FAILED",
+              razorpay_refund_id="rfnd_1")                                                       # already refunded
+    add_order("buyer", razorpay_order_id="o4", status="CANCELLED")                               # never paid
+    data = client.get("/api/admin/dashboard/", headers=admin).json()
+    assert (data["paidOrders"], data["refundsDue"]) == (1, 1)

@@ -55,7 +55,7 @@ export default function AdminCategoryListPage() {
 
     // Delete Category
     const handleDelete = async (id: number, name: string) => {
-        if (!window.confirm(`Delete category: "${name}"?`)) return;
+        if (!window.confirm(`Delete the category "${name}"?\n\nThis only works when no books are in it.`)) return;
 
         try {
             await deleteCategory(id);
@@ -93,10 +93,10 @@ export default function AdminCategoryListPage() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+        <div className="max-w-[96rem] mx-auto space-y-6">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <h2 className="text-2xl font-bold text-gray-900">Book Categories</h2>
-                <p className="text-xs md:text-sm text-gray-500 mt-0.5">Manage book genres and catalog taxonomy ({categories.length} categories)</p>
+                <p className="text-sm md:text-base text-gray-500 mt-0.5">Manage book genres and catalog taxonomy ({categories.length} categories)</p>
 
                 {/* Add Category Input Form */}
                 <form onSubmit={handleAddCategory} className="mt-5 flex gap-3 max-w-lg">
@@ -105,13 +105,13 @@ export default function AdminCategoryListPage() {
                         placeholder="e.g. Science Fiction, Self Help, Biography..."
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
-                        className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
+                        className="flex-1 min-w-0 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                     <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95"
                     >
-                        <FaPlusCircle className="text-xs" />
+                        <FaPlusCircle className="text-sm" />
                         <span>Add</span>
                     </button>
                 </form>
@@ -120,36 +120,36 @@ export default function AdminCategoryListPage() {
             {/* Category Table */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
                 {loading ? (
-                    <div className="text-center py-20 text-gray-400 text-xs animate-pulse">Loading categories...</div>
+                    <div className="text-center py-20 text-gray-400 text-sm animate-pulse">Loading categories...</div>
                 ) : categories.length === 0 ? (
-                    <div className="text-center py-16 text-gray-400 text-xs">No categories found. Create one above.</div>
+                    <div className="text-center py-16 text-gray-400 text-sm">No categories found. Create one above.</div>
                 ) : (
-                    <table className="w-full text-left divide-y divide-gray-100 text-xs">
-                        <thead className="bg-gray-50/70 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                    <table className="w-full text-left divide-y divide-gray-100 text-sm">
+                        <thead className="bg-gray-50/70 text-xs font-bold text-gray-400 uppercase tracking-wider">
                             <tr>
-                                <th className="px-6 py-3.5 w-16">ID</th>
-                                <th className="px-6 py-3.5">Category Name</th>
-                                <th className="px-6 py-3.5 text-right w-36">Actions</th>
+                                <th className="hidden sm:table-cell px-6 py-3.5 w-16">ID</th>
+                                <th className="px-3 sm:px-6 py-3.5">Category Name</th>
+                                <th className="px-3 sm:px-6 py-3.5 text-right sm:w-36">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
                             {categories.map((cat) => (
                                 <tr key={cat.id} className="hover:bg-gray-50/60 transition-colors">
-                                    <td className="px-6 py-4 font-mono font-bold text-gray-400">#{cat.id}</td>
-                                    <td className="px-6 py-4 font-bold text-gray-900">
+                                    <td className="hidden sm:table-cell px-6 py-4 font-mono font-bold text-gray-400">#{cat.id}</td>
+                                    <td className="px-3 sm:px-6 py-4 font-bold text-gray-900">
                                         {editingId === cat.id ? (
                                             <input
                                                 type="text"
                                                 value={editingName}
                                                 onChange={(e) => setEditingName(e.target.value)}
-                                                className="px-3 py-1 border border-slate-900 rounded-lg text-xs font-bold outline-none"
+                                                className="px-3 py-1 border border-slate-900 rounded-lg text-sm font-bold outline-none"
                                                 autoFocus
                                             />
                                         ) : (
                                             cat.name
                                         )}
                                     </td>
-                                    <td className="px-6 py-4 text-right">
+                                    <td className="px-3 sm:px-6 py-4 text-right whitespace-nowrap">
                                         {editingId === cat.id ? (
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
@@ -169,13 +169,13 @@ export default function AdminCategoryListPage() {
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => startEdit(cat)}
-                                                    className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white text-gray-700 font-bold text-[11px] transition"
+                                                    className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white text-gray-700 font-bold text-xs transition"
                                                 >
                                                     Edit
                                                 </button>
                                                 <button
                                                     onClick={() => handleDelete(cat.id, cat.name)}
-                                                    className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 font-bold text-[11px] transition"
+                                                    className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 font-bold text-xs transition"
                                                 >
                                                     Delete
                                                 </button>

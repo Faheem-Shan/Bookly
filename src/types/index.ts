@@ -34,6 +34,7 @@ export interface Book {
   title: string;
   author: string;
   description: string;
+  language: string;
   price: string;
   offer_price: string | null;
   stock: number;
@@ -153,7 +154,11 @@ export interface AdminOrder {
   items: AdminOrderItem[];
   payment_method: string;
   shipping_full_name: string;
+  shipping_phone: string;
+  shipping_address_line1: string;
+  shipping_address_line2: string;
   shipping_city: string;
+  shipping_state: string;
   shipping_pincode: string;
 }
 
@@ -171,6 +176,8 @@ export interface DashboardStats {
   deliveredOrders: number;
   pendingOrders: number;
   outOfStock: number;
+  paidOrders: number;
+  refundsDue: number;
   totalRevenue: number;
   recentOrders: AdminOrder[];
   outOfStockProducts: OutOfStockProduct[];

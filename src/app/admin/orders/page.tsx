@@ -5,12 +5,8 @@ import toast from 'react-hot-toast';
 import { HiOutlineChevronDown, HiOutlineDownload, HiOutlineSearch } from 'react-icons/hi';
 import { errorMessage } from '@/services/api';
 import { getAdminOrders, refundOrder, updateOrderStatus } from '@/services/admin.service';
-import type { AdminOrder, Order, OrderStatus } from '@/types';
-
-// The details modal also reads the full shipping address; the admin order list does not
-// include these fields today, so they render empty (as before).
-type AdminOrderWithAddress = AdminOrder &
-    Partial<Pick<Order, 'shipping_address_line1' | 'shipping_address_line2' | 'shipping_state' | 'shipping_phone'>>;
+import type { AdminOrder, OrderStatus } from '@/types';
+import { FiPhone } from 'react-icons/fi';
 
 interface StatusDropdownProps {
     orderId: number;
@@ -72,7 +68,7 @@ const StatusDropdown = ({ orderId, orderNumber, initialStatus, onStatusUpdateSuc
             <select
                 value={status}
                 onChange={handleStatusChange}
-                className={`appearance-none block w-full py-1.5 px-3 pr-8 text-xs font-bold rounded-lg border focus:ring-2 focus:ring-black transition-colors cursor-pointer ${getStatusColor(status)}`}
+                className={`appearance-none block w-full py-1.5 px-3 pr-8 text-sm font-bold rounded-lg border focus:ring-2 focus:ring-black transition-colors cursor-pointer ${getStatusColor(status)}`}
             >
                 {ORDER_STATUSES.map(s => (
                     <option key={s} value={s} className="bg-white text-black font-semibold">{STATUS_LABELS[s]}</option>
@@ -86,17 +82,17 @@ const StatusDropdown = ({ orderId, orderNumber, initialStatus, onStatusUpdateSuc
 };
 
 export default function AdminOrdersPage() {
-    const [orders, setOrders] = useState<AdminOrderWithAddress[]>([]);
+    const [orders, setOrders] = useState<AdminOrder[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedStatusFilter, setSelectedStatusFilter] = useState("All");
     const [searchTerm, setSearchTerm] = useState("");
-    const [selectedOrderModal, setSelectedOrderModal] = useState<AdminOrderWithAddress | null>(null);
+    const [selectedOrderModal, setSelectedOrderModal] = useState<AdminOrder | null>(null);
     const [refundingId, setRefundingId] = useState<number | null>(null);
 
     const fetchOrders = async () => {
         setLoading(true);
         try {
-            const data: AdminOrderWithAddress[] = await getAdminOrders();
+            const data: AdminOrder[] = await getAdminOrders();
             data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
             setOrders(data);
         } catch {
@@ -123,7 +119,7 @@ export default function AdminOrdersPage() {
         // A status change (e.g. cancelling a paid order) can make an order refundable; the
         // server decides, so reload the list quietly to pick up its new `refundable` flag.
         getAdminOrders()
-            .then((data: AdminOrderWithAddress[]) => {
+            .then((data: AdminOrder[]) => {
                 data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
                 setOrders(data);
                 setSelectedOrderModal(prev => (prev ? data.find(o => o.id === prev.id) ?? prev : prev));
@@ -131,7 +127,7 @@ export default function AdminOrdersPage() {
             .catch(() => { /* the list keeps the local update */ });
     };
 
-    const handleRefund = async (order: AdminOrderWithAddress) => {
+    const handleRefund = async (order: AdminOrder) => {
         const amount = Number(order.total || 0).toFixed(2);
         if (!window.confirm(`Refund ₹${amount} for ${order.order_number} to the customer through Razorpay? This cannot be undone.`)) return;
         setRefundingId(order.id);
@@ -177,7 +173,7 @@ export default function AdminOrdersPage() {
             const date = new Date(order.created_at).toLocaleDateString();
             const payment = order.payment_method || (order.razorpay_payment_id ? "Razorpay (Paid)" : "Cash on Delivery");
             const status = order.status || "PENDING";
-            const items = (order.items || []).map(i => `${i.quantity}x ${i.product_title || 'Book'}`).join(' | ');
+            const items = (order.items || []).map(i => `${i.quantity}x ${i.book_title}`).join(' | ');
             const total = Number(order.total || 0).toFixed(2);
 
             return [
@@ -203,35 +199,35 @@ export default function AdminOrdersPage() {
         toast.success("Orders CSV exported successfully!");
     };
 
-    if (loading) return <div className="text-center py-20 text-gray-500 text-sm animate-pulse">Loading orders...</div>;
+    if (loading) return <div className="text-center py-20 text-gray-500 text-base animate-pulse">Loading orders...</div>;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-[96rem] mx-auto space-y-6">
             
             {/* Header with Search and Export */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">Customer Orders</h2>
-                    <p className="text-xs md:text-sm text-gray-500 mt-0.5">Review, process, and update customer shipments ({orders.length} total)</p>
+                    <p className="text-sm md:text-base text-gray-500 mt-0.5">Review, process, and update customer shipments ({orders.length} total)</p>
                 </div>
 
                 <div className="flex items-center gap-3 w-full md:w-auto flex-wrap">
-                    <div className="relative flex-1 min-w-[200px] md:w-72">
+                    <div className="relative flex-1 min-w-0 md:w-72">
                         <HiOutlineSearch className="absolute left-3.5 top-3 text-gray-400 text-base" />
                         <input 
                             type="text" 
                             placeholder="Search order ID or customer..." 
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 text-xs font-semibold"
+                            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm font-semibold"
                         />
                     </div>
 
                     <button
                         onClick={exportOrdersCSV}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 flex-shrink-0"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95 flex-shrink-0"
                     >
-                        <HiOutlineDownload className="text-sm" />
+                        <HiOutlineDownload className="text-base" />
                         <span>Export CSV</span>
                     </button>
                 </div>
@@ -243,7 +239,7 @@ export default function AdminOrdersPage() {
                     <button
                         key={status}
                         onClick={() => setSelectedStatusFilter(status)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                        className={`px-3.5 py-1.5 rounded-full text-sm font-bold transition-all ${
                             selectedStatusFilter === status 
                                 ? 'bg-slate-900 text-white shadow' 
                                 : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-100'
@@ -259,12 +255,12 @@ export default function AdminOrdersPage() {
                 <table className="min-w-full divide-y divide-gray-100">
                     <thead className="bg-gray-50/70">
                         <tr>
-                            <th className="px-6 py-3.5 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Order</th>
-                            <th className="px-6 py-3.5 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Customer & Destination</th>
-                            <th className="px-6 py-3.5 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Items Snapshot</th>
-                            <th className="px-6 py-3.5 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Total</th>
-                            <th className="px-6 py-3.5 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
-                            <th className="px-6 py-3.5 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Action</th>
+                            <th className="px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Order</th>
+                            <th className="hidden md:table-cell px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Customer & Destination</th>
+                            <th className="hidden lg:table-cell px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Items Snapshot</th>
+                            <th className="hidden md:table-cell px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Total</th>
+                            <th className="px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th className="hidden md:table-cell px-3 md:px-6 py-3.5 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Action</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-50">
@@ -274,43 +270,53 @@ export default function AdminOrdersPage() {
 
                             return (
                                 <tr key={order.id} className="hover:bg-gray-50/60 transition-colors">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <p className="text-xs font-mono font-bold text-gray-900">{order.order_number || `ORD-${10000 + order.id}`}</p>
-                                        <p className="text-[11px] text-gray-400 mt-0.5">{formatDate(order.created_at)}</p>
+                                    <td className="px-3 md:px-6 py-4 whitespace-nowrap">
+                                        <p className="text-sm font-mono font-medium text-gray-900">{order.order_number || `ORD-${10000 + order.id}`}</p>
+                                        <p className="text-xs text-gray-400 mt-0.5">{formatDate(order.created_at)}</p>
+                                        {/* Phones: customer, total and details here instead of in their own columns */}
+                                        <div className="md:hidden mt-1.5 space-y-1.5">
+                                            <p className="text-sm font-semibold text-gray-900">{customerName} · ₹{Number(order.total || 0).toFixed(2)}</p>
+                                            <button
+                                                onClick={() => setSelectedOrderModal(order)}
+                                                className="px-3 py-1 rounded-lg bg-gray-100 text-gray-800 font-bold text-sm"
+                                            >
+                                                View Details
+                                            </button>
+                                        </div>
                                     </td>
                                     
-                                    <td className="px-6 py-4 text-xs">
+                                    <td className="hidden md:table-cell px-3 md:px-6 py-4 text-sm">
                                         <p className="font-bold text-gray-900">{customerName}</p>
                                         <p className="text-gray-500 truncate max-w-[180px]">
-                                            {order.shipping_city || order.shipping_pincode ? `📍 ${order.shipping_city || ''} (${order.shipping_pincode || ''})` : ''}
+                                            {[order.shipping_city, order.shipping_pincode && `(${order.shipping_pincode})`].filter(Boolean).join(' ')}
                                         </p>
-                                        <span className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded mt-1 ${
+                                        <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded mt-1 ${
                                             isPaid ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
                                         }`}>
                                             {order.payment_method || (isPaid ? 'Razorpay (Paid)' : 'Cash on Delivery')}
                                         </span>
                                         {order.refunded_at ? (
-                                            <span className="ml-1 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded mt-1 bg-emerald-50 text-emerald-800">Refunded</span>
+                                            <span className="ml-1 inline-block text-xs font-semibold px-2 py-0.5 rounded mt-1 bg-emerald-50 text-emerald-800">Refunded</span>
                                         ) : order.refundable && (
-                                            <span className="ml-1 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded mt-1 bg-rose-50 text-rose-700">Refund due</span>
+                                            <span className="ml-1 inline-block text-xs font-semibold px-2 py-0.5 rounded mt-1 bg-rose-50 text-rose-700">Refund due</span>
                                         )}
                                     </td>
 
-                                    <td className="px-6 py-4 text-xs">
+                                    <td className="hidden lg:table-cell px-3 md:px-6 py-4 text-sm">
                                         <div className="max-h-16 overflow-y-auto space-y-1">
                                             {order.items?.map((item, idx) => (
                                                 <p key={idx} className="text-gray-700 truncate max-w-[200px]">
-                                                    <span className="font-bold text-black">{item.quantity}x</span> {item.product_title}
+                                                    <span className="font-bold text-black">{item.quantity}x</span> {item.book_title}
                                                 </p>
                                             ))}
                                         </div>
                                     </td>
 
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-gray-900">
+                                    <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-base font-semibold text-gray-900">
                                         ₹{Number(order.total || 0).toFixed(2)}
                                     </td>
 
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 md:px-6 py-4">
                                         <StatusDropdown
                                             orderId={order.id}
                                             orderNumber={order.order_number || `ORD-${10000 + order.id}`}
@@ -319,10 +325,10 @@ export default function AdminOrdersPage() {
                                         />
                                     </td>
 
-                                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                                    <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-center">
                                         <button 
                                             onClick={() => setSelectedOrderModal(order)}
-                                            className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white text-gray-800 font-bold text-xs transition-all shadow-sm"
+                                            className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white text-gray-800 font-bold text-sm transition-all shadow-sm"
                                         >
                                             View Details
                                         </button>
@@ -335,7 +341,7 @@ export default function AdminOrdersPage() {
             </div>
 
             {filteredOrders.length === 0 && (
-                <div className="bg-white rounded-2xl p-12 text-center text-gray-400 text-xs border border-gray-100 shadow-sm">
+                <div className="bg-white rounded-2xl p-12 text-center text-gray-400 text-sm border border-gray-100 shadow-sm">
                     No customer orders found matching current filter.
                 </div>
             )}
@@ -346,30 +352,30 @@ export default function AdminOrdersPage() {
                     <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 relative max-h-[90vh] overflow-y-auto">
                         <button
                             onClick={() => setSelectedOrderModal(null)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center font-bold text-sm"
+                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center font-bold text-base"
                         >
                             ✕
                         </button>
 
                         <div className="mb-6">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded">Order Details</span>
-                            <h3 className="text-xl font-extrabold text-gray-900 mt-2">
+                            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded">Order Details</span>
+                            <h3 className="text-xl font-semibold text-gray-900 mt-2">
                                 {selectedOrderModal.order_number || `ORD-${10000 + selectedOrderModal.id}`}
                             </h3>
-                            <p className="text-xs text-gray-500 mt-0.5">Placed on {formatDate(selectedOrderModal.created_at)}</p>
+                            <p className="text-sm text-gray-500 mt-0.5">Placed on {formatDate(selectedOrderModal.created_at)}</p>
                         </div>
 
                         {/* Customer & Shipping Summary */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-xs">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-sm">
                             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                                <p className="font-bold text-gray-500 uppercase tracking-wider text-[10px] mb-1">Customer & Payment</p>
-                                <p className="font-bold text-gray-900 text-sm">{selectedOrderModal.shipping_full_name || selectedOrderModal.customer_name}</p>
+                                <p className="font-bold text-gray-500 uppercase tracking-wider text-xs mb-1">Customer & Payment</p>
+                                <p className="font-medium text-gray-900 text-base">{selectedOrderModal.shipping_full_name || selectedOrderModal.customer_name}</p>
                                 <p className="text-gray-600 mt-1">Payment: <strong>{selectedOrderModal.payment_method || (selectedOrderModal.razorpay_payment_id ? 'Razorpay' : 'COD')}</strong></p>
                                 {selectedOrderModal.razorpay_payment_id && (
-                                    <p className="font-mono text-[10px] text-gray-400 mt-0.5">Payment ID: {selectedOrderModal.razorpay_payment_id}</p>
+                                    <p className="font-mono text-xs text-gray-400 mt-0.5">Payment ID: {selectedOrderModal.razorpay_payment_id}</p>
                                 )}
                                 {selectedOrderModal.refunded_at ? (
-                                    <p className="mt-2 inline-block rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
+                                    <p className="mt-2 inline-block rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">
                                         Refunded {formatDate(selectedOrderModal.refunded_at)}
                                         {selectedOrderModal.razorpay_refund_id && <span className="font-mono font-normal"> · {selectedOrderModal.razorpay_refund_id}</span>}
                                     </p>
@@ -378,7 +384,7 @@ export default function AdminOrdersPage() {
                                         type="button"
                                         onClick={() => handleRefund(selectedOrderModal)}
                                         disabled={refundingId === selectedOrderModal.id}
-                                        className="mt-2 block rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="mt-2 block rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {refundingId === selectedOrderModal.id ? 'Refunding...' : `Refund ₹${Number(selectedOrderModal.total || 0).toFixed(2)}`}
                                     </button>
@@ -386,17 +392,31 @@ export default function AdminOrdersPage() {
                             </div>
 
                             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                                <p className="font-bold text-gray-500 uppercase tracking-wider text-[10px] mb-1">Shipping Address</p>
-                                <p className="text-gray-700">{selectedOrderModal.shipping_address_line1} {selectedOrderModal.shipping_address_line2}</p>
-                                <p className="text-gray-700">{selectedOrderModal.shipping_city}, {selectedOrderModal.shipping_state} - {selectedOrderModal.shipping_pincode}</p>
-                                {selectedOrderModal.shipping_phone && <p className="text-gray-500 mt-1">📞 {selectedOrderModal.shipping_phone}</p>}
+                                <p className="font-bold text-gray-500 uppercase tracking-wider text-xs mb-1">Shipping Address</p>
+                                {/* Only the parts that were saved; older orders may have no address */}
+                                {(() => {
+                                    const o = selectedOrderModal;
+                                    const street = [o.shipping_address_line1, o.shipping_address_line2].filter(Boolean).join(', ');
+                                    const place = [o.shipping_city, o.shipping_state].filter(Boolean).join(', ');
+                                    const cityLine = [place, o.shipping_pincode].filter(Boolean).join(' - ');
+                                    if (!street && !cityLine && !o.shipping_phone) {
+                                        return <p className="text-gray-500 italic">No shipping address was saved for this order.</p>;
+                                    }
+                                    return (
+                                        <>
+                                            {street && <p className="text-gray-700">{street}</p>}
+                                            {cityLine && <p className="text-gray-700">{cityLine}</p>}
+                                            {o.shipping_phone && <p className="text-gray-500 mt-1 flex items-center gap-1.5"><FiPhone className="h-3.5 w-3.5" /> {o.shipping_phone}</p>}
+                                        </>
+                                    );
+                                })()}
                             </div>
                         </div>
 
                         {/* Order Items Table */}
                         <div className="border border-gray-100 rounded-xl overflow-hidden mb-6">
-                            <table className="w-full text-xs text-left">
-                                <thead className="bg-gray-50 text-[11px] font-bold text-gray-500 uppercase">
+                            <table className="w-full text-sm text-left">
+                                <thead className="bg-gray-50 text-xs font-bold text-gray-500 uppercase">
                                     <tr>
                                         <th className="p-3">Item</th>
                                         <th className="p-3 text-center">Qty</th>
@@ -407,7 +427,7 @@ export default function AdminOrdersPage() {
                                 <tbody className="divide-y divide-gray-50">
                                     {selectedOrderModal.items?.map((item, idx) => (
                                         <tr key={idx}>
-                                            <td className="p-3 font-semibold text-gray-900">{item.product_title}</td>
+                                            <td className="p-3 font-semibold text-gray-900">{item.book_title}</td>
                                             <td className="p-3 text-center font-bold text-gray-700">{item.quantity}</td>
                                             <td className="p-3 text-right text-gray-600">₹{item.price}</td>
                                             <td className="p-3 text-right font-bold text-gray-900">₹{(Number(item.price) * item.quantity).toFixed(2)}</td>
@@ -418,14 +438,14 @@ export default function AdminOrdersPage() {
                         </div>
 
                         {/* Grand Total */}
-                        <div className="flex justify-between items-center bg-gray-50 p-4 rounded-xl text-sm font-bold text-gray-900 mb-6">
+                        <div className="flex justify-between items-center bg-gray-50 p-4 rounded-xl text-base font-bold text-gray-900 mb-6">
                             <span>Grand Total:</span>
-                            <span className="text-lg font-black">₹{Number(selectedOrderModal.total || 0).toFixed(2)}</span>
+                            <span className="text-lg font-bold">₹{Number(selectedOrderModal.total || 0).toFixed(2)}</span>
                         </div>
 
                         <button
                             onClick={() => setSelectedOrderModal(null)}
-                            className="w-full py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition shadow"
+                            className="w-full py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-sm font-bold transition shadow"
                         >
                             Close Details
                         </button>

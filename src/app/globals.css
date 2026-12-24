@@ -329,6 +329,12 @@ html, body {
   }
 }
 
+/* Admin pages are a touch smaller overall (1rem = 15px instead of 16px) */
+html:has(.admin-panel) { font-size: 15px; }
+
+/* The admin panel is a work screen: plain sans-serif headings (the shop keeps the serif) */
+@layer base { .admin-panel h1, .admin-panel h2 { font-family: "Inter", sans-serif; } }
+
 /* ---- Dark theme ----------------------------------------------------------
    ThemeToggle puts class="dark" on <html>. Instead of a dark: class on every element,
    the colour variables are swapped here, so light shades become dark and dark shades light:

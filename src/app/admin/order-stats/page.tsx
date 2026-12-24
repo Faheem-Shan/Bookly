@@ -177,25 +177,25 @@ export default function AdminOrderStatsPage() {
     Failed: '#9F1239',
   };
 
-  if (loading) return <div className="text-center py-20 text-gray-500 font-medium text-sm">Generating analytics dashboard...</div>;
+  if (loading) return <div className="text-center py-20 text-gray-500 font-medium text-base">Generating analytics dashboard...</div>;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+    <div className="max-w-[96rem] mx-auto space-y-6 pb-12">
       
       {/* Header with Date Filter and Export Button */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2.5">
-            <span>📊</span> Order Reports & Financial Analytics
+            Order Reports & Financial Analytics
           </h1>
-          <p className="text-xs md:text-sm text-gray-500 mt-0.5">Real-time revenue metrics, order status breakdown, and top performing titles.</p>
+          <p className="text-sm md:text-base text-gray-500 mt-0.5">Real-time revenue metrics, order status breakdown, and top performing titles.</p>
         </div>
 
         {/* Action Controls: Date Range & CSV Download */}
         <div className="flex items-center gap-3 flex-wrap">
           {/* Date Filter Dropdown */}
-          <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-700">
-            <HiOutlineCalendar className="text-gray-500 text-sm" />
+          <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-xl text-sm font-semibold text-gray-700">
+            <HiOutlineCalendar className="text-gray-500 text-base" />
             <select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
@@ -212,9 +212,9 @@ export default function AdminOrderStatsPage() {
           {/* Export CSV Button */}
           <button
             onClick={exportToCSV}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95"
           >
-            <HiOutlineDownload className="text-sm" />
+            <HiOutlineDownload className="text-base" />
             <span>Export CSV</span>
           </button>
         </div>
@@ -223,27 +223,27 @@ export default function AdminOrderStatsPage() {
       {/* KPI Financial Cards (Clean Medium Sizes) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-emerald-600 text-white p-5 rounded-2xl shadow-sm">
-          <p className="text-xs uppercase tracking-wider font-semibold text-emerald-100">Total Revenue</p>
+          <p className="text-sm uppercase tracking-wider font-semibold text-emerald-100">Total Revenue</p>
           <h2 className="text-2xl font-bold mt-1">₹{totalRevenue.toFixed(2)}</h2>
-          <p className="text-xs text-emerald-100/90 mt-0.5">Gross sales ({dateFilter})</p>
+          <p className="text-sm text-emerald-100/90 mt-0.5">Gross sales ({dateFilter})</p>
         </div>
 
         <div className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
-          <p className="text-xs uppercase tracking-wider font-semibold text-gray-400">Total Orders</p>
+          <p className="text-sm uppercase tracking-wider font-semibold text-gray-400">Total Orders</p>
           <h2 className="text-2xl font-bold text-gray-900 mt-1">{totalOrders}</h2>
-          <p className="text-xs text-gray-500 mt-0.5">{deliveredCount} delivered successfully</p>
+          <p className="text-sm text-gray-500 mt-0.5">{deliveredCount} delivered successfully</p>
         </div>
 
         <div className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
-          <p className="text-xs uppercase tracking-wider font-semibold text-gray-400">Avg. Order Value (AOV)</p>
+          <p className="text-sm uppercase tracking-wider font-semibold text-gray-400">Avg. Order Value (AOV)</p>
           <h2 className="text-2xl font-bold text-gray-900 mt-1">₹{averageOrderValue}</h2>
-          <p className="text-xs text-gray-500 mt-0.5">Average spent per order</p>
+          <p className="text-sm text-gray-500 mt-0.5">Average spent per order</p>
         </div>
 
         <div className="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
-          <p className="text-xs uppercase tracking-wider font-semibold text-gray-400">Active Shipments</p>
+          <p className="text-sm uppercase tracking-wider font-semibold text-gray-400">Active Shipments</p>
           <h2 className="text-2xl font-bold text-purple-600 mt-1">{pendingCount}</h2>
-          <p className="text-xs text-gray-500 mt-0.5">Orders in progress / pending</p>
+          <p className="text-sm text-gray-500 mt-0.5">Orders in progress / pending</p>
         </div>
       </div>
 
@@ -255,8 +255,8 @@ export default function AdminOrderStatsPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-base font-bold text-gray-900">Order Status Distribution</h2>
-                <p className="text-xs text-gray-400">Breakdown of orders across all fulfillment stages</p>
+                <h2 className="text-base font-semibold text-gray-900">Order Status Distribution</h2>
+                <p className="text-sm text-gray-400">Breakdown of orders across all fulfillment stages</p>
               </div>
             </div>
 
@@ -294,7 +294,7 @@ export default function AdminOrderStatsPage() {
           </div>
 
           {/* Quick Legend Bar */}
-          <div className="pt-4 border-t border-gray-50 flex items-center justify-center gap-4 flex-wrap text-xs text-gray-500">
+          <div className="pt-4 border-t border-gray-50 flex items-center justify-center gap-4 flex-wrap text-sm text-gray-500">
             {chartData.map(item => (
               <span key={item.status} className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: statusColors[item.status] }} />
@@ -308,27 +308,27 @@ export default function AdminOrderStatsPage() {
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="mb-4">
-              <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span>🔥</span> Top Selling Books
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                Top Selling Books
               </h2>
-              <p className="text-xs text-gray-400">Most popular titles by units sold</p>
+              <p className="text-sm text-gray-400">Most popular titles by units sold</p>
             </div>
 
             {topSellingBooks.length === 0 ? (
-              <p className="text-xs text-gray-400 py-12 text-center">No book sales recorded for this period.</p>
+              <p className="text-sm text-gray-400 py-12 text-center">No book sales recorded for this period.</p>
             ) : (
               <div className="space-y-3">
                 {topSellingBooks.map((book, idx) => (
                   <div key={idx} className="flex items-center justify-between p-3 bg-gray-50/80 rounded-xl border border-gray-50">
                     <div className="flex items-center gap-3 overflow-hidden">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="text-xs font-semibold text-gray-800 truncate max-w-[140px]" title={book.title}>
+                      <span className="text-sm font-semibold text-gray-800 truncate max-w-[140px]" title={book.title}>
                         {book.title}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full flex-shrink-0">
+                    <span className="text-sm font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full flex-shrink-0">
                       {book.quantity} sold
                     </span>
                   </div>
@@ -338,7 +338,7 @@ export default function AdminOrderStatsPage() {
           </div>
 
           <div className="pt-3 border-t border-gray-50 mt-4 text-center">
-            <span className="text-[11px] text-gray-400">Calculated automatically from real customer orders</span>
+            <span className="text-xs text-gray-400">Calculated automatically from real customer orders</span>
           </div>
         </div>
 
@@ -349,40 +349,40 @@ export default function AdminOrderStatsPage() {
         
         {/* Payment Channels Breakdown (1 Col) */}
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-          <h3 className="text-sm font-bold text-gray-900 mb-1">Payment Methods Breakdown</h3>
-          <p className="text-xs text-gray-400 mb-4">Revenue distribution by channel</p>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">Payment Methods Breakdown</h3>
+          <p className="text-sm text-gray-400 mb-4">Revenue distribution by channel</p>
 
           <div className="space-y-3">
             <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-blue-900">Online (Razorpay)</p>
-                <p className="text-[11px] text-blue-600">{onlineCount} orders</p>
+                <p className="text-sm font-medium text-blue-900">Online (Razorpay)</p>
+                <p className="text-xs text-blue-600">{onlineCount} orders</p>
               </div>
-              <p className="text-sm font-bold text-blue-950">₹{onlineRevenue.toFixed(2)}</p>
+              <p className="text-base font-medium text-blue-950">₹{onlineRevenue.toFixed(2)}</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-100 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-amber-900">Cash on Delivery (COD)</p>
-                <p className="text-[11px] text-amber-600">{codCount} orders</p>
+                <p className="text-sm font-medium text-amber-900">Cash on Delivery (COD)</p>
+                <p className="text-xs text-amber-600">{codCount} orders</p>
               </div>
-              <p className="text-sm font-bold text-amber-950">₹{codRevenue.toFixed(2)}</p>
+              <p className="text-base font-medium text-amber-950">₹{codRevenue.toFixed(2)}</p>
             </div>
           </div>
         </div>
 
         {/* Detailed Status Breakdown Table (2 Cols) */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-          <h3 className="text-sm font-bold text-gray-900 mb-1">Fulfillment Status Summary</h3>
-          <p className="text-xs text-gray-400 mb-4">Detailed order volume and revenue contribution per status</p>
+        <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
+          <h3 className="text-base font-semibold text-gray-900 mb-1">Fulfillment Status Summary</h3>
+          <p className="text-sm text-gray-400 mb-4">Detailed order volume and revenue contribution per status</p>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                <tr className="border-b border-gray-100 text-xs font-bold text-gray-400 uppercase tracking-wider">
                   <th className="pb-2.5">Status</th>
-                  <th className="pb-2.5">Order Count</th>
-                  <th className="pb-2.5">Volume Share</th>
+                  <th className="pb-2.5">Orders</th>
+                  <th className="pb-2.5">Share</th>
                   <th className="pb-2.5 text-right">Revenue</th>
                 </tr>
               </thead>
@@ -401,7 +401,7 @@ export default function AdminOrderStatsPage() {
                       </td>
                       <td className="py-2.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-24 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="hidden sm:block w-24 bg-gray-100 rounded-full h-1.5 overflow-hidden">
                             <div 
                               className="h-full rounded-full transition-all duration-300"
                               style={{ 
@@ -410,7 +410,7 @@ export default function AdminOrderStatsPage() {
                               }}
                             />
                           </div>
-                          <span className="text-[11px] text-gray-500 font-medium">{percentage}%</span>
+                          <span className="text-xs text-gray-500 font-medium">{percentage}%</span>
                         </div>
                       </td>
                       <td className="py-2.5 text-right font-bold text-gray-900">

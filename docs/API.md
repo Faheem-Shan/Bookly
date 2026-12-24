@@ -41,6 +41,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | DELETE | `{id}/` | Staff | Soft delete |
 | PATCH | `{id}/toggle-stock/` | Staff | Stock 0 ↔ 10 |
 | PATCH | `{id}/set-stock/` | Staff | `{quantity: int ≥ 0}` |
+| GET | `languages/` | Public | The languages a book can have: `["English", "Malayalam", "Hindi", "Tamil"]` (list in `models/book.py`). Create and update accept `language` from this list (default English; any other value returns 400 `{"language": [...]}`). |
 | GET | `categories/`, `categories/{id}/` | Public | List (unpaginated, by name): `[{id, name, book_count, cover}]`, where `book_count` counts the books the shop lists for that category (not deleted; sold-out included) and `cover` is the newest in-stock book's image, else the newest book's (or null). Detail: `{id, name}`. |
 | GET | `category/{name}/` | Public | Unpaginated in-stock books of a category (name is case-insensitive) |
 
@@ -50,6 +51,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 |---|---|
 | `search` | Matches title or author |
 | `category` | Category name; `All` means no filter |
+| `language` | Book language (case-insensitive); `All` means no filter |
 | `author` | Author filter |
 | `min_price`, `max_price` | Filter on the effective price (offer price if set). Invalid values return 400. |
 | `in_stock` | `true` or `false` |
@@ -57,7 +59,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | `sort` | `price-asc`/`cheapest`, `price-desc`/`most-expensive`; anything else means newest first |
 | `page` | Page number |
 
-**Product object:** `id, title, author, description, price, offer_price, stock, is_in_stock, popular, image, category, category_name, created_at`
+**Product object:** `id, title, author, description, language, price, offer_price, stock, is_in_stock, popular, image, category, category_name, created_at`
 
 ## Cart — `/api/cart/` (`backend/app/routers/cart.py`)
 
@@ -98,13 +100,13 @@ The phone must be a valid 10-digit Indian mobile number (a `+91` prefix is accep
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `dashboard/` | `{totalProducts, totalUsers, totalOrders, deliveredOrders, pendingOrders, outOfStock, totalRevenue, recentOrders, outOfStockProducts}` |
+| GET | `dashboard/` | `{totalProducts, totalUsers, totalOrders, deliveredOrders, pendingOrders, outOfStock, paidOrders, refundsDue, totalRevenue, recentOrders, outOfStockProducts}`. `paidOrders` (paid, not processed yet) and `refundsDue` (captured payment on a failed or cancelled order, not refunded) feed the admin header bell. |
 | GET | `users/` | All users (User object) |
 | PATCH | `users/{id}/toggle-block/` | `{message, is_blocked}`. You can't block yourself or another admin. |
 | GET | `categories/` | **Public** |
 | POST | `categories/` | `{name}` (unique, case-insensitive) |
 | PATCH, DELETE | `categories/{id}/` | DELETE returns 409 while the category has active books |
-| GET | `orders/` | `?include_abandoned=true` also returns unpaid online checkouts. Row: `id, order_number, customer_name, status, total, created_at, razorpay_payment_id, razorpay_refund_id, refunded_at, refundable, items, payment_method, shipping_full_name, shipping_city, shipping_pincode`. `refundable` is decided by the server: a captured online payment on a FAILED or CANCELLED order, not refunded yet. |
+| GET | `orders/` | `?include_abandoned=true` also returns unpaid online checkouts. Row: `id, order_number, customer_name, status, total, created_at, razorpay_payment_id, razorpay_refund_id, refunded_at, refundable, items, payment_method, shipping_full_name, shipping_phone, shipping_address_line1, shipping_address_line2, shipping_city, shipping_state, shipping_pincode`. Each item has `book_title` (the saved title, or the book's current title for old orders saved without one). `refundable` is decided by the server: a captured online payment on a FAILED or CANCELLED order, not refunded yet. |
 | PATCH | `orders/{id}/update-status/` | `{status}` (case-insensitive). Follows the transition table in `docs/DATABASE.md`; cancelling restores stock; queues a status email. |
 | POST | `orders/{id}/refund/` | Full refund of the captured Razorpay payment. Only when `refundable`; the order row is locked during the call, so a double click refunds once. 200 the updated order row; queues a "Refunded" email. 400 not refundable / already refunded; 404 unknown order; 502 Razorpay rejected the refund (nothing recorded); 503 keys missing. |
 | GET, POST | `products/` | Active books / create (multipart; send `offer_price=""` for no discount). Cover: max 5 MB; large covers are stored as a 1200 px JPEG |

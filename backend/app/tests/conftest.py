@@ -154,7 +154,8 @@ def make_product(make_category):
                 category_id=category.id, title=title, author=extra.pop("author", "Bram Stoker"),
                 description=extra.pop("description", "A gothic classic."), price=Decimal(price),
                 offer_price=Decimal(offer_price) if offer_price is not None else None, stock=stock,
-                popular=extra.pop("popular", False), is_deleted=extra.pop("is_deleted", False),
+                popular=extra.pop("popular", False), language=extra.pop("language", "English"),
+                is_deleted=extra.pop("is_deleted", False),
                 image=extra.pop("image", None), created_at=datetime.now(timezone.utc))
             db.add(product)
             db.commit()
