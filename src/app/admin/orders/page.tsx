@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlineChevronDown, HiOutlineDownload, HiOutlineSearch } from 'react-icons/hi';
 import { errorMessage } from '@/services/api';
-import { getAdminOrders, updateOrderStatus } from '@/services/admin.service';
+import { getAdminOrders, refundOrder, updateOrderStatus } from '@/services/admin.service';
 import type { AdminOrder, Order, OrderStatus } from '@/types';
 
 // The details modal also reads the full shipping address; the admin order list does not
@@ -91,6 +91,7 @@ export default function AdminOrdersPage() {
     const [selectedStatusFilter, setSelectedStatusFilter] = useState("All");
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedOrderModal, setSelectedOrderModal] = useState<AdminOrderWithAddress | null>(null);
+    const [refundingId, setRefundingId] = useState<number | null>(null);
 
     const fetchOrders = async () => {
         setLoading(true);
@@ -118,6 +119,31 @@ export default function AdminOrdersPage() {
         );
         if (selectedOrderModal && selectedOrderModal.id === orderId) {
             setSelectedOrderModal(prev => (prev ? { ...prev, status: newStatus } : prev));
+        }
+        // A status change (e.g. cancelling a paid order) can make an order refundable; the
+        // server decides, so reload the list quietly to pick up its new `refundable` flag.
+        getAdminOrders()
+            .then((data: AdminOrderWithAddress[]) => {
+                data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+                setOrders(data);
+                setSelectedOrderModal(prev => (prev ? data.find(o => o.id === prev.id) ?? prev : prev));
+            })
+            .catch(() => { /* the list keeps the local update */ });
+    };
+
+    const handleRefund = async (order: AdminOrderWithAddress) => {
+        const amount = Number(order.total || 0).toFixed(2);
+        if (!window.confirm(`Refund ₹${amount} for ${order.order_number} to the customer through Razorpay? This cannot be undone.`)) return;
+        setRefundingId(order.id);
+        try {
+            const updated = await refundOrder(order.id);
+            setOrders(prev => prev.map(o => (o.id === updated.id ? { ...o, ...updated } : o)));
+            setSelectedOrderModal(prev => (prev && prev.id === updated.id ? { ...prev, ...updated } : prev));
+            toast.success(`Refund of ₹${amount} issued for ${order.order_number}`);
+        } catch (err) {
+            toast.error(errorMessage(err, "Refund failed. Please try again."));
+        } finally {
+            setRefundingId(null);
         }
     };
 
@@ -263,6 +289,11 @@ export default function AdminOrdersPage() {
                                         }`}>
                                             {order.payment_method || (isPaid ? 'Razorpay (Paid)' : 'Cash on Delivery')}
                                         </span>
+                                        {order.refunded_at ? (
+                                            <span className="ml-1 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded mt-1 bg-emerald-50 text-emerald-800">Refunded</span>
+                                        ) : order.refundable && (
+                                            <span className="ml-1 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded mt-1 bg-rose-50 text-rose-700">Refund due</span>
+                                        )}
                                     </td>
 
                                     <td className="px-6 py-4 text-xs">
@@ -336,6 +367,21 @@ export default function AdminOrdersPage() {
                                 <p className="text-gray-600 mt-1">Payment: <strong>{selectedOrderModal.payment_method || (selectedOrderModal.razorpay_payment_id ? 'Razorpay' : 'COD')}</strong></p>
                                 {selectedOrderModal.razorpay_payment_id && (
                                     <p className="font-mono text-[10px] text-gray-400 mt-0.5">Payment ID: {selectedOrderModal.razorpay_payment_id}</p>
+                                )}
+                                {selectedOrderModal.refunded_at ? (
+                                    <p className="mt-2 inline-block rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
+                                        Refunded {formatDate(selectedOrderModal.refunded_at)}
+                                        {selectedOrderModal.razorpay_refund_id && <span className="font-mono font-normal"> · {selectedOrderModal.razorpay_refund_id}</span>}
+                                    </p>
+                                ) : selectedOrderModal.refundable && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRefund(selectedOrderModal)}
+                                        disabled={refundingId === selectedOrderModal.id}
+                                        className="mt-2 block rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {refundingId === selectedOrderModal.id ? 'Refunding...' : `Refund ₹${Number(selectedOrderModal.total || 0).toFixed(2)}`}
+                                    </button>
                                 )}
                             </div>
 
