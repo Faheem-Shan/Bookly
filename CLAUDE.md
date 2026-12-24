@@ -39,7 +39,7 @@ Bookstore/
 ├── .github/workflows/  ci.yml: Backend (FastAPI tests) + Frontend (lint + build)
 ├── backend/            FastAPI backend
 │   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/
-│   ├── alembic/        migrations (0001 baseline tables, 0002 ON DELETE rules, 0003 order refund fields)
+│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table)
 │   ├── media/          uploaded book covers (gitignored)
 │   └── Dockerfile, requirements.txt, .env.example, README.md
 ├── docs/               Project documentation (see table above)
@@ -194,5 +194,6 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 - **Settings** come from `backend/.env` (template: `backend/.env.example`). `EMAIL_BACKEND` can be `smtp`, `console`, `file` or `memory`.
 - **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`). Change all four together.
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
-- **Rate limiting** is in memory, per process. Move it to Redis before running several backend processes.
-- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: security settings, email retries.
+- **Rate limiting** is stored in PostgreSQL (`api_rate_limit_hit`), so it holds across several backend processes.
+- **Production settings:** with `DEBUG=False` the API refuses a `SECRET_KEY` under 50 characters, hides `/docs`, and needs `CORS_ALLOWED_ORIGINS` (`docs/DEPLOYMENT.md`). Tests run with `DEBUG=False`.
+- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: email retries; production must set the security variables listed there.

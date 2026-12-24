@@ -204,10 +204,10 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | SEC-12 | Token storage | JWT in localStorage | Medium | BUG-042 | httpOnly cookie for refresh token | Open |
 | SEC-13 | CSRF | JWT Authorization header, no DRF session auth -> CSRF not applicable to API; Django admin keeps CSRF middleware | - | - | - | Verified OK |
 | SEC-14 | CORS | Allow-all only when DEBUG and no CORS_ALLOWED_ORIGINS; production must set the env var | Low | BUG-041 | Set CORS_ALLOWED_ORIGINS in production | Configuration |
-| SEC-15 | Secrets | Secrets loaded from .env (gitignored); none hardcoded in source. Weak SECRET_KEY | High | BUG-041 | Rotate SECRET_KEY; keep .env out of VCS | Open |
+| SEC-15 | Secrets | Secrets loaded from .env (gitignored); none hardcoded in source. Weak SECRET_KEY | High | BUG-041 | Rotate SECRET_KEY; keep .env out of VCS | Fixed (2026-12-24: API refuses to start with a key under 50 characters when DEBUG=False) |
 | SEC-16 | Rate limiting | Login/register/forgot throttled; reset-password was not | Low | BUG-035 | Scoped throttle | Fixed |
 | SEC-17 | Account enumeration | Forgot-password returns identical response; check-username and register reveal usernames (accepted for UX, throttled) | Low | - | Accepted risk | Accepted |
-| SEC-18 | Production hardening | DEBUG=True, no HSTS/SSL redirect/secure cookies, public Swagger | High | BUG-041; BUG-048 | See Deployment Readiness | Open |
+| SEC-18 | Production hardening | DEBUG=True, no HSTS/SSL redirect/secure cookies, public Swagger | High | BUG-041; BUG-048 | See Deployment Readiness | Fixed (2026-12-24: DEBUG-gated docs, HSTS option, allowed hosts, security headers) |
 
 ---
 
@@ -276,14 +276,14 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 |---|---|---|---|---|---|---|---|---|
 | BUG-039 | High | Payments | Backend/orders (missing) | No Razorpay webhook: if the browser closes after payment, money is captured but the order stays unpaid | Confirmation depends solely on the browser calling verify-payment. | Add payment.captured / order.paid webhook with signature verification and idempotent fulfilment. | Fixed (2026-12-24) | PASS: 12 pytest cases in `backend/app/tests/test_payments.py` (signature, ignored events, amount/currency mismatch, webhook-then-verify, verify-then-webhook, repeated deliveries, simultaneous webhook + verify, refund-needed path) |
 | BUG-040 | High | Payments | backend/app/services/payment_service.py | Refunds for captured-but-unfulfillable payments are manual | No refund integration. | Admin 'Refund' action calling client.payment.refund for FAILED orders with a payment id. | Fixed (2026-12-24) | PASS: 9 pytest refund cases (FAILED and CANCELLED refunds, never twice incl. simultaneous clicks, not refundable states, gateway failure records nothing, staff only); browser check 7/7 |
-| BUG-041 | High | Deployment security | Backend/.env; Backend/bookstore_backend/settings.py | Weak SECRET_KEY (<32 bytes, Django W009, JWT InsecureKeyLengthWarning); DEBUG=True; HSTS/SSL redirect/secure cookies unset | Development configuration. | Generate a 50+ char random key; DEBUG=False; set SECURE_* settings behind HTTPS (see Deployment sheet). | Open | manage.py check --deploy: 6 warnings |
+| BUG-041 | High | Deployment security | Backend/.env; Backend/bookstore_backend/settings.py | Weak SECRET_KEY (<32 bytes, Django W009, JWT InsecureKeyLengthWarning); DEBUG=True; HSTS/SSL redirect/secure cookies unset | Development configuration. | Generate a 50+ char random key; DEBUG=False; set SECURE_* settings behind HTTPS (see Deployment sheet). | Fixed (2026-12-24) | PASS: test_security.py (weak key refused in production, headers, HSTS, allowed hosts, strict CORS); production-mode run: headers present, /docs 404, wrong host 400 |
 | BUG-042 | Medium | Auth / security | src/api/axios.js; AuthContext.jsx | JWTs stored in localStorage (readable by any XSS) | Design choice. | Move refresh token to an httpOnly, Secure, SameSite cookie; keep short-lived access token in memory; add CSP. | Open | Architecture change - needs approval |
 | BUG-043 | Medium | Accounts | Backend/accounts/views.py | Profile email can be changed without verifying the new address | PATCH writes email directly. | Send verification to the new address before switching. | Open | - |
 | BUG-044 | Medium | Performance | Backend/admin_panel/views.py | Admin products/orders/users endpoints return all rows (no pagination) | APIView lists without paging. | Paginate server-side and add paging to admin tables. | Open | - |
 | BUG-045 | Medium | Frontend performance | src/assets/images/bg.jpg; public/favicon.jpg; src/assets/videos; build | Heavy assets: bg.jpg 11.7 MB, favicon.jpg 9.7 MB, 3 videos 15.7 MB; single 935 KB JS chunk | Unoptimised media; no code splitting. | Compress/convert to WebP/AVIF, 32-64 px favicon, lazy-load videos, route-level React.lazy. | Open | Measured from vite build output |
 | BUG-046 | Low | Code quality | Backend/phase1_writer.py | Script overwrites source files with old content if executed | One-off code generator left in repo. | Delete (with approval). Also unused: admin_panel/middleware.py, src/Admin/AdminLogin.jsx (fully commented), Backend/seed_data.py (commented), db.json, src/context/ShopContext.jsx (commented). | Open | Not deleted - awaiting approval |
 | BUG-047 | Low | Accounts | Backend/accounts | No 'resend verification email' option | Not implemented. | Throttled resend endpoint + link on login page. | Open | - |
-| BUG-048 | Low | Deployment security | Backend/bookstore_backend/urls.py | Swagger/Redoc and media serving exposed unconditionally | No DEBUG gating. | Serve API docs to staff only (or DEBUG only); serve media via storage/CDN in production. | Open | - |
+| BUG-048 | Low | Deployment security | Backend/bookstore_backend/urls.py | Swagger/Redoc and media serving exposed unconditionally | No DEBUG gating. | Serve API docs to staff only (or DEBUG only); serve media via storage/CDN in production. | Fixed (2026-12-24) | PASS: /docs, /redoc, /openapi.json return 404 unless API_DOCS=True (test_security.py); media stays served by the API (use a volume or object storage in production) |
 | BUG-049 | Low | Tooling | Backend/requirements.txt | requirements.txt is UTF-16 encoded | Saved from PowerShell redirection. | Re-save as UTF-8 (pip detects the BOM, but diff/grep/Dependabot/CI tooling often do not). | Open | file: UTF-16 LE |
 | BUG-050 | Low | Deployment | Backend/bookstore_backend/settings.py | ALLOWED_HOSTS always includes '.onrender.com' | Hardcoded suffix. | Drive entirely from the ALLOWED_HOSTS env var. | Open | - |
 | BUG-051 | Low | Data hygiene | Backend/orders | Unpaid online checkout rows accumulate forever | Each 'Pay now' creates a row. | Periodic Celery beat task to mark >24h unpaid attempts FAILED. | Open | - |
@@ -347,7 +347,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 ### Immediate action plan
 | ID | Action | Why | Files | Priority | Effort | Benefit | Status |
 |---|---|---|---|---|---|---|---|
-| ACT-01 | Rotate SECRET_KEY, set DEBUG=False and SECURE_* settings for production | Weak key undermines JWT/reset tokens; debug pages leak internals | Backend/.env, settings.py | P0 - before launch | S (1-2 h) | Closes BUG-041 | Open |
+| ACT-01 | Rotate SECRET_KEY, set DEBUG=False and SECURE_* settings for production | Weak key undermines JWT/reset tokens; debug pages leak internals | Backend/.env, settings.py | P0 - before launch | S (1-2 h) | Closes BUG-041 | Done (2026-12-24) |
 | ACT-02 | Implement signed Razorpay webhook | Captured payments can be orphaned if the browser closes | backend/app/routers/payments.py, services/payment_service.py | P0 - before launch | M (1 day) | No lost paid orders | Done (2026-12-24) |
 | ACT-03 | Add admin refund action for FAILED captured payments | Customers charged without an order must be refunded | backend/app/routers/admin.py, services/payment_service.py, src/app/admin/orders/page.tsx | P0 - before launch | S-M | Financial correctness | Done (2026-12-24) |
 | ACT-04 | Run Redis + Celery worker in every environment (or synchronous email fallback) | Registration/emails depend on it | deployment | P0 - before launch | S | Registration works | Open |
@@ -393,13 +393,13 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 
 | Area | Check | Current state | Required action | Status |
 |---|---|---|---|---|
-| Configuration | DEBUG=False in production | DEBUG=True in .env | Set DEBUG=False | FAIL |
-| Configuration | Strong SECRET_KEY (50+ random chars) | <32 bytes (W009) | Generate and store in secret manager | FAIL |
-| Configuration | ALLOWED_HOSTS / CORS_ALLOWED_ORIGINS from env | Supported; '.onrender.com' hardcoded | Set env vars; remove hardcoded host | WARN |
+| Configuration | DEBUG=False in production | Enforced checks when DEBUG=False (strong key, docs off) | Set DEBUG=False in the production environment | READY |
+| Configuration | Strong SECRET_KEY (50+ random chars) | API refuses to start in production with a shorter key | Generate one and store it as a secret | READY |
+| Configuration | ALLOWED_HOSTS / CORS_ALLOWED_ORIGINS from env | Both from env; no hardcoded hosts; CORS limited to used methods/headers | Set env vars | READY |
 | Configuration | FRONTEND_BASE_URL / VITE_API_BASE_URL set | Supported (media URLs now honour it) | Set per environment | READY |
-| Security | HTTPS: SECURE_SSL_REDIRECT, HSTS, SECURE_PROXY_SSL_HEADER | Not set | Configure behind TLS proxy | FAIL |
-| Security | SESSION_COOKIE_SECURE / CSRF_COOKIE_SECURE | Not set | Enable in production | FAIL |
-| Security | API docs restricted | Public | Staff/DEBUG only | WARN |
+| Security | HTTPS: SECURE_SSL_REDIRECT, HSTS, SECURE_PROXY_SSL_HEADER | SECURE_HSTS option; uvicorn --proxy-headers in Dockerfile; TLS terminated by the proxy | Set SECURE_HSTS=True and FORWARDED_ALLOW_IPS behind TLS | READY |
+| Security | SESSION_COOKIE_SECURE / CSRF_COOKIE_SECURE | Not applicable since the FastAPI switch-over (no cookies; JWT in the Authorization header) | - | READY |
+| Security | API docs restricted | Off unless DEBUG or API_DOCS=True | - | READY |
 | Database | Migrations in sync and apply on empty DB | makemigrations --check clean; full migrate on fresh DB OK | Run migrate in release step | READY |
 | Database | Backups | Unknown | Automated Postgres backups + restore test | NOT TESTED |
 | Payments | Razorpay live keys configured server-side only | Test keys in .env | Swap to live keys at launch | WARN |
