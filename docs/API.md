@@ -1,7 +1,7 @@
 # API reference
 
 - **Backend:** FastAPI (`backend/`), port 8000. The interactive docs are at `/docs`. Responses keep the shapes below (DRF-style errors) for frontend compatibility.
-- **Base URL:** `http://127.0.0.1:8000/api/` in development (frontend: `VITE_API_BASE_URL`).
+- **Base URL:** `http://127.0.0.1:8000/api/` in development (frontend: `NEXT_PUBLIC_API_BASE_URL`).
 - **Format:** JSON. Product create/update with an image uses `multipart/form-data`.
 - **Auth:** send `Authorization: Bearer <access>`. Unless marked *Public*, an endpoint needs a logged-in user.
 

@@ -1,8 +1,8 @@
 # Architecture
 
 ```
-Browser (React SPA, Vite)
-   │  axios → VITE_API_BASE_URL (default http://127.0.0.1:8000/api/)
+Browser ← Next.js (next dev / next start, :5173; pages are client components)
+   │  axios (src/services/) → NEXT_PUBLIC_API_BASE_URL (default http://127.0.0.1:8000/api/)
    │  Authorization: Bearer <access JWT>
    ▼
 FastAPI (backend/, uvicorn :8000) ──── PostgreSQL "bookly" (SQLAlchemy 2; schema via Alembic)
@@ -12,21 +12,25 @@ FastAPI (backend/, uvicorn :8000) ──── PostgreSQL "bookly" (SQLAlchemy 2
    ├── Google Gemini via LangChain (AI assistant)
    └── /media/ book covers (backend/media, served by FastAPI)
 
-Browser also loads https://checkout.razorpay.com/v1/checkout.js (index.html)
+Browser also loads https://checkout.razorpay.com/v1/checkout.js (src/app/layout.tsx)
 ```
 
 ## Frontend
 
-- **Entry and routing.** `src/main.jsx` wraps `<App/>` in `BrowserRouter`, `AuthProvider` and `CartProvider`. `src/App.jsx` declares every route:
-  - **Public:** `/`, `/shop`, `/shop/:category`, `/product/:id`, `/contact`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`
+- **Entry and routing.** Next.js App Router, folder-based routes in `src/app/`. The root `layout.tsx` wraps every page in `AppShell` (`AuthProvider`, `CartProvider`, toasts, footer and AI assistant rules) and loads Razorpay.
+  - **Public, with header** (`(shop)/`): `/`, `/shop`, `/shop/[category]`, `/shop/[category]/[id]`, `/product/[id]`, `/contact`
+  - **Auth pages, no header** (`(auth)/`): `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`
   - **Signed in (any role):** `/profile`
-  - **Customer (`role: user`):** `/wishlist`, `/cart`, `/address`, `/payment`, `/my-orders`
-  - **Admin (`role: admin`):** `/admin`, `/admin/products`, `/admin/product-form`, `/admin/orders`, `/admin/categories`, `/admin/users`, `/admin/order-stats`
+  - **Customer (`role: user`)** (`(shop)/(customer)/`, guarded layout): `/wishlist`, `/cart`, `/address`, `/payment`, `/my-orders`
+  - **Admin (`role: admin`)** (`admin/`, guarded layout with the sidebar): `/admin`, `/admin/products`, `/admin/product-form`, `/admin/orders`, `/admin/categories`, `/admin/users`, `/admin/order-stats`
+  - Folders in parentheses are route groups: they share a layout but don't appear in the URL.
+- **Rendering.** Pages are client components (`"use client"`) that fetch from the API in the browser, like the old SPA. The saved session is read from `localStorage` after mount; `ProtectedRoute` waits for it (`useAuth().ready`) before deciding to redirect.
 - **State.** Only two contexts:
   - `AuthContext`: user, login, logout, updateUser
   - `CartContext`: cart, wishlist and their actions
   - Everything else is local component state.
-- **API access.** All calls go through `src/api/axios.js`:
+- **Types.** `src/types/` describes every API response (`Book`, `Cart`, `Order`, `AdminOrder`, `User`, ...). TypeScript runs in strict mode and in CI.
+- **API access.** Pages call the typed functions in `src/services/*.service.ts`, which use the client in `src/services/api.ts`:
   - It adds the access token.
   - On a 401 it calls `auth/token/refresh/` once and stores **both** returned tokens.
   - Parallel requests queue while the refresh runs.

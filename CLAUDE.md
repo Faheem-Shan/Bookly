@@ -21,7 +21,7 @@ BookStore ("Bookly") is an online bookshop. Customers browse and search books, u
 
 | Part | Technology |
 |---|---|
-| Frontend | React 19 SPA, Vite 7, React Router 7, Tailwind CSS 4, axios, react-hot-toast, recharts (Next.js planned: `docs/MIGRATION.md`) |
+| Frontend | **Next.js 16** (App Router) + **TypeScript** (strict), React 19, Tailwind CSS 4, axios, react-hot-toast, recharts. It replaced the Vite + React Router SPA on 2026-12-24. |
 | Backend | **FastAPI** (Python 3.14), SQLAlchemy 2, Alembic, uvicorn. It replaced the original Django backend on 2026-12-24. |
 | Database | PostgreSQL (`bookly` locally) via `DATABASE_URL` |
 | Auth | JWT (HS256) with refresh rotation and a blacklist; email verification; blocked users rejected on every request |
@@ -29,7 +29,7 @@ BookStore ("Bookly") is an online bookshop. Customers browse and search books, u
 | Emails | SMTP (Gmail). Reset and order emails are sent after the response as FastAPI background tasks; no Redis or Celery needed |
 | External services | Razorpay, Gmail SMTP, Google Gemini (AI book assistant, via LangChain) |
 
-The frontend is at the repository root and the backend is in `backend/`. They communicate only through `/api/...` JSON endpoints, and the backend runs on port 8000.
+The frontend is at the repository root (dev server on port 5173) and the backend is in `backend/` (port 8000). They communicate only through `/api/...` JSON endpoints. Pages are client components that fetch from the API in the browser, as the old SPA did.
 
 ## 2. Project structure
 
@@ -44,17 +44,18 @@ Bookstore/
 │   └── Dockerfile, requirements.txt, .env.example, README.md
 ├── docs/               Project documentation (see table above)
 ├── .audit/             QA audit report + tracker (evidence, issue IDs BUG-xxx)
-├── index.html          Vite entry; loads Razorpay checkout.js
-├── src/                React frontend
-│   ├── api/axios.js    Single API client: base URL, JWT header, auto token refresh
+├── src/                Next.js frontend (TypeScript)
+│   ├── app/            Routes: layout.tsx (root, loads Razorpay), (shop)/ store pages with the header,
+│   │                   (shop)/(customer)/ signed-in pages (cart, address, payment, my-orders, wishlist),
+│   │                   (auth)/ login, signup, password, verify; admin/ panel (guarded layout + sidebar)
+│   ├── components/     layout/ (AppShell, Header, Footer), books/, cart/, admin/, common/ (ProtectedRoute, Title, BookAssistant)
+│   ├── services/       api.ts (axios client: base URL, JWT header, token refresh) + one typed file per area
 │   ├── context/        AuthContext (user/session), CartContext (cart + wishlist)
-│   ├── pages/          Customer pages (Shop, ProductDetails, Cart, AddressForm, Payment, MyOrders, ...)
-│   ├── Admin/          Admin panel pages (dashboard, products, categories, orders, users, stats)
-│   ├── components/     Shared UI (Header, Footer, Item card, ProtectedRoute, BookAssistant, ...)
-│   ├── utils/          slug.js (book URLs), media.js (image URLs)
-│   └── assets/         Images, videos, static home-page categories (data.jsx)
-├── public/             Static files served as-is
-└── dist/               Build output (generated; do not edit)
+│   ├── types/          TypeScript shapes of the API responses
+│   ├── utils/          slug.ts (book URLs), media.ts (image URLs)
+│   └── assets/         Images, static home-page categories (data.ts)
+├── public/             Static files served as-is (images, videos, favicon)
+└── .next/              Build output (generated; do not edit)
 ```
 
 ## 3. Coding standards (the owner's preferences: follow them strictly)
@@ -77,7 +78,9 @@ Bookstore/
     - the checkout helpers in `services/order_service.py`
     - the fixtures in `app/tests/conftest.py`
   - Frontend:
-    - `src/api/axios.js` for every API call
+    - the functions in `src/services/*.service.ts` for every API call (pages never call axios directly)
+    - the types in `src/types/` for API data (no `any`)
+    - `errorMessage()` / `errorData()` (`services/api.ts`) to show backend errors
     - `getMediaUrl()` for every image URL
     - `createBookSlug()` for book links
 - **Keep the API contract:** responses keep the shapes in `docs/API.md` (DRF-style errors such as `{"error": ...}` and `{"field": ["msg"]}`), because the frontend relies on them.
@@ -87,8 +90,8 @@ Bookstore/
   - products are soft-deleted (`is_deleted`)
   - use `logging`, never `print`
   - escape user input in HTML emails
-- Never hardcode backend URLs. Use `VITE_API_BASE_URL`.
-- Follow React conventions: function components and hooks, shared state only in the two contexts, show backend error messages (`err.response?.data?.error`).
+- Never hardcode backend URLs. Use `NEXT_PUBLIC_API_BASE_URL`.
+- Follow React and Next.js conventions: function components and hooks, `"use client"` for anything with state or browser APIs, shared state only in the two contexts, `localStorage` only in effects or handlers, show backend error messages.
 - Don't create unnecessary files, modules, dependencies or technologies. If one seems needed, explain why first.
 - Match the existing structure. Don't move or split folders without approval.
 - Don't touch unrelated files. Don't reformat whole files.
@@ -149,7 +152,8 @@ Repository: https://github.com/Faheem-Shan/Bookly (public, branch `main`). The o
    - `cd backend; .venv\Scripts\python -m pytest` (builds and drops its own `bookly_api_test` database)
    - `cd backend; .venv\Scripts\python -m alembic check` (models and migrations agree)
    - `npx eslint .`
-   - `npx vite build`
+   - `npm run typecheck`
+   - `npm run build`
    - Add or extend tests in `backend/app/tests/` for every bug fixed or feature added.
 6. Check for regressions in neighbouring workflows (cart → checkout → orders → admin).
 7. Update the `docs/` file affected (API, database, modules).
@@ -188,7 +192,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 ## 8. Things to know before changing code
 
 - **Settings** come from `backend/.env` (template: `backend/.env.example`). `EMAIL_BACKEND` can be `smtp`, `console`, `file` or `memory`.
-- **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in `Cart.jsx`, `AddressForm.jsx` and `Payment.jsx`. Change all four together.
+- **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`). Change all four together.
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
 - **Rate limiting** is in memory, per process. Move it to Redis before running several backend processes.
 - **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: Razorpay webhook, refunds, security settings, email retries.

@@ -1,16 +1,16 @@
 # Modules
 
-BookStore has **6 logical modules** (codes M01–M06, used in branch names and PR titles) plus shared code. All backend paths below are under `backend/app/`.
+BookStore has **6 logical modules** (codes M01–M06, used in branch names and PR titles) plus shared code. Backend paths are under `backend/app/`, frontend paths under `src/` (route folders in parentheses are Next.js route groups).
 
 | Code | Module | Backend (router · service · schema) | Main frontend files |
 |---|---|---|---|
-| M01 | Accounts & Authentication | `routers/auth.py` · `services/auth_service.py` · `schemas/user.py`; `core/security.py` | `context/AuthContext.jsx`, `components/Login.jsx`, `pages/Signup.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `VerifyEmail.jsx`, `Profile.jsx`, `components/ProtectedRoute.jsx` |
-| M02 | Catalogue & Discovery | `routers/books.py`, `routers/ai.py` · `services/book_service.py`, `services/ai_service.py` · `schemas/book.py` | `pages/Home.jsx`, `Shop.jsx`, `CategoryShop.jsx`, `ProductDetails.jsx`, `components/Item.jsx`, `Hero.jsx`, `Categories.jsx`, `BookAssistant.jsx` |
-| M03 | Cart & Wishlist | `routers/cart.py`, `routers/wishlist.py` · `services/cart_service.py` · `schemas/cart.py` | `context/CartContext.jsx`, `pages/Cart.jsx`, `Wishlist.jsx`, `components/CartTotal.jsx` |
-| M04 | Checkout & Orders | `routers/orders.py` · `services/order_service.py`, `services/email_service.py` · `schemas/order.py` | `pages/AddressForm.jsx`, `Payment.jsx` (COD part), `MyOrders.jsx` |
-| M05 | Payments (Razorpay) | `routers/payments.py` · `services/payment_service.py` · `schemas/payment.py` | `pages/Payment.jsx` (online part), `index.html` (checkout.js) |
-| M06 | Administration | `routers/admin.py` · `services/admin_service.py` · `schemas/admin.py` | `src/Admin/*` |
-| — | Shared | `main.py`, `core/`, `database/`, `models/`, `utils/` | `api/axios.js`, `utils/`, `components/Header.jsx`, `Footer.jsx`, `Mainlayout.jsx`, `Navbar.jsx`, `Title.jsx`, `pages/NotFound.jsx`, `Contact.jsx`, `App.jsx` |
+| M01 | Accounts & Authentication | `routers/auth.py` · `services/auth_service.py` · `schemas/user.py`; `core/security.py` | `context/AuthContext.tsx`, `services/auth.service.ts`, `app/(auth)/` (login, signup, forgot-password, reset-password, verify-email), `app/(shop)/profile/`, `components/common/ProtectedRoute.tsx` |
+| M02 | Catalogue & Discovery | `routers/books.py`, `routers/ai.py` · `services/book_service.py`, `services/ai_service.py` · `schemas/book.py` | `services/book.service.ts`, `app/(shop)/page.tsx` (home), `app/(shop)/shop/`, `app/(shop)/product/[id]/`, `components/books/` (ProductDetails, Item, Hero, Categories), `components/common/BookAssistant.tsx` |
+| M03 | Cart & Wishlist | `routers/cart.py`, `routers/wishlist.py` · `services/cart_service.py` · `schemas/cart.py` | `context/CartContext.tsx`, `services/cart.service.ts`, `app/(shop)/(customer)/cart/`, `wishlist/`, `components/cart/CartTotal.tsx` |
+| M04 | Checkout & Orders | `routers/orders.py` · `services/order_service.py`, `services/email_service.py` · `schemas/order.py` | `services/order.service.ts`, `app/(shop)/(customer)/address/`, `payment/` (COD part), `my-orders/` |
+| M05 | Payments (Razorpay) | `routers/payments.py` · `services/payment_service.py` · `schemas/payment.py` | `services/payment.service.ts`, `app/(shop)/(customer)/payment/` (online part), `app/layout.tsx` (checkout.js) |
+| M06 | Administration | `routers/admin.py` · `services/admin_service.py` · `schemas/admin.py` | `services/admin.service.ts`, `app/admin/` (guarded layout, pages), `components/admin/AdminSidebar.tsx` |
+| — | Shared | `main.py`, `core/`, `database/`, `models/`, `utils/` | `services/api.ts`, `types/`, `utils/`, `app/layout.tsx`, `components/layout/` (AppShell, Header, Footer), `components/common/Title.tsx`, `app/not-found.tsx`, `app/(shop)/contact/` |
 
 Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `test_cart`, `test_orders`, `test_payments`, `test_admin`), plus `test_compat` (password and token formats compatible with the former Django backend).
 
@@ -36,8 +36,8 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 **APIs:** `/api/auth/*` (`docs/API.md`)
 
 **Frontend:**
-- `AuthContext` stores `user` and tokens in `localStorage`.
-- `api/axios.js` adds the `Authorization` header. On a 401 it refreshes once, stores the rotated refresh token, and fires an `auth:logout` event if the refresh fails.
+- `AuthContext` stores `user` and tokens in `localStorage` (read after mount; `ready` tells guards when it's known).
+- `services/api.ts` adds the `Authorization` header. On a 401 it refreshes once, stores the rotated refresh token, and fires an `auth:logout` event if the refresh fails.
 - `ProtectedRoute` gates routes by `user.role` (`user` or `admin`).
 
 **Depends on:** SMTP for the verification and reset emails.
@@ -54,12 +54,12 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 **APIs:** `/api/products/*`, `/api/ai/chat/`
 
 **Frontend:**
-- `Shop.jsx`: filters and paging
-- `CategoryShop.jsx`: `/shop/:category`
-- `ProductDetails.jsx`: `/product/:slug-id`
-- `Item.jsx`: book card
+- `app/(shop)/shop/`: filters and paging
+- `app/(shop)/shop/[category]/`: one category
+- `components/books/ProductDetails.tsx`: `/product/<slug>-<id>` and `/shop/<category>/<id>`
+- `components/books/Item.tsx`: book card
 
-**Incomplete:** the home-page category tiles (`Categories.jsx`) come from the static list in `assets/data.jsx`, not from the API.
+**Incomplete:** the home-page category tiles (`components/books/Categories.tsx`) come from the static list in `assets/data.ts`, not from the API.
 
 ## M03 — Cart & Wishlist
 
@@ -129,8 +129,9 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 | Database engine/session, models | `backend/app/database/`, `backend/app/models/` |
 | Error type, formatting helpers | `backend/app/utils/` |
 | Test fixtures | `backend/app/tests/conftest.py` |
-| API client | `src/api/axios.js` |
-| Image URLs | `src/utils/media.js` |
-| Book URLs | `src/utils/slug.js` |
-| Layout | `Header`, `Footer`, `Mainlayout`, `Title`, `NotFound` |
-| Contact page | `pages/Contact.jsx` (**UI only:** the form shows a toast and sends nothing) |
+| API client, error helpers | `src/services/api.ts` |
+| API response types | `src/types/index.ts` |
+| Image URLs | `src/utils/media.ts` |
+| Book URLs | `src/utils/slug.ts` |
+| Layout | `src/app/layout.tsx`, `components/layout/` (AppShell, Header, Footer), `components/common/Title.tsx`, `app/not-found.tsx` |
+| Contact page | `app/(shop)/contact/page.tsx` (**UI only:** the form shows a toast and sends nothing) |

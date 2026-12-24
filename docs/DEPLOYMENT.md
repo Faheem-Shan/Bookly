@@ -6,7 +6,7 @@
 |---|---|
 | Backend image | `backend/Dockerfile`: python 3.14-slim, uvicorn on port 8000, non-root user, tests excluded. Built and checked. |
 | docker-compose | None |
-| CI/CD | GitHub Actions `.github/workflows/ci.yml`: backend migrations + tests, frontend lint + build. No deployment stage yet. |
+| CI/CD | GitHub Actions `.github/workflows/ci.yml`: backend migrations + tests, frontend lint + typecheck + build. No deployment stage yet. |
 | Production readiness | **Not ready**: see the blockers below and `.audit/BOOKSTORE_COMPLETE_QA_AUDIT_REPORT.md` §12 |
 
 ## Production blockers (must do before going live)
@@ -27,7 +27,7 @@
 |---|---|
 | Backend | `docker build -t bookly-api backend`, then run with env vars (`backend/.env.example`). Or on a host: `pip install -r requirements.txt` then `uvicorn app.main:app --host 0.0.0.0 --port 8000` |
 | Release step | `python -m alembic upgrade head` (safe to re-run) |
-| Frontend | `npm ci && npm run build` with `VITE_API_BASE_URL=https://<api-host>/api/`, then serve `dist/` as a static site with an SPA fallback to `index.html` |
+| Frontend | `npm ci && npm run build` with `NEXT_PUBLIC_API_BASE_URL=https://<api-host>/api/` (read at build time), then `npm start` (Node 20.9+, port 5173 by default) or any Next.js host. Set the backend's `FRONTEND_BASE_URL` and `CORS_ALLOWED_ORIGINS` to the frontend's address. |
 | Services | PostgreSQL. Redis only if you add queued emails or shared rate limits. |
 
 ```powershell
@@ -44,7 +44,7 @@ The container needs a `DATABASE_URL` it can reach: `host.docker.internal` for a 
 | Job (check name) | Steps |
 |---|---|
 | `Backend (FastAPI tests)` | Python 3.14 + PostgreSQL 16 → `pip install -r backend/requirements.txt` → `alembic upgrade head` on the empty database → `alembic check` (migrations match the models) → `pytest` |
-| `Frontend (lint + build)` | Node 22 → `npm ci` → `npx eslint .` → `npm run build` |
+| `Frontend (lint + build)` | Node 22 → `npm ci` → `npx eslint .` → `npm run typecheck` (TypeScript strict) → `npm run build` |
 
 - **Secrets:** none required. CI uses throwaway values, in-memory email and a mocked Razorpay.
 - **Branch protection** (Settings → Rules → Rulesets → main) must require **`Backend (FastAPI tests)`** and **`Frontend (lint + build)`**. The old `Backend (Django tests)` check no longer exists.

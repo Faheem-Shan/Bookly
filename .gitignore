@@ -9,7 +9,12 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-ssr
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
 *.local
 
 # Editor directories and files

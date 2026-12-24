@@ -1,4 +1,4 @@
-# Migration: Django → FastAPI (done), then React → Next.js (planned)
+# Migration: Django → FastAPI, then React (Vite) → Next.js + TypeScript (both done)
 
 The owner decided on 2026-12-23 to move the backend to FastAPI, then the frontend to Next.js.
 
@@ -41,18 +41,32 @@ The owner decided on 2026-12-23 to move the backend to FastAPI, then the fronten
 - **Emails:** sent with SMTP in the request (verification) or as background tasks after the response (reset, order, status). There's no Celery/Redis, and **no automatic retry** (see `docs/DEPLOYMENT.md`).
 - **Rate limits:** in memory, per process.
 
-## Frontend: Next.js (phase 3, planned)
+## Frontend: Next.js + TypeScript (done, 2026-12-24)
 
-Phase 3 first ports the existing pages 1:1 (same look, same URLs such as `/shop`, `/product/<slug>`, `/my-orders`), then improves the design in follow-up PRs. Planned layout, with only the folders the app needs:
+The Vite + React Router SPA was ported **1:1** to the Next.js 16 App Router with TypeScript in strict mode. The pages look and behave the same: same URLs, markup, Tailwind classes, texts and API calls. Design improvements come in later, separate PRs.
 
-| Folder | Holds | From today's `src/` |
-|---|---|---|
-| `app/` | Routes and layouts: `/`, `shop`, `shop/[category]`, `product/[slug]`, `cart`, `address`, `payment`, `my-orders`, `wishlist`, `profile`, `contact`, auth pages (`login`, `signup`, `forgot-password`, `reset-password`, `verify-email`), `admin/*` | `pages/`, `Admin/`, `App.jsx` routes |
-| `components/` | `layout/` (Header, Footer, Navbar), `books/` (Item, Categories, Hero), `cart/` (CartTotal), `admin/` (Sidebar, Layout), `common/` (Title, ProtectedRoute, BookAssistant) | `components/`, `Admin/AdminSidebar.jsx` |
-| `services/` | `api.ts` (the axios client with token refresh) + one file per area (`auth`, `book`, `cart`, `order`, `payment`, `admin`) | `api/axios.js` + calls now inline in pages |
-| `context/` | `AuthContext`, `CartContext` | `context/` |
-| `lib/`, `utils/` | `media.ts` (image URLs), `slug.ts` (book links) | `utils/` |
-| `types/` | Only if TypeScript is adopted (decision for phase 3) | — |
-| `hooks/` | Only when a hook is shared by several pages | — |
+| Before (Vite) | After (Next.js) |
+|---|---|
+| `index.html`, `src/main.jsx`, `src/App.jsx` routes | `src/app/layout.tsx` + folder routes; route groups `(shop)`, `(shop)/(customer)`, `(auth)`, `admin/` |
+| `src/pages/*.jsx`, `src/Admin/*.jsx` | `page.tsx` files under `src/app/` (ProductDetails is a shared component used by two routes) |
+| `src/api/axios.js`, API calls inside pages | `src/services/api.ts` + one typed file per area; pages call those functions |
+| — | `src/types/` (shapes of every API response) |
+| `ProtectedRoute` with `<Outlet>` | `components/common/ProtectedRoute.tsx` used by the customer and admin layouts; waits for `useAuth().ready` |
+| `VITE_API_BASE_URL` | `NEXT_PUBLIC_API_BASE_URL` (read at build time) |
+| Route state from the address page to payment | `sessionStorage` (`bookly-checkout-address`), which the payment page already used as a fallback |
+| Razorpay `<script>` in `index.html` | `next/script` in the root layout |
+| Videos imported from `src/assets/videos` | `public/videos/` |
+| Vite dev server, port 5173 | `next dev -p 5173` (same port, so no backend CORS or email-link change) |
 
-The frontend CI job will build Next.js under the same check name, `Frontend (lint + build)`.
+**Removed in the port:** the large commented-out old versions inside many components, the unused prototype files (`Navbar`, `Mainlayout`, `AdminLogin`, `ShopContext`) and the unused `dummyBooks` list.
+
+**Evidence:**
+- `eslint .`: 0 errors, 0 warnings.
+- `tsc --noEmit` (strict): 0 errors.
+- `next build`: all 25 routes built.
+- Browser run of the real site against FastAPI on the throwaway `bookstore_e2e` database: **23/23 steps**, covering browse, search, category, product page, signup with email verification, password reset, cart, COD, a Razorpay test-mode order, my orders, wishlist, token refresh, the whole admin panel, blocking, the route guards and logout. The server log showed 0 errors.
+
+**Known gaps, unchanged from the React app:**
+- The home page's "Popular choice" panel only looks at the 8 newest books. It should ask the API for popular books.
+- The admin order "View Details" box shows address line, state and phone fields that `/api/admin/orders/` doesn't return.
+- Images use plain `<img>`, not `next/image`. Server-rendering the book pages, for search engines, is a later step.

@@ -1,0 +1,36 @@
+import api from "./api";
+import type { LoginResponse, MessageResponse, User } from "@/types";
+
+export interface RegisterData {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export const login = async (username: string, password: string) =>
+  (await api.post<LoginResponse>("auth/login/", { username, password })).data;
+
+export const logout = (refresh: string) => api.post("auth/logout/", { refresh });
+
+export const register = async (data: RegisterData) =>
+  (await api.post<MessageResponse & { success: boolean }>("auth/register/", data)).data;
+
+export const checkUsername = async (username: string) =>
+  (await api.get<{ available: boolean }>("auth/check-username/", { params: { username } })).data;
+
+export const forgotPassword = async (email: string) =>
+  (await api.post<MessageResponse>("auth/forgot-password/", { email })).data;
+
+export const resetPassword = async (uid: string, token: string, newPassword: string) =>
+  (await api.post<MessageResponse>("auth/reset-password/", { uid, token, new_password: newPassword })).data;
+
+export const verifyEmail = async (uid: string, token: string) =>
+  (await api.get<MessageResponse>("auth/verify-email/", { params: { uid, token } })).data;
+
+export const getProfile = async () => (await api.get<User>("auth/profile/")).data;
+
+export const updateProfile = async (data: Pick<User, "first_name" | "last_name" | "email">) =>
+  (await api.patch<MessageResponse & { user: User }>("auth/profile/", data)).data;
+
+export const changePassword = async (data: { current_password: string; new_password: string; confirm_password: string }) =>
+  (await api.post<MessageResponse>("auth/change-password/", data)).data;

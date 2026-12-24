@@ -33,13 +33,13 @@ The Contact form is UI-only. Details are in `docs/MODULES.md`.
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite 7, React Router 7, Tailwind CSS 4, axios |
+| Frontend | Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, axios |
 | Backend | FastAPI, SQLAlchemy 2, Alembic, uvicorn (Python 3.14) |
 | Database | PostgreSQL |
 | Auth | JWT with refresh rotation and blacklist |
 | Integrations | Razorpay, Gmail SMTP, Google Gemini (LangChain) |
 
-The backend was moved from Django to FastAPI with the same API (history: `docs/MIGRATION.md`).
+The backend was moved from Django to FastAPI and the frontend from Vite + React Router to Next.js + TypeScript, both without changing the API or the look (history: `docs/MIGRATION.md`).
 
 ## Quick start
 
@@ -63,7 +63,7 @@ No Redis or Celery is needed. Details, including creating the first admin user, 
 
 ```powershell
 cd backend; .venv\Scripts\python -m pytest       # 128 backend tests
-cd ..; npx eslint .; npx vite build
+cd ..; npx eslint .; npm run typecheck; npm run build
 ```
 
 ## Documentation
