@@ -1,22 +1,38 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { FaSearch } from 'react-icons/fa';
 import { getBooks, getCategories } from "@/services/book.service";
 import Item from '@/components/books/Item';
 import type { Book } from "@/types";
 
+// /shop?search=... (from the navbar search) starts the shop with that search.
+// useSearchParams needs a Suspense boundary; a new search remounts the list with the new term.
 export default function ShopPage() {
+  return (
+    <Suspense fallback={null}>
+      <ShopFromUrl />
+    </Suspense>
+  );
+}
+
+function ShopFromUrl() {
+  const search = useSearchParams().get('search') ?? '';
+  return <ShopContent key={search} initialSearch={search} />;
+}
+
+function ShopContent({ initialSearch }: { initialSearch: string }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [categories, setCategories] = useState<string[]>(['All']);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
 
   // Search and Filters State
-  const [searchQuery, setSearchQuery] = useState(''); 
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [sortOption, setSortOption] = useState('price-asc');
+  const [sortOption, setSortOption] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const booksPerPage = 8;
 
@@ -99,7 +115,7 @@ export default function ShopPage() {
     setSearchQuery('');
     setSearchTerm('');
     setCategoryFilter('All');
-    setSortOption('price-asc');
+    setSortOption('newest');
     setCurrentPage(1);
   };
 
@@ -107,71 +123,57 @@ export default function ShopPage() {
     <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* HEADER & SEARCH SECTION */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span className="text-[11px] font-extrabold tracking-widest text-blue-600 uppercase">
-              Bookstore Catalog
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
-              Explore Our Collection
-            </h1>
-          </div>
+        {/* HEADING */}
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Shop Books</h1>
 
-          {/* Quick Category Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            {categories.map((cat) => {
-              const isSelected = categoryFilter.toLowerCase() === cat.toLowerCase();
-              return (
-                <button
-                  key={cat}
-                  onClick={() => changeCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm ${
-                    isSelected
-                      ? "bg-slate-900 text-white shadow-slate-900/10"
-                      : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-100"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* CONTROLS BAR */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row gap-3 items-center">
-          {/* Search Input */}
-          <div className="relative flex-1 w-full">
-            <FaSearch className="absolute left-3.5 top-3 text-slate-400 text-xs" />
+        {/* FILTER BAR: search, category and sort in one row (stacked on phones) */}
+        <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3 md:items-center">
+          <div className="relative flex-1">
+            <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
             <input
               type="text"
               placeholder="Search by book title or author..."
+              aria-label="Search books"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 rounded-xl text-xs font-semibold text-slate-800 outline-none transition"
+              className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 rounded-xl text-sm text-slate-800 outline-none transition"
             />
           </div>
 
+          <div className="grid grid-cols-2 md:flex gap-3">
+            <label className="flex items-center gap-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus-within:border-blue-500">
+              <span className="text-slate-500 shrink-0">Category</span>
+              <select
+                value={categories.find((c) => c.toLowerCase() === categoryFilter.toLowerCase()) ?? "All"}
+                onChange={(e) => changeCategory(e.target.value)}
+                className="w-full md:w-36 py-2.5 bg-transparent font-semibold text-slate-800 outline-none"
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </label>
 
+            <label className="flex items-center gap-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus-within:border-blue-500">
+              <span className="text-slate-500 shrink-0">Sort by</span>
+              <select
+                value={sortOption}
+                onChange={(e) => changeSort(e.target.value)}
+                className="w-full md:w-40 py-2.5 bg-transparent font-semibold text-slate-800 outline-none"
+              >
+                <option value="newest">Newest</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </label>
+          </div>
 
-          {/* Sort Option */}
-          <select
-            value={sortOption}
-            onChange={(e) => changeSort(e.target.value)}
-            className="px-3.5 py-2 bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-xl text-xs font-semibold text-slate-700 outline-none w-full sm:w-48"
-          >
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-
-          {/* Clear Filters Button */}
-          {(searchQuery || categoryFilter !== 'All' || sortOption !== 'price-asc') && (
+          {(searchQuery || categoryFilter !== 'All' || sortOption !== 'newest') && (
             <button
               onClick={handleClearFilters}
-              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition shrink-0"
             >
-              Reset Filters
+              Reset
             </button>
           )}
         </div>

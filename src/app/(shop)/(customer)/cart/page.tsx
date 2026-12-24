@@ -37,6 +37,8 @@ export default function CartPage() {
     );
   }
   const items = cart.items;
+  // Item counts everywhere are copies (3 x Tintin = 3 items), matching the subtotal line
+  const itemCount = items.reduce((acc, i) => acc + i.quantity, 0);
   const rawSubtotal = getCartTotal();
   const subtotal = rawSubtotal;
   const shippingFee = items.length > 0 ? (subtotal >= 499 ? 0 : 40) : 0;
@@ -75,7 +77,7 @@ export default function CartPage() {
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
                 <span>Your Shopping Cart</span>
                 <span className="text-xs bg-slate-900 text-white px-2.5 py-0.5 rounded-full font-bold">
-                  {items.length} {items.length === 1 ? 'Item' : 'Items'}
+                  {itemCount} {itemCount === 1 ? 'Item' : 'Items'}
                 </span>
               </h1>
               <p className="text-xs text-slate-500 mt-1">
@@ -219,7 +221,7 @@ export default function CartPage() {
                   <span>Add more books from Shop</span>
                 </Link>
                 <span className="text-slate-400">
-                  Subtotal items: <strong className="text-slate-700">{items.reduce((acc, i) => acc + i.quantity, 0)}</strong>
+                  Subtotal items: <strong className="text-slate-700">{itemCount}</strong>
                 </span>
               </div>
             </div>
@@ -229,7 +231,7 @@ export default function CartPage() {
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <h3 className="text-lg font-extrabold text-slate-900">Order Summary</h3>
                   <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-                    {items.length} {items.length === 1 ? 'Item' : 'Items'}
+                    {itemCount} {itemCount === 1 ? 'Item' : 'Items'}
                   </span>
                 </div>
                 {/* Shipping Free Progress Bar */}
@@ -256,7 +258,7 @@ export default function CartPage() {
                   price={subtotal}
                   shipping={shippingFee}
                   total={totalAmount}
-                  itemCount={items.reduce((acc, i) => acc + i.quantity, 0)}
+                  itemCount={itemCount}
                 />
                 {/* Coupon UI removed: the 10% "BOOK10" discount existed only in the
                     browser and was never applied by the backend, so customers were

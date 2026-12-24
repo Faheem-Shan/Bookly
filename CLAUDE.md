@@ -91,6 +91,7 @@ Bookstore/
   - use `logging`, never `print`
   - escape user input in HTML emails
 - Never hardcode backend URLs. Use `NEXT_PUBLIC_API_BASE_URL`.
+- **Colours and dark theme:** use the Tailwind colour classes (`bg-white`, `text-slate-900`, `bg-blue-600` …), never hex codes. `globals.css` maps them to the brand (blue = forest green) and swaps them for the dark theme (`class="dark"` on `<html>`, set by `ThemeToggle`). Text or buttons over a photo or video go inside `keep-light`.
 - Follow React and Next.js conventions: function components and hooks, `"use client"` for anything with state or browser APIs, shared state only in the two contexts, `localStorage` only in effects or handlers, show backend error messages.
 - Don't create unnecessary files, modules, dependencies or technologies. If one seems needed, explain why first.
 - **Keep media small:** compress before adding images or videos (photos ≤ 1920 px, WebP or JPEG about 80%, small favicon, videos without an audio track), and don't keep files the code doesn't reference. Page-specific third-party scripts (Razorpay) load only on their page. Uploaded covers are shrunk on the server (`book_service._shrink_cover`).
@@ -193,7 +194,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 ## 8. Things to know before changing code
 
 - **Settings** come from `backend/.env` (template: `backend/.env.example`). `EMAIL_BACKEND` can be `smtp`, `console`, `file` or `memory`.
-- **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`). Change all four together.
+- **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`) and in the home page's "Free delivery" strip (`src/app/(shop)/page.tsx`). Change all five together.
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
 - **Rate limiting** is stored in PostgreSQL (`api_rate_limit_hit`), so it holds across several backend processes.
 - **Production settings:** with `DEBUG=False` the API refuses a `SECRET_KEY` under 50 characters, hides `/docs`, and needs `CORS_ALLOWED_ORIGINS` (`docs/DEPLOYMENT.md`). Tests run with `DEBUG=False`.

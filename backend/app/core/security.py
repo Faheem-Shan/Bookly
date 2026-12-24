@@ -91,6 +91,8 @@ def user_attributes(username="", email="", first_name="", last_name=""):
 _EPOCH = datetime(2001, 1, 1)
 RESET_SALT = "django.contrib.auth.tokens.PasswordResetTokenGenerator"
 VERIFY_SALT = "accounts.tokens.EmailVerificationTokenGenerator"
+# Email change links: the new address is part of the salt, so a link only confirms the address it was sent to
+EMAIL_CHANGE_SALT = "bookly.EmailChangeTokenGenerator"
 _B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 

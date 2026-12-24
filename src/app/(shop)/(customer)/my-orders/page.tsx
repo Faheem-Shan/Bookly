@@ -174,7 +174,7 @@ export default function MyOrdersPage() {
       </div>
       {/* ── Order Tracking Modal ────────────────────────────────────────── */}
       {trackingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgb(0_0_0/0.6)] backdrop-blur-sm animate-fadeIn">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 relative max-h-[90vh] overflow-y-auto">
             {/* Close Button */}
             <button

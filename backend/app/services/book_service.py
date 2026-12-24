@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import func, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import selectinload
 
 from ..core import config
@@ -197,6 +198,22 @@ def _page_url(request, page):
 
 def all_categories(db):
     return db.scalars(select(Category).order_by(Category.name)).all()
+
+
+def category_book_stats(db):
+    """{category_id: (book count, cover)} in two queries, for the home page tiles.
+
+    The count is the same set of books the shop lists for that category (every book not deleted,
+    sold out or not), so the tile and the shop page agree. The cover prefers the newest in-stock
+    book, then the newest book with an image. Categories without books are absent."""
+    listed = Product.is_deleted.is_(False)
+    counts = dict(db.execute(select(Product.category_id, func.count()).where(listed)
+                             .group_by(Product.category_id)).all())
+    # DISTINCT ON (PostgreSQL): one cover per category, in-stock books first, newest first
+    covers = dict(db.execute(select(Product.category_id, Product.image).where(listed, Product.image.is_not(None))
+                             .ext(distinct_on(Product.category_id))
+                             .order_by(Product.category_id, (Product.stock > 0).desc(), Product.id.desc())).all())
+    return {category_id: (count, covers.get(category_id)) for category_id, count in counts.items()}
 
 
 def get_category(db, category_id):

@@ -144,7 +144,7 @@ const ProductDetails = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* ---------------- COLUMN 1 (4 cols): BOOK COVER DISPLAY ---------------- */}
-          <div className="lg:col-span-4 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center">
+          <div className="order-1 lg:col-span-4 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center">
             
             {/* 3D Book Cover Frame */}
             <div className="relative w-full max-w-[240px] sm:max-w-[280px] aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl shadow-slate-400/30 ring-1 ring-black/5 bg-slate-100 flex items-center justify-center">
@@ -184,7 +184,7 @@ const ProductDetails = () => {
           </div>
 
           {/* ---------------- COLUMN 2 (5 cols): SUMMARY & REVIEWS ---------------- */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="order-3 lg:order-2 lg:col-span-5 space-y-6">
             
             {/* Summary Card */}
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-3">
@@ -237,7 +237,8 @@ const ProductDetails = () => {
           </div>
 
           {/* ---------------- COLUMN 3 (3 cols): STICKY PURCHASE BOX ---------------- */}
-          <div className="lg:col-span-3">
+          {/* On phones the price box comes right after the cover and title (BS-024) */}
+          <div className="order-2 lg:order-3 lg:col-span-3">
             <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-5 sticky top-24">
               
               {/* PRICE DISPLAY */}
@@ -337,7 +338,7 @@ const ProductDetails = () => {
                       onClick={handleBuyNow}
                       className={`w-full py-3 rounded-xl font-bold text-xs transition-all shadow-sm ${
                         isAvailable
-                          ? "bg-amber-600 hover:bg-amber-700 text-white active:scale-95"
+                          ? "bg-blue-600 hover:bg-blue-700 text-white active:scale-95"
                           : "bg-slate-100 text-slate-400 cursor-not-allowed"
                       }`}
                     >

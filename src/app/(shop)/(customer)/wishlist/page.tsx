@@ -112,7 +112,7 @@ export default function WishlistPage() {
                       📖
                     </div>
                     {isOutOfStock && (
-                      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center rounded-lg">
+                      <div className="keep-light absolute inset-0 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center rounded-lg">
                         <span className="bg-rose-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-widest">
                           Out of Stock
                         </span>

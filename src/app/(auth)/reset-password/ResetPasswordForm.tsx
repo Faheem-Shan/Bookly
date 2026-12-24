@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { errorData } from "@/services/api";
 import * as authService from "@/services/auth.service";
+import PasswordInput from "@/components/common/PasswordInput";
 
 export default function ResetPasswordForm() {
     const searchParams = useSearchParams();
@@ -53,14 +54,12 @@ export default function ResetPasswordForm() {
 
             {/* Left panel — the form */}
             <div
-                className="flex-1 flex items-center justify-center px-6 py-12 order-2 md:order-1"
-                style={{ backgroundColor: "#FAF8F4" }}
+                className="flex-1 flex items-center justify-center px-6 py-12 order-2 md:order-1 bg-cream"
             >
                 <div className="w-full max-w-sm">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-2 mb-8 w-fit"
-                        style={{ color: "#221935" }}
+                        className="inline-flex items-center gap-2 mb-8 w-fit text-slate-900"
                     >
                         <span
                             className="text-2xl tracking-tight"
@@ -71,8 +70,8 @@ export default function ResetPasswordForm() {
                     </Link>
 
                     <h2
-                        className="text-3xl mb-1"
-                        style={{ fontFamily: "'Fraunces', serif", fontWeight: 600, color: "#221935" }}
+                        className="text-3xl mb-1 text-slate-900"
+                        style={{ fontFamily: "\'Fraunces\', serif", fontWeight: 600 }}
                     >
                         Set new password
                     </h2>
@@ -85,10 +84,9 @@ export default function ResetPasswordForm() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 New Password
                             </label>
-                            <input
-                                type="password"
+                            <PasswordInput
                                 placeholder="Enter new password"
-                                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
+                                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition"
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                                 required
@@ -99,10 +97,9 @@ export default function ResetPasswordForm() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Confirm New Password
                             </label>
-                            <input
-                                type="password"
+                            <PasswordInput
                                 placeholder="Confirm new password"
-                                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
+                                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition"
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 required
@@ -112,20 +109,13 @@ export default function ResetPasswordForm() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-3 rounded-lg text-white font-medium transition-colors disabled:cursor-not-allowed"
-                            style={{ backgroundColor: loading ? "#A99BD6" : "#6B54C4" }}
-                            onMouseEnter={(e) => {
-                                if (!loading) e.currentTarget.style.backgroundColor = "#5A45AD";
-                            }}
-                            onMouseLeave={(e) => {
-                                if (!loading) e.currentTarget.style.backgroundColor = "#6B54C4";
-                            }}
+                            className="w-full py-3 rounded-lg text-white font-medium transition-colors disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300"
                         >
                             {loading ? "Resetting..." : "Reset Password"}
                         </button>
 
                         <p className="text-center text-sm">
-                            <Link href="/login" className="hover:underline font-medium" style={{ color: "#6B54C4" }}>
+                            <Link href="/login" className="hover:underline font-medium text-blue-600">
                                 ← Back to Login
                             </Link>
                         </p>
@@ -134,7 +124,7 @@ export default function ResetPasswordForm() {
             </div>
 
             {/* Right panel — background image */}
-            <div className="relative w-full md:w-[50%] min-h-[220px] md:min-h-screen order-1 md:order-2 overflow-hidden bg-[#1B1330]">
+            <div className="relative w-full md:w-[50%] min-h-[220px] md:min-h-screen order-1 md:order-2 overflow-hidden bg-[#113b2b] keep-light">
                 <img
                     src="/images/bk.jpg"
                     alt="Path through the mountains, leading to a story"
@@ -145,7 +135,7 @@ export default function ResetPasswordForm() {
                     className="absolute inset-0 pointer-events-none"
                     style={{
                         background:
-                            "linear-gradient(180deg, rgba(27,19,48,0.15) 0%, rgba(27,19,48,0.05) 40%, rgba(27,19,48,0.7) 100%)",
+                            "linear-gradient(180deg, rgba(10,36,25,0.15) 0%, rgba(10,36,25,0.05) 40%, rgba(10,36,25,0.7) 100%)",
                     }}
                 />
 
@@ -156,7 +146,7 @@ export default function ResetPasswordForm() {
                     >
                         Almost back on the shelf.
                     </p>
-                    <p className="text-[#C9BEEF] text-xs tracking-wide mt-3">
+                    <p className="text-[#d6eadf] text-xs tracking-wide mt-3">
                         Every story starts on the shelf.
                     </p>
                 </div>

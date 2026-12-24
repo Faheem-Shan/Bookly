@@ -18,7 +18,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 
 | Method | Path | Access | Body / params | Success response |
 |---|---|---|---|---|
-| POST | `register/` | Public, throttled | `username`, `email`, `password` | 201 `{success, message}`. The user stays inactive until verified. 400 field errors (password validators, duplicate email or username). The verification email is queued with the account and retried if sending fails, so a mail outage doesn't block signup. |
+| POST | `register/` | Public, throttled | `username`, `email`, `password`, optional `confirm_password` (must equal `password` when sent: 400 `{confirm_password: [...]}`) | 201 `{success, message}`. The user stays inactive until verified. 400 field errors (password validators, duplicate email or username). The verification email is queued with the account and retried if sending fails, so a mail outage doesn't block signup. |
 | POST | `login/` | Public, throttled | `username`, `password` | 200 `{success, access, refresh, user:{id, username, email, first_name, last_name, role, is_blocked, date_joined}}`. 401 invalid; 403 blocked or unverified. |
 | POST | `token/refresh/` | Public | `refresh` | 200 `{access, refresh}`. **Store the new refresh token:** the old one is blacklisted. |
 | POST | `logout/` | Auth | `refresh` (must belong to you) | 204 |
@@ -26,7 +26,9 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | GET | `verify-email/?uid=&token=` | Public | from the email link | 200 `{message}`; 400 `{error}` |
 | POST | `forgot-password/` | Public, throttled | `email` | Always 200 (no user enumeration) |
 | POST | `reset-password/` | Public, throttled | `uid`, `token`, `new_password` | 200; 400 `{error}` (invalid link or weak password) |
-| GET / PATCH | `profile/` | Auth | PATCH: `first_name`, `last_name`, `email` | User object |
+| GET / PATCH | `profile/` | Auth | PATCH: `first_name`, `last_name`, `email` | GET: User object. PATCH: `{message, user}`; names are saved at once. A **new email is not saved**: the response adds `pending_email`, and a confirmation link goes to that address. 400 `{email: [...]}` invalid, or `{error}` already used. |
+| POST | `confirm-email-change/` | Public, throttled | `uid`, `email`, `token` (from the link) | 200 `{message}`; the account's email is now the new one. One use only; expires with the reset timeout. 400 invalid, expired, or address taken meanwhile. |
+| POST | `resend-verification/` | Public, throttled | `username` | Always 200 with the same message; a new verification link is emailed only if the account exists and isn't verified (checked after the response, so timing reveals nothing). |
 | POST | `change-password/` | Auth | `current_password`, `new_password`, `confirm_password` | 200. All refresh tokens are revoked. |
 
 ## Catalogue — `/api/products/` (`backend/app/routers/books.py`)
@@ -39,7 +41,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | DELETE | `{id}/` | Staff | Soft delete |
 | PATCH | `{id}/toggle-stock/` | Staff | Stock 0 ↔ 10 |
 | PATCH | `{id}/set-stock/` | Staff | `{quantity: int ≥ 0}` |
-| GET | `categories/`, `categories/{id}/` | Public | Unpaginated list `[{id, name}]` |
+| GET | `categories/`, `categories/{id}/` | Public | List (unpaginated, by name): `[{id, name, book_count, cover}]`, where `book_count` counts the books the shop lists for that category (not deleted; sold-out included) and `cover` is the newest in-stock book's image, else the newest book's (or null). Detail: `{id, name}`. |
 | GET | `category/{name}/` | Public | Unpaginated in-stock books of a category (name is case-insensitive) |
 
 **List query params:**

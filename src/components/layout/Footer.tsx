@@ -3,10 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { 
-  FaFacebookF, 
-  FaTwitter, 
-  FaInstagram, 
-  FaLinkedinIn, 
   FaEnvelope, 
   FaPhoneAlt, 
   FaPaperPlane 
@@ -43,23 +39,6 @@ const Footer = () => {
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               Your ultimate online bookstore for carefully curated literature, timeless classics, popular comics, and regional bestsellers.
             </p>
-            {/* Social Icons */}
-            <div className="flex items-center gap-3 pt-2">
-              {[
-                { icon: FaFacebookF, href: "#" },
-                { icon: FaTwitter, href: "#" },
-                { icon: FaInstagram, href: "#" },
-                { icon: FaLinkedinIn, href: "#" },
-              ].map((item, idx) => (
-                <a
-                  key={idx}
-                  href={item.href}
-                  className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-400 hover:text-white flex items-center justify-center transition-all duration-300"
-                >
-                  <item.icon className="text-xs" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* COL 2: Quick Links */}
@@ -125,6 +104,8 @@ const Footer = () => {
               />
               <button
                 type="submit"
+                aria-label="Subscribe to the newsletter"
+                title="Subscribe"
                 className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shrink-0 shadow-sm transition flex items-center justify-center"
               >
                 <FaPaperPlane />
@@ -148,8 +129,8 @@ const Footer = () => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-medium text-slate-500">
           <p>© {new Date().getFullYear()} Bookly Inc. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link href="/contact" className="hover:text-slate-300 transition">Privacy Policy</Link>
-            <Link href="/contact" className="hover:text-slate-300 transition">Terms of Service</Link>
+            <Link href="/privacy" className="hover:text-slate-300 transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-slate-300 transition">Terms of Service</Link>
           </div>
         </div>
       </div>

@@ -5,12 +5,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
+import { errorMessage } from "@/services/api";
+import * as authService from "@/services/auth.service";
+import PasswordInput from "@/components/common/PasswordInput";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { login } = useAuth();
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resending, setResending] = useState(false);
   const router = useRouter();
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const data = await authService.resendVerification(username);
+      toast.success(data.message, { duration: 6000 });
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't send the link. Please try again later."));
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,6 +41,7 @@ export default function LoginPage() {
 
     if (!result.success) {
       toast.error(result.message);
+      setNeedsVerification(result.message.toLowerCase().includes("verify your email"));
       return;
     }
 
@@ -41,14 +59,12 @@ export default function LoginPage() {
 
       {/* Left panel — the form */}
       <div
-        className="flex-1 flex items-center justify-center px-6 py-12 order-2 md:order-1"
-        style={{ backgroundColor: "#FAF8F4" }}
+        className="flex-1 flex items-center justify-center px-6 py-12 order-2 md:order-1 bg-cream"
       >
         <div className="w-full max-w-sm">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 mb-8 w-fit"
-            style={{ color: "#221935" }}
+            className="inline-flex items-center gap-2 mb-8 w-fit text-slate-900"
           >
             <span
               className="text-2xl tracking-tight"
@@ -59,8 +75,8 @@ export default function LoginPage() {
           </Link>
 
           <h2
-            className="text-3xl mb-1"
-            style={{ fontFamily: "'Fraunces', serif", fontWeight: 600, color: "#221935" }}
+            className="text-3xl mb-1 text-slate-900"
+            style={{ fontFamily: "\'Fraunces\', serif", fontWeight: 600 }}
           >
             Login
           </h2>
@@ -77,7 +93,7 @@ export default function LoginPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
+                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition"
                 placeholder="Enter username"
                 required
               />
@@ -87,38 +103,43 @@ export default function LoginPage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Password
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
+                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition"
                 placeholder="Enter password"
                 required
               />
               <div className="flex justify-end mt-1">
                 <Link
                   href="/forgot-password"
-                  className="text-xs hover:underline font-medium"
-                  style={{ color: "#6B54C4" }}
+                  className="text-xs hover:underline font-medium text-blue-600"
                 >
                   Forgot Password?
                 </Link>
               </div>
+              {needsVerification && (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={resending}
+                  className="mt-2 text-xs font-medium hover:underline disabled:opacity-60 text-blue-600"
+                >
+                  {resending ? "Sending..." : "Didn't get the email? Resend verification link"}
+                </button>
+              )}
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 rounded-lg text-white font-medium transition-colors"
-              style={{ backgroundColor: "#6B54C4" }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#5A45AD")}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#6B54C4")}
+              className="w-full py-3 rounded-lg text-white font-medium transition-colors bg-blue-600 hover:bg-blue-700"
             >
               Login
             </button>
 
             <p className="text-center text-sm text-gray-600">
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="hover:underline font-medium" style={{ color: "#6B54C4" }}>
+              <Link href="/signup" className="hover:underline font-medium text-blue-600">
                 Sign up
               </Link>
             </p>
@@ -127,7 +148,7 @@ export default function LoginPage() {
       </div>
 
       {/* Right panel — background image */}
-      <div className="relative w-full md:w-[50%] min-h-[220px] md:min-h-screen order-1 md:order-2 overflow-hidden bg-[#1B1330]">
+      <div className="relative w-full md:w-[50%] min-h-[220px] md:min-h-screen order-1 md:order-2 overflow-hidden bg-[#113b2b] keep-light">
         <img
           src="/images/bk.jpg"
           alt="Path through the mountains, leading to a story"
@@ -139,7 +160,7 @@ export default function LoginPage() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "linear-gradient(180deg, rgba(27,19,48,0.15) 0%, rgba(27,19,48,0.05) 40%, rgba(27,19,48,0.7) 100%)",
+              "linear-gradient(180deg, rgba(10,36,25,0.15) 0%, rgba(10,36,25,0.05) 40%, rgba(10,36,25,0.7) 100%)",
           }}
         />
 
@@ -150,7 +171,7 @@ export default function LoginPage() {
           >
             Welcome back, reader.
           </p>
-          <p className="text-[#C9BEEF] text-xs tracking-wide mt-3">
+          <p className="text-[#d6eadf] text-xs tracking-wide mt-3">
             Every story starts on the shelf.
           </p>
         </div>

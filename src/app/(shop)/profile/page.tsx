@@ -19,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { errorData } from "@/services/api";
 import * as authService from "@/services/auth.service";
 import type { Role, User } from "@/types";
+import PasswordInput from "@/components/common/PasswordInput";
 
 // The profile image is kept only in the browser (saved with the user in localStorage)
 type UserWithAvatar = User & { avatar?: string };
@@ -40,6 +41,7 @@ interface PasswordData {
 
 function ProfileContent() {
   const { user, updateUser } = useAuth();
+  const [pendingEmail, setPendingEmail] = useState("");
   const [activeTab, setActiveTab] = useState("profile");
   const [profileData, setProfileData] = useState<ProfileData>({
     username: "",
@@ -106,7 +108,14 @@ function ProfileContent() {
         last_name: profileData.last_name,
         email: profileData.email,
       });
-      toast.success("Profile updated successfully!");
+      if (data?.pending_email) {
+        // The email changes only after the link sent to the new address is opened
+        toast.success(data.message, { duration: 7000 });
+        setPendingEmail(data.pending_email);
+        setProfileData((prev) => ({ ...prev, email: data.user.email || "" }));
+      } else {
+        toast.success("Profile updated successfully!");
+      }
       if (data?.user) {
         updateUser(data.user);
       }
@@ -342,6 +351,11 @@ function ProfileContent() {
                       placeholder="your.email@example.com"
                       className="w-full px-3.5 py-2.5 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 rounded-xl text-xs font-semibold text-slate-800 outline-none transition"
                     />
+                    {pendingEmail && (
+                      <p className="text-[11px] font-medium text-amber-700">
+                        Waiting for confirmation: we sent a link to {pendingEmail}. Your email changes after you open it.
+                      </p>
+                    )}
                   </div>
                   {/* First Name */}
                   <div className="space-y-1.5">
@@ -412,8 +426,7 @@ function ProfileContent() {
                       <FaKey className="text-slate-400 text-xs" />
                       <span>Current Password</span>
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={passwordData.current_password}
                       onChange={(e) =>
@@ -432,8 +445,7 @@ function ProfileContent() {
                       <FaLock className="text-slate-400 text-xs" />
                       <span>New Password</span>
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={passwordData.new_password}
                       onChange={(e) =>
@@ -452,8 +464,7 @@ function ProfileContent() {
                       <FaLock className="text-slate-400 text-xs" />
                       <span>Confirm New Password</span>
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={passwordData.confirm_password}
                       onChange={(e) =>

@@ -4,15 +4,16 @@ from sqlalchemy.orm import Session
 
 from ..core.dependencies import get_optional_user, read_payload, require_staff
 from ..database.connection import get_db
-from ..schemas.book import category_json, product_json
+from ..schemas.book import category_json, category_summary_json, product_json
 from ..services import book_service
 
 router = APIRouter(prefix="/api/products", tags=["catalogue"])
 
 
 @router.get("/categories/")
-def list_categories(db: Session = Depends(get_db), user=Depends(get_optional_user)):
-    return [category_json(c) for c in book_service.all_categories(db)]
+def list_categories(request: Request, db: Session = Depends(get_db), user=Depends(get_optional_user)):
+    stats = book_service.category_book_stats(db)
+    return [category_summary_json(request, c, stats) for c in book_service.all_categories(db)]
 
 
 @router.get("/categories/{category_id}/")

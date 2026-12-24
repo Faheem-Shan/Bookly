@@ -27,10 +27,10 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 ## M01 — Accounts & Authentication
 
 **Does:**
-- registration with email verification
+- registration with email verification, and "resend verification link" from the login page
 - JWT login, refresh with rotation, and logout (blacklist)
 - forgot and reset password, change password
-- profile and a username check
+- profile and a username check; a new email is applied only after the link sent to it is opened (`/confirm-email`)
 - blocked users rejected on every request
 
 **APIs:** `/api/auth/*` (`docs/API.md`)
@@ -59,7 +59,7 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 - `components/books/ProductDetails.tsx`: `/product/<slug>-<id>` and `/shop/<category>/<id>`
 - `components/books/Item.tsx`: book card
 
-**Incomplete:** the home-page category tiles (`components/books/Categories.tsx`) come from the static list in `assets/data.ts`, not from the API.
+**Home page:** the category tiles (`components/books/Categories.tsx`) come from `GET /api/products/categories/` (categories with books, the same count the shop shows, and a cover); the four tiles in `assets/data.ts` are only shown until the API answers or if it fails. Featured Books lists in-stock books only (`?in_stock=true`).
 
 ## M03 — Cart & Wishlist
 

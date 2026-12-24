@@ -5,6 +5,7 @@ export interface RegisterData {
   username: string;
   email: string;
   password: string;
+  confirm_password?: string;
 }
 
 export const login = async (username: string, password: string) =>
@@ -29,8 +30,15 @@ export const verifyEmail = async (uid: string, token: string) =>
 
 export const getProfile = async () => (await api.get<User>("auth/profile/")).data;
 
+// A new email isn't saved at once: the response carries pending_email and a link goes to that address
 export const updateProfile = async (data: Pick<User, "first_name" | "last_name" | "email">) =>
-  (await api.patch<MessageResponse & { user: User }>("auth/profile/", data)).data;
+  (await api.patch<MessageResponse & { user: User; pending_email?: string }>("auth/profile/", data)).data;
+
+export const confirmEmailChange = async (uid: string, email: string, token: string) =>
+  (await api.post<MessageResponse>("auth/confirm-email-change/", { uid, email, token })).data;
+
+export const resendVerification = async (username: string) =>
+  (await api.post<MessageResponse>("auth/resend-verification/", { username })).data;
 
 export const changePassword = async (data: { current_password: string; new_password: string; confirm_password: string }) =>
   (await api.post<MessageResponse>("auth/change-password/", data)).data;

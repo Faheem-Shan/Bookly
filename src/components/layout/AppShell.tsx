@@ -8,8 +8,13 @@ import { CartProvider } from "@/context/CartContext";
 import BookAssistant from "@/components/common/BookAssistant";
 import Footer from "@/components/layout/Footer";
 
-// Pages that show no footer (besides the admin panel)
-const NO_FOOTER = ["/login", "/signup", "/forgot-password", "/reset-password", "/cart", "/address", "/payment"];
+// The footer is for browsing and information pages (home, shop, book, contact, privacy, terms).
+// Sign-in pages, checkout and the customer's own pages (profile, orders, wishlist) stay without it.
+const NO_FOOTER = [
+  "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/confirm-email",
+  "/cart", "/address", "/payment",
+  "/profile", "/my-orders", "/wishlist",
+];
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -21,7 +26,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <CartProvider>
         <main className="min-h-screen flex flex-col">
           <Toaster position="bottom-right" toastOptions={{ duration: 3000 }} />
-          <div className="flex-1">{children}</div>
+          {/* On phones, keep space under the content so the chat button never hides the last buttons (BS-020) */}
+          <div className={`flex-1 ${isAdmin ? "" : "pb-20 sm:pb-0"}`}>{children}</div>
           {!isAdmin && <BookAssistant />}
           {showFooter && <Footer />}
         </main>

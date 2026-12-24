@@ -224,7 +224,7 @@ export default function AdminDashboardPage() {
 
                 <StatCard
                     icon={FaUsers}
-                    title="Registered Customers"
+                    title="Registered Accounts"
                     value={stats.totalUsers}
                     subtitle="Total registered accounts"
                     badgeText="Active Shoppers"

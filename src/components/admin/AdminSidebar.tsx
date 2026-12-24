@@ -16,6 +16,7 @@ import { FaChartBar } from "react-icons/fa";
 import { useAuth } from '@/context/AuthContext';
 import toast from 'react-hot-toast';
 import logoImg from '@/assets/images/logo.png';
+import ThemeToggle from "@/components/common/ThemeToggle";
 
 const navItems = [
   { name: 'Dashboard', path: '/admin', icon: HiOutlineViewGrid, exact: true },
@@ -105,6 +106,8 @@ const AdminSidebar = () => {
           <p className="text-xs font-bold text-gray-900 truncate">{user?.username || "Administrator"}</p>
           <p className="text-[10px] text-gray-500 font-medium">Logged in as Admin</p>
         </div>
+
+        <ThemeToggle className="mx-3 my-1" />
 
         <button
           onClick={handleLogout}
