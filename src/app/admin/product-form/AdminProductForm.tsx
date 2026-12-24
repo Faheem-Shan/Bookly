@@ -224,7 +224,7 @@ const AdminProductForm = () => {
                 </div>
 
                 <div className="md:col-span-3">
-                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Book Cover Image</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Book Cover Image *</label>
 
                     <div className="relative border-2 border-dashed border-gray-300 rounded-2xl p-6 hover:border-black transition-colors bg-gray-50/50 flex flex-col items-center justify-center text-center cursor-pointer">
                         <input

@@ -254,12 +254,12 @@ export default function AdminOrdersPage() {
                 <table className="min-w-full divide-y divide-gray-100">
                     <thead className="bg-gray-50/70">
                         <tr>
-                            <th className="px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Order</th>
-                            <th className="px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Customer & Destination</th>
-                            <th className="px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Items Snapshot</th>
-                            <th className="px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Total</th>
-                            <th className="px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Status</th>
-                            <th className="px-6 py-3.5 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Action</th>
+                            <th className="px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Order</th>
+                            <th className="hidden md:table-cell px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Customer & Destination</th>
+                            <th className="hidden lg:table-cell px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Items Snapshot</th>
+                            <th className="hidden md:table-cell px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Total</th>
+                            <th className="px-3 md:px-6 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th className="hidden md:table-cell px-3 md:px-6 py-3.5 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Action</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-50">
@@ -269,12 +269,22 @@ export default function AdminOrdersPage() {
 
                             return (
                                 <tr key={order.id} className="hover:bg-gray-50/60 transition-colors">
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-3 md:px-6 py-4 whitespace-nowrap">
                                         <p className="text-sm font-mono font-bold text-gray-900">{order.order_number || `ORD-${10000 + order.id}`}</p>
                                         <p className="text-xs text-gray-400 mt-0.5">{formatDate(order.created_at)}</p>
+                                        {/* Phones: customer, total and details here instead of in their own columns */}
+                                        <div className="md:hidden mt-1.5 space-y-1.5">
+                                            <p className="text-sm font-semibold text-gray-900">{customerName} · ₹{Number(order.total || 0).toFixed(2)}</p>
+                                            <button
+                                                onClick={() => setSelectedOrderModal(order)}
+                                                className="px-3 py-1 rounded-lg bg-gray-100 text-gray-800 font-bold text-sm"
+                                            >
+                                                View Details
+                                            </button>
+                                        </div>
                                     </td>
                                     
-                                    <td className="px-6 py-4 text-sm">
+                                    <td className="hidden md:table-cell px-3 md:px-6 py-4 text-sm">
                                         <p className="font-bold text-gray-900">{customerName}</p>
                                         <p className="text-gray-500 truncate max-w-[180px]">
                                             {order.shipping_city || order.shipping_pincode ? `📍 ${[order.shipping_city, order.shipping_pincode && `(${order.shipping_pincode})`].filter(Boolean).join(' ')}` : ''}
@@ -291,7 +301,7 @@ export default function AdminOrdersPage() {
                                         )}
                                     </td>
 
-                                    <td className="px-6 py-4 text-sm">
+                                    <td className="hidden lg:table-cell px-3 md:px-6 py-4 text-sm">
                                         <div className="max-h-16 overflow-y-auto space-y-1">
                                             {order.items?.map((item, idx) => (
                                                 <p key={idx} className="text-gray-700 truncate max-w-[200px]">
@@ -301,11 +311,11 @@ export default function AdminOrdersPage() {
                                         </div>
                                     </td>
 
-                                    <td className="px-6 py-4 whitespace-nowrap text-base font-semibold text-gray-900">
+                                    <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-base font-semibold text-gray-900">
                                         ₹{Number(order.total || 0).toFixed(2)}
                                     </td>
 
-                                    <td className="px-6 py-4">
+                                    <td className="px-3 md:px-6 py-4">
                                         <StatusDropdown
                                             orderId={order.id}
                                             orderNumber={order.order_number || `ORD-${10000 + order.id}`}
@@ -314,7 +324,7 @@ export default function AdminOrdersPage() {
                                         />
                                     </td>
 
-                                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                                    <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-center">
                                         <button 
                                             onClick={() => setSelectedOrderModal(order)}
                                             className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white text-gray-800 font-bold text-sm transition-all shadow-sm"

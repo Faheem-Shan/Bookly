@@ -45,20 +45,20 @@ const StatCard = ({ icon: Icon, title, value, subtitle, badgeText, badgeType = '
     };
 
     return (
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow transition-all duration-200 relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow transition-all duration-200 relative overflow-hidden group">
             <div className="flex items-start justify-between">
                 <div>
-                    <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">{title}</p>
-                    <h3 className="text-2xl font-bold text-gray-900 mt-1.5 tracking-tight">{value}</h3>
-                    {subtitle && <p className="text-sm text-gray-500 mt-0.5 font-normal">{subtitle}</p>}
+                    <p className="text-xs sm:text-sm font-semibold text-gray-500 uppercase sm:tracking-wider">{title}</p>
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1 sm:mt-1.5 tracking-tight">{value}</h3>
+                    {subtitle && <p className="hidden sm:block text-sm text-gray-500 mt-0.5 font-normal">{subtitle}</p>}
                 </div>
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${iconBg} ${iconColor} transition-transform group-hover:scale-105 duration-200 shadow-sm flex-shrink-0`}>
+                <div className={`hidden sm:flex w-11 h-11 rounded-xl items-center justify-center ${iconBg} ${iconColor} transition-transform group-hover:scale-105 duration-200 shadow-sm flex-shrink-0`}>
                     <Icon className="text-lg" />
                 </div>
             </div>
 
             {badgeText && (
-                <div className="mt-4 pt-3 border-t border-gray-50 flex items-center">
+                <div className="mt-3 sm:mt-4 pt-3 border-t border-gray-50 flex items-center">
                     <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badgeStyles[badgeType]}`}>
                         {badgeText}
                     </span>
@@ -188,7 +188,7 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* ── 4 Main KPI Cards (Medium Clean Sizing) ──────────────────────── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 <StatCard
                     icon={FaRupeeSign}
                     title="Total Revenue"
@@ -224,7 +224,7 @@ export default function AdminDashboardPage() {
 
                 <StatCard
                     icon={FaUsers}
-                    title="Registered Accounts"
+                    title="Accounts"
                     value={stats.totalUsers}
                     subtitle="Total registered accounts"
                     badgeText="Active Shoppers"
@@ -241,59 +241,59 @@ export default function AdminDashboardPage() {
                     <p className="text-sm text-gray-500 mt-0.5">Shortcuts to manage your bookstore operations</p>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                     <Link
                         href="/admin/product-form"
-                        className="flex flex-col items-center justify-center p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
+                        className="flex flex-col items-center justify-center p-3 sm:p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
                     >
-                        <div className="w-12 h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaPlus className="text-base" />
                         </div>
-                        <span className="text-base font-bold text-gray-900 group-hover:text-white">Add Book</span>
+                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Add Book</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Create listing</span>
                     </Link>
 
                     <Link
                         href="/admin/orders"
-                        className="flex flex-col items-center justify-center p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
+                        className="flex flex-col items-center justify-center p-3 sm:p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
                     >
-                        <div className="w-12 h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaBoxOpen className="text-base" />
                         </div>
-                        <span className="text-base font-bold text-gray-900 group-hover:text-white">Orders</span>
+                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Orders</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Manage & Dispatch</span>
                     </Link>
 
                     <Link
                         href="/admin/products"
-                        className="flex flex-col items-center justify-center p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
+                        className="flex flex-col items-center justify-center p-3 sm:p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
                     >
-                        <div className="w-12 h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaBookOpen className="text-base" />
                         </div>
-                        <span className="text-base font-bold text-gray-900 group-hover:text-white">Book Catalog</span>
+                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Book Catalog</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">{stats.totalProducts} Books</span>
                     </Link>
 
                     <Link
                         href="/admin/order-stats"
-                        className="flex flex-col items-center justify-center p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
+                        className="flex flex-col items-center justify-center p-3 sm:p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
                     >
-                        <div className="w-12 h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaChartLine className="text-base" />
                         </div>
-                        <span className="text-base font-bold text-gray-900 group-hover:text-white">Sales Reports</span>
+                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Sales Reports</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Revenue & Trends</span>
                     </Link>
 
                     <Link
                         href="/admin/categories"
-                        className="flex flex-col items-center justify-center p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
+                        className="flex flex-col items-center justify-center p-3 sm:p-5 rounded-2xl bg-gray-50/80 hover:bg-slate-900 hover:text-white group border border-gray-100 transition-all text-center shadow-sm hover:shadow"
                     >
-                        <div className="w-12 h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaTags className="text-base" />
                         </div>
-                        <span className="text-base font-bold text-gray-900 group-hover:text-white">Categories</span>
+                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Categories</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Genres & Tags</span>
                     </Link>
                 </div>

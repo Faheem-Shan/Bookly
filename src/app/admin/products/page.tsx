@@ -215,7 +215,7 @@ export default function AdminProductListPage() {
                 <table className="min-w-full divide-y divide-gray-100">
                     <thead className="bg-gray-50/70">
                         <tr>
-                            <th className="px-4 py-3.5 text-center w-10">
+                            <th className="hidden md:table-cell px-4 py-3.5 text-center w-10">
                                 <input 
                                     type="checkbox" 
                                     checked={isAllSelected}
@@ -223,11 +223,11 @@ export default function AdminProductListPage() {
                                     className="rounded border-gray-300 text-slate-900 focus:ring-slate-900 cursor-pointer w-4 h-4"
                                 />
                             </th>
-                            <th className="px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Book</th>
-                            <th className="px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Category</th>
-                            <th className="px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Price</th>
-                            <th className="px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Stock Units</th>
-                            <th className="px-5 py-3.5 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                            <th className="px-3 md:px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Book</th>
+                            <th className="hidden md:table-cell px-3 md:px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Category</th>
+                            <th className="hidden md:table-cell px-3 md:px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Price</th>
+                            <th className="hidden md:table-cell px-3 md:px-5 py-3.5 text-left text-sm font-bold text-gray-500 uppercase tracking-wider">Stock Units</th>
+                            <th className="px-3 md:px-5 py-3.5 text-center text-sm font-bold text-gray-500 uppercase tracking-wider">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-50">
@@ -239,7 +239,7 @@ export default function AdminProductListPage() {
                             return (
                                 <tr key={product.id} className={`transition-colors ${isSelected ? 'bg-indigo-50/40' : 'hover:bg-gray-50/60'}`}>
                                     {/* Selection Checkbox */}
-                                    <td className="px-4 py-4 text-center">
+                                    <td className="hidden md:table-cell px-4 py-4 text-center">
                                         <input 
                                             type="checkbox"
                                             checked={isSelected}
@@ -249,7 +249,7 @@ export default function AdminProductListPage() {
                                     </td>
 
                                     {/* Book Image + Title + Author */}
-                                    <td className="px-5 py-4 whitespace-nowrap">
+                                    <td className="px-3 md:px-5 py-4 md:whitespace-nowrap">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-14 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 border border-gray-200 shadow-sm relative flex items-center justify-center">
                                                 {fullImgUrl ? (
@@ -272,7 +272,7 @@ export default function AdminProductListPage() {
                                                     📖
                                                 </div>
                                             </div>
-                                            <div className="max-w-xs">
+                                            <div className="max-w-[9.5rem] sm:max-w-xs">
                                                 <p className="font-bold text-sm text-gray-900 truncate" title={product.title}>
                                                     {product.title}
                                                 </p>
@@ -284,19 +284,29 @@ export default function AdminProductListPage() {
                                                         🔥 Popular
                                                     </span>
                                                 )}
+                                                {/* Phones: price and stock here instead of in their own columns */}
+                                                <div className="md:hidden mt-1.5 flex flex-wrap items-center gap-2 text-sm">
+                                                    <span className="font-semibold text-gray-900">₹{product.offer_price || product.price}</span>
+                                                    <button
+                                                        onClick={() => handleSetStock(product.id, product.stock)}
+                                                        className={`px-2 py-0.5 rounded-lg text-xs font-bold text-white ${isAvailable ? 'bg-emerald-600' : 'bg-rose-600'}`}
+                                                    >
+                                                        {isAvailable ? `${product.stock} in stock` : 'Out of stock'}
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
 
                                     {/* Category Badge */}
-                                    <td className="px-5 py-4 whitespace-nowrap">
+                                    <td className="hidden md:table-cell px-3 md:px-5 py-4 whitespace-nowrap">
                                         <span className="px-2.5 py-0.5 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 border border-gray-200">
                                             {product.category_name || 'General'}
                                         </span>
                                     </td>
 
                                     {/* Price */}
-                                    <td className="px-5 py-4 whitespace-nowrap text-sm">
+                                    <td className="hidden md:table-cell px-3 md:px-5 py-4 whitespace-nowrap text-sm">
                                         <div className="flex flex-col">
                                             <span className="font-semibold text-gray-900">
                                                 ₹{product.offer_price || product.price}
@@ -310,7 +320,7 @@ export default function AdminProductListPage() {
                                     </td>
 
                                     {/* Stock Units & Toggle */}
-                                    <td className="px-5 py-4 whitespace-nowrap">
+                                    <td className="hidden md:table-cell px-3 md:px-5 py-4 whitespace-nowrap">
                                         <div className="flex items-center gap-3">
                                             <span className="font-bold text-sm text-gray-900 min-w-[50px]">
                                                 {product.stock} units
@@ -328,16 +338,16 @@ export default function AdminProductListPage() {
                                     </td>
 
                                     {/* Actions */}
-                                    <td className="px-5 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                    <td className="px-3 md:px-5 py-4 whitespace-nowrap text-center text-sm font-medium">
                                         <button 
                                             onClick={() => router.push(`/admin/product-form?id=${product.id}`)} 
-                                            className="px-3 py-1 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white mr-2 font-bold text-sm transition"
+                                            className="block md:inline-block w-full md:w-auto px-3 py-1 rounded-lg bg-gray-100 hover:bg-slate-900 hover:text-white mb-1.5 md:mb-0 md:mr-2 font-bold text-sm transition"
                                         >
                                             Edit
                                         </button>
                                         <button 
                                             onClick={() => handleDelete(product.id, product.title)} 
-                                            className="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white font-bold text-sm transition"
+                                            className="block md:inline-block w-full md:w-auto px-3 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white font-bold text-sm transition"
                                         >
                                             Delete
                                         </button>
