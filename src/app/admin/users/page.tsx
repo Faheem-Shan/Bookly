@@ -6,6 +6,7 @@ import { errorMessage } from "@/services/api";
 import { getUsers, toggleUserBlock } from "@/services/admin.service";
 import { useAuth } from "@/context/AuthContext";
 import type { User } from "@/types";
+import { FiShield } from 'react-icons/fi';
 
 export default function AdminUserListPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -157,7 +158,7 @@ export default function AdminUserListPage() {
                     <td className="px-2 sm:px-3 md:px-6 py-4 whitespace-nowrap text-center">
                       {isProtected ? (
                         <span className="text-sm text-gray-400 font-semibold italic bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 inline-block cursor-not-allowed">
-                          🛡️ Protected<span className="hidden sm:inline"> (Admin)</span>
+                          <FiShield className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />Protected<span className="hidden sm:inline"> (Admin)</span>
                         </span>
                       ) : (
                         <button

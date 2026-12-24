@@ -6,6 +6,7 @@ import { HiOutlineChevronDown, HiOutlineDownload, HiOutlineSearch } from 'react-
 import { errorMessage } from '@/services/api';
 import { getAdminOrders, refundOrder, updateOrderStatus } from '@/services/admin.service';
 import type { AdminOrder, OrderStatus } from '@/types';
+import { FiPhone } from 'react-icons/fi';
 
 interface StatusDropdownProps {
     orderId: number;
@@ -270,7 +271,7 @@ export default function AdminOrdersPage() {
                             return (
                                 <tr key={order.id} className="hover:bg-gray-50/60 transition-colors">
                                     <td className="px-3 md:px-6 py-4 whitespace-nowrap">
-                                        <p className="text-sm font-mono font-bold text-gray-900">{order.order_number || `ORD-${10000 + order.id}`}</p>
+                                        <p className="text-sm font-mono font-medium text-gray-900">{order.order_number || `ORD-${10000 + order.id}`}</p>
                                         <p className="text-xs text-gray-400 mt-0.5">{formatDate(order.created_at)}</p>
                                         {/* Phones: customer, total and details here instead of in their own columns */}
                                         <div className="md:hidden mt-1.5 space-y-1.5">
@@ -287,7 +288,7 @@ export default function AdminOrdersPage() {
                                     <td className="hidden md:table-cell px-3 md:px-6 py-4 text-sm">
                                         <p className="font-bold text-gray-900">{customerName}</p>
                                         <p className="text-gray-500 truncate max-w-[180px]">
-                                            {order.shipping_city || order.shipping_pincode ? `📍 ${[order.shipping_city, order.shipping_pincode && `(${order.shipping_pincode})`].filter(Boolean).join(' ')}` : ''}
+                                            {[order.shipping_city, order.shipping_pincode && `(${order.shipping_pincode})`].filter(Boolean).join(' ')}
                                         </p>
                                         <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded mt-1 ${
                                             isPaid ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
@@ -368,7 +369,7 @@ export default function AdminOrdersPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-sm">
                             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
                                 <p className="font-bold text-gray-500 uppercase tracking-wider text-xs mb-1">Customer & Payment</p>
-                                <p className="font-bold text-gray-900 text-base">{selectedOrderModal.shipping_full_name || selectedOrderModal.customer_name}</p>
+                                <p className="font-medium text-gray-900 text-base">{selectedOrderModal.shipping_full_name || selectedOrderModal.customer_name}</p>
                                 <p className="text-gray-600 mt-1">Payment: <strong>{selectedOrderModal.payment_method || (selectedOrderModal.razorpay_payment_id ? 'Razorpay' : 'COD')}</strong></p>
                                 {selectedOrderModal.razorpay_payment_id && (
                                     <p className="font-mono text-xs text-gray-400 mt-0.5">Payment ID: {selectedOrderModal.razorpay_payment_id}</p>
@@ -405,7 +406,7 @@ export default function AdminOrdersPage() {
                                         <>
                                             {street && <p className="text-gray-700">{street}</p>}
                                             {cityLine && <p className="text-gray-700">{cityLine}</p>}
-                                            {o.shipping_phone && <p className="text-gray-500 mt-1">📞 {o.shipping_phone}</p>}
+                                            {o.shipping_phone && <p className="text-gray-500 mt-1 flex items-center gap-1.5"><FiPhone className="h-3.5 w-3.5" /> {o.shipping_phone}</p>}
                                         </>
                                     );
                                 })()}

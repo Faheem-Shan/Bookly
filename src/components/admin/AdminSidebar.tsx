@@ -75,8 +75,8 @@ const AdminSidebar = () => {
       onMouseLeave={() => setIsHovered(false)}
       onKeyDown={(e) => e.key === 'Escape' && setDrawerOpen(false)}
       className={`h-screen bg-white border-r border-gray-100 shadow-sm flex-col flex-shrink-0 select-none transition-all duration-300 ease-in-out ${
-        drawerOpen ? 'flex fixed inset-y-0 left-0 z-50 w-64' : 'hidden md:flex z-30'
-      } ${isHovered ? 'md:w-64' : 'md:w-20'}`}
+        drawerOpen ? 'flex fixed inset-y-0 left-0 z-50 w-56' : 'hidden md:flex z-30'
+      } ${isHovered ? 'md:w-56' : 'md:w-20'}`}
     >
       {/* BRAND / LOGO HEADER */}
       <div className="relative h-20 px-4 border-b border-gray-100 flex items-center justify-start overflow-hidden">
@@ -135,7 +135,7 @@ const AdminSidebar = () => {
         <div className={`px-2 py-1 transition-all duration-300 whitespace-nowrap overflow-hidden ${
           expanded ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0 h-0 py-0'
         }`}>
-          <p className="text-sm font-bold text-gray-900 truncate">{user?.username || "Administrator"}</p>
+          <p className="text-sm font-medium text-gray-900 truncate">{user?.username || "Administrator"}</p>
           <p className="text-xs text-gray-500 font-medium">Logged in as Admin</p>
         </div>
 

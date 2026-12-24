@@ -186,7 +186,7 @@ export default function AdminOrderStatsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2.5">
-            <span>📊</span> Order Reports & Financial Analytics
+            Order Reports & Financial Analytics
           </h1>
           <p className="text-sm md:text-base text-gray-500 mt-0.5">Real-time revenue metrics, order status breakdown, and top performing titles.</p>
         </div>
@@ -255,7 +255,7 @@ export default function AdminOrderStatsPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-base font-bold text-gray-900">Order Status Distribution</h2>
+                <h2 className="text-base font-semibold text-gray-900">Order Status Distribution</h2>
                 <p className="text-sm text-gray-400">Breakdown of orders across all fulfillment stages</p>
               </div>
             </div>
@@ -308,8 +308,8 @@ export default function AdminOrderStatsPage() {
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="mb-4">
-              <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span>🔥</span> Top Selling Books
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                Top Selling Books
               </h2>
               <p className="text-sm text-gray-400">Most popular titles by units sold</p>
             </div>
@@ -349,31 +349,31 @@ export default function AdminOrderStatsPage() {
         
         {/* Payment Channels Breakdown (1 Col) */}
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-          <h3 className="text-base font-bold text-gray-900 mb-1">Payment Methods Breakdown</h3>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">Payment Methods Breakdown</h3>
           <p className="text-sm text-gray-400 mb-4">Revenue distribution by channel</p>
 
           <div className="space-y-3">
             <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold text-blue-900">Online (Razorpay)</p>
+                <p className="text-sm font-medium text-blue-900">Online (Razorpay)</p>
                 <p className="text-xs text-blue-600">{onlineCount} orders</p>
               </div>
-              <p className="text-base font-bold text-blue-950">₹{onlineRevenue.toFixed(2)}</p>
+              <p className="text-base font-medium text-blue-950">₹{onlineRevenue.toFixed(2)}</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-100 flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold text-amber-900">Cash on Delivery (COD)</p>
+                <p className="text-sm font-medium text-amber-900">Cash on Delivery (COD)</p>
                 <p className="text-xs text-amber-600">{codCount} orders</p>
               </div>
-              <p className="text-base font-bold text-amber-950">₹{codRevenue.toFixed(2)}</p>
+              <p className="text-base font-medium text-amber-950">₹{codRevenue.toFixed(2)}</p>
             </div>
           </div>
         </div>
 
         {/* Detailed Status Breakdown Table (2 Cols) */}
         <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
-          <h3 className="text-base font-bold text-gray-900 mb-1">Fulfillment Status Summary</h3>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">Fulfillment Status Summary</h3>
           <p className="text-sm text-gray-400 mb-4">Detailed order volume and revenue contribution per status</p>
 
           <div className="overflow-x-auto">

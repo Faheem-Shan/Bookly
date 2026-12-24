@@ -134,7 +134,7 @@ export default function MyOrdersPage() {
                   <div className="px-6 py-4 bg-gray-50/30 flex flex-wrap justify-between items-center gap-4">
                     <div className="space-y-1 text-xs">
                       <p className="text-gray-600">
-                        Payment: <span className={`font-bold ${order.refunded_at ? 'text-emerald-700' : isPaid ? 'text-green-600' : 'text-amber-600'}`}>{order.refunded_at ? 'REFUNDED' : isPaid ? 'PAID' : 'Pending (COD)'}</span>
+                        Payment: <span className={`font-bold ${order.refunded_at ? 'text-emerald-700' : isPaid ? 'text-green-600' : 'text-amber-600'}`}>{order.refunded_at ? 'Refunded' : isPaid ? 'Paid' : 'Pending (COD)'}</span>
                         <span className="mx-2 text-gray-300">|</span>
                         Method: <span className="font-semibold text-gray-700">{paymentMethod}</span>
                       </p>

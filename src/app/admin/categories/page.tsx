@@ -55,7 +55,7 @@ export default function AdminCategoryListPage() {
 
     // Delete Category
     const handleDelete = async (id: number, name: string) => {
-        if (!window.confirm(`Delete category: "${name}"?`)) return;
+        if (!window.confirm(`Delete the category "${name}"?\n\nThis only works when no books are in it.`)) return;
 
         try {
             await deleteCategory(id);

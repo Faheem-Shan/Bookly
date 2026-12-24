@@ -7,6 +7,7 @@ import { HiOutlineSearch, HiOutlineTrash, HiOutlineCheck, HiOutlineBan, HiOutlin
 import { deleteProduct, getAdminProducts, setProductStock } from '@/services/admin.service';
 import { getMediaUrl } from '@/utils/media';
 import type { Book } from '@/types';
+import { FiBook } from 'react-icons/fi';
 
 export default function AdminProductListPage() {
     const [products, setProducts] = useState<Book[]>([]);
@@ -63,7 +64,7 @@ export default function AdminProductListPage() {
 
     // Single item delete
     const handleDelete = async (id: number, name: string) => {
-        if (!window.confirm(`Are you sure you want to delete product: "${name}"?`)) {
+        if (!window.confirm(`Delete "${name}"?\n\nIt will be hidden from the shop. Past orders keep their record.`)) {
             return;
         }
 
@@ -112,7 +113,7 @@ export default function AdminProductListPage() {
 
     const handleBulkDelete = async () => {
         if (selectedIds.length === 0) return;
-        if (!window.confirm(`Are you sure you want to permanently delete ${selectedIds.length} selected books?`)) return;
+        if (!window.confirm(`Delete ${selectedIds.length} selected books?\n\nThey will be hidden from the shop. Past orders keep their record.`)) return;
 
         try {
             await Promise.all(
@@ -172,7 +173,7 @@ export default function AdminProductListPage() {
                         <span className="w-6 h-6 rounded-full bg-rose-500 text-white font-semibold text-sm flex items-center justify-center">
                             {selectedIds.length}
                         </span>
-                        <span className="text-sm font-bold">Books Selected</span>
+                        <span className="text-sm font-medium">Books Selected</span>
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
@@ -269,11 +270,11 @@ export default function AdminProductListPage() {
                                                     className="w-full h-full bg-gray-100 font-bold text-gray-400 text-base flex items-center justify-center"
                                                     style={{ display: fullImgUrl ? 'none' : 'flex' }}
                                                 >
-                                                    📖
+                                                    <FiBook className="h-5 w-5" />
                                                 </div>
                                             </div>
                                             <div className="max-w-[7.5rem] min-[360px]:max-w-[9.5rem] sm:max-w-xs">
-                                                <p className="font-bold text-sm text-gray-900 truncate" title={product.title}>
+                                                <p className="font-medium text-sm text-gray-900 truncate" title={product.title}>
                                                     {product.title}
                                                 </p>
                                                 {product.author && (
@@ -281,7 +282,7 @@ export default function AdminProductListPage() {
                                                 )}
                                                 {product.popular && (
                                                     <span className="inline-block bg-amber-50 text-amber-700 text-xs font-semibold px-1.5 py-0.2 rounded mt-0.5 border border-amber-200">
-                                                        🔥 Popular
+                                                        Popular
                                                     </span>
                                                 )}
                                                 {/* Phones: price and stock here instead of in their own columns */}
@@ -322,7 +323,7 @@ export default function AdminProductListPage() {
                                     {/* Stock Units & Toggle */}
                                     <td className="hidden md:table-cell px-3 md:px-5 py-4 whitespace-nowrap">
                                         <div className="flex items-center gap-3">
-                                            <span className="font-bold text-sm text-gray-900 min-w-[50px]">
+                                            <span className="font-medium text-sm text-gray-900 min-w-[50px]">
                                                 {product.stock} units
                                             </span>
                                             <button

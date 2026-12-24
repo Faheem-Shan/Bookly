@@ -151,20 +151,10 @@ export default function AdminDashboardPage() {
         <div className="space-y-6 max-w-7xl mx-auto">
             
             {/* ── Top Header Banner ───────────────────────────────────────────── */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <div>
-                    <div className="flex items-center gap-2 mb-1">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Live System
-                        </span>
-                        <span className="text-gray-300">•</span>
-                        <span className="text-sm text-gray-500 font-medium">{currentDate}</span>
-                    </div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Dashboard</h1>
-                    <p className="text-sm md:text-base text-gray-500 mt-0.5">
-                        Real-time overview of bookstore sales, orders, catalog & inventory.
-                    </p>
+                    <p className="text-sm md:text-base text-gray-500 mt-0.5">{currentDate}</p>
                 </div>
 
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -192,8 +182,6 @@ export default function AdminDashboardPage() {
                     title="Total revenue"
                     value={`₹${Number(stats.totalRevenue).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                     subtitle="Gross sales across orders"
-                    badgeText="Active Revenue"
-                    badgeType="success"
                     iconBg="bg-emerald-50"
                     iconColor="text-emerald-600"
                 />
@@ -203,8 +191,6 @@ export default function AdminDashboardPage() {
                     title="Total orders"
                     value={stats.totalOrders}
                     subtitle={`${stats.deliveredOrders} orders completed`}
-                    badgeText={`${stats.deliveredOrders} Delivered`}
-                    badgeType="info"
                     iconBg="bg-blue-50"
                     iconColor="text-blue-600"
                 />
@@ -214,8 +200,8 @@ export default function AdminDashboardPage() {
                     title="Pending orders"
                     value={stats.pendingOrders}
                     subtitle="Awaiting dispatch or verification"
-                    badgeText={stats.pendingOrders > 0 ? `${stats.pendingOrders} Needs Attention` : "All Clear"}
-                    badgeType={stats.pendingOrders > 0 ? "warning" : "success"}
+                    badgeText={stats.pendingOrders > 0 ? `${stats.pendingOrders} need attention` : undefined}
+                    badgeType="warning"
                     iconBg="bg-amber-50"
                     iconColor="text-amber-600"
                 />
@@ -225,8 +211,6 @@ export default function AdminDashboardPage() {
                     title="Accounts"
                     value={stats.totalUsers}
                     subtitle="Total registered accounts"
-                    badgeText="Active Shoppers"
-                    badgeType="neutral"
                     iconBg="bg-indigo-50"
                     iconColor="text-indigo-600"
                 />
@@ -235,7 +219,7 @@ export default function AdminDashboardPage() {
             {/* ── Quick Action Hub ────────────────────────────────────────────── */}
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <div className="mb-4">
-                    <h2 className="text-base font-bold text-gray-900">Quick Actions Hub</h2>
+                    <h2 className="text-base font-semibold text-gray-900">Quick Actions Hub</h2>
                     <p className="text-sm text-gray-500 mt-0.5">Shortcuts to manage your bookstore operations</p>
                 </div>
 
@@ -247,7 +231,7 @@ export default function AdminDashboardPage() {
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaPlus className="text-base" />
                         </div>
-                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Add Book</span>
+                        <span className="text-sm sm:text-base font-semibold text-gray-900 group-hover:text-white leading-tight">Add Book</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Create listing</span>
                     </Link>
 
@@ -258,7 +242,7 @@ export default function AdminDashboardPage() {
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaBoxOpen className="text-base" />
                         </div>
-                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Orders</span>
+                        <span className="text-sm sm:text-base font-semibold text-gray-900 group-hover:text-white leading-tight">Orders</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Manage & Dispatch</span>
                     </Link>
 
@@ -269,7 +253,7 @@ export default function AdminDashboardPage() {
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaBookOpen className="text-base" />
                         </div>
-                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Book Catalog</span>
+                        <span className="text-sm sm:text-base font-semibold text-gray-900 group-hover:text-white leading-tight">Book Catalog</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">{stats.totalProducts} Books</span>
                     </Link>
 
@@ -280,7 +264,7 @@ export default function AdminDashboardPage() {
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaChartLine className="text-base" />
                         </div>
-                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Sales Reports</span>
+                        <span className="text-sm sm:text-base font-semibold text-gray-900 group-hover:text-white leading-tight">Sales Reports</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Revenue & Trends</span>
                     </Link>
 
@@ -291,7 +275,7 @@ export default function AdminDashboardPage() {
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white group-hover:bg-slate-800 flex items-center justify-center text-slate-900 group-hover:text-white shadow-sm mb-2.5 transition-colors">
                             <FaTags className="text-base" />
                         </div>
-                        <span className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-white leading-tight">Categories</span>
+                        <span className="text-sm sm:text-base font-semibold text-gray-900 group-hover:text-white leading-tight">Categories</span>
                         <span className="text-sm text-gray-500 group-hover:text-gray-300 mt-0.5">Genres & Tags</span>
                     </Link>
                 </div>
@@ -305,7 +289,7 @@ export default function AdminDashboardPage() {
                     <div>
                         <div className="flex items-center justify-between mb-4">
                             <div>
-                                <h2 className="text-base font-bold text-gray-900">Recent Customer Orders</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Recent Customer Orders</h2>
                                 <p className="text-sm text-gray-500">Last 5 purchases made in the store</p>
                             </div>
                             <Link 
@@ -375,7 +359,7 @@ export default function AdminDashboardPage() {
                     <div>
                         <div className="flex items-center justify-between mb-4">
                             <div>
-                                <h2 className="text-base font-bold text-gray-900">Catalog & Stock Health</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Catalog & Stock Health</h2>
                                 <p className="text-sm text-gray-500">Inventory status overview</p>
                             </div>
                         </div>
@@ -421,7 +405,7 @@ export default function AdminDashboardPage() {
                         ) : (
                             <div className="bg-emerald-50/60 border border-emerald-100 rounded-xl p-4 text-center">
                                 <FaCheckCircle className="text-emerald-500 text-xl mx-auto mb-1.5" />
-                                <p className="text-sm font-bold text-emerald-900">All books are in stock</p>
+                                <p className="text-sm font-medium text-emerald-900">All books are in stock</p>
                                 <p className="text-xs text-emerald-600 mt-0.5">No immediate restocking required.</p>
                             </div>
                         )}

@@ -244,7 +244,7 @@ const AdminProductForm = () => {
                                     alt="Preview"
                                     className="h-40 w-28 object-cover rounded-xl border shadow-md"
                                 />
-                                <p className="text-sm font-bold text-emerald-700 mt-1">✓ Cover Image Selected (Click or drag to change)</p>
+                                <p className="text-sm font-medium text-emerald-700 mt-1">✓ Cover Image Selected (Click or drag to change)</p>
                             </div>
                         ) : (
                             <div className="space-y-2 py-4">
@@ -252,7 +252,7 @@ const AdminProductForm = () => {
                                     📸
                                 </div>
                                 <div>
-                                    <p className="text-sm font-bold text-gray-800">Click to upload or drag & drop</p>
+                                    <p className="text-sm font-medium text-gray-800">Click to upload or drag & drop</p>
                                     <p className="text-xs text-gray-500 mt-0.5">PNG, JPG, or WEBP (Max 5MB)</p>
                                 </div>
                             </div>
@@ -270,7 +270,7 @@ const AdminProductForm = () => {
 
                 <div className="md:col-span-3 flex items-center gap-2.5 py-1">
                     <input id="isPopular" name="isPopular" type="checkbox" checked={productData.isPopular} onChange={handleChange} className="h-4 w-4 rounded border-gray-300 text-slate-900 focus:ring-slate-900 cursor-pointer" />
-                    <label htmlFor="isPopular" className="text-gray-800 font-bold text-sm cursor-pointer">Mark as Popular</label>
+                    <label htmlFor="isPopular" className="text-gray-800 font-medium text-sm cursor-pointer">Mark as Popular</label>
                 </div>
 
                 <div className="md:col-span-3 flex justify-end gap-3 mt-4">
