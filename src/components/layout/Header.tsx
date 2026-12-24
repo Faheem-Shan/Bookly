@@ -98,12 +98,16 @@ const Header = () => {
       <div className="max-padd-container flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
 
         {/* LOGO */}
-        <Link href="/" className="flex items-center gap-2 justify-self-start">
-          <img src={logoImg.src} alt="Bookly" className="h-7" />
-          <span className="text-xl font-semibold">
-            Bookl<span className="text-blue-600">y.</span>
-          </span>
-        </Link>
+        {/* LEFT: logo and search (search sits here so the right side has room for more icons) */}
+        <div className="flex items-center gap-3 lg:gap-6 justify-self-start">
+          <Link href="/" className="flex items-center gap-2">
+            <img src={logoImg.src} alt="Bookly" className="h-7" />
+            <span className="text-xl font-semibold">
+              Bookl<span className="text-blue-600">y.</span>
+            </span>
+          </Link>
+          <QuickMenu isAdmin={isAdmin} loggedIn={!!user} />
+        </div>
 
         {/* NAV (DESKTOP) */}
         <nav ref={navRef} className="relative hidden md:flex gap-1 lg:gap-2 bg-gray-100/80 rounded-full px-2 py-1">
@@ -129,8 +133,6 @@ const Header = () => {
 
         {/* RIGHT ICONS */}
         <div className="flex items-center gap-4 justify-self-end">
-          <QuickMenu isAdmin={isAdmin} loggedIn={!!user} />
-
           <ThemeToggle />
 
           {/* ADMIN SHORTCUT BADGE (Only for Admins) */}
