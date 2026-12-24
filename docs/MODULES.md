@@ -27,10 +27,10 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 ## M01 — Accounts & Authentication
 
 **Does:**
-- registration with email verification
+- registration with email verification, and "resend verification link" from the login page
 - JWT login, refresh with rotation, and logout (blacklist)
 - forgot and reset password, change password
-- profile and a username check
+- profile and a username check; a new email is applied only after the link sent to it is opened (`/confirm-email`)
 - blocked users rejected on every request
 
 **APIs:** `/api/auth/*` (`docs/API.md`)

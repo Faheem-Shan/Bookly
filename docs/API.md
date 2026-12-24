@@ -26,7 +26,9 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | GET | `verify-email/?uid=&token=` | Public | from the email link | 200 `{message}`; 400 `{error}` |
 | POST | `forgot-password/` | Public, throttled | `email` | Always 200 (no user enumeration) |
 | POST | `reset-password/` | Public, throttled | `uid`, `token`, `new_password` | 200; 400 `{error}` (invalid link or weak password) |
-| GET / PATCH | `profile/` | Auth | PATCH: `first_name`, `last_name`, `email` | User object |
+| GET / PATCH | `profile/` | Auth | PATCH: `first_name`, `last_name`, `email` | GET: User object. PATCH: `{message, user}`; names are saved at once. A **new email is not saved**: the response adds `pending_email`, and a confirmation link goes to that address. 400 `{email: [...]}` invalid, or `{error}` already used. |
+| POST | `confirm-email-change/` | Public, throttled | `uid`, `email`, `token` (from the link) | 200 `{message}`; the account's email is now the new one. One use only; expires with the reset timeout. 400 invalid, expired, or address taken meanwhile. |
+| POST | `resend-verification/` | Public, throttled | `username` | Always 200 with the same message; a new verification link is emailed only if the account exists and isn't verified (checked after the response, so timing reveals nothing). |
 | POST | `change-password/` | Auth | `current_password`, `new_password`, `confirm_password` | 200. All refresh tokens are revoked. |
 
 ## Catalogue — `/api/products/` (`backend/app/routers/books.py`)
