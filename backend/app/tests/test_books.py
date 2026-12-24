@@ -155,6 +155,28 @@ def test_non_image_upload_rejected(client, make_category, staff_headers):
     assert response.status_code == 400 and "image" in response.json()
 
 
+def test_large_cover_is_shrunk_to_1200px_jpeg(client, make_category, staff_headers):
+    big = BytesIO()
+    Image.new("RGB", (1400, 2142), "navy").save(big, format="PNG")  # like the 1.4 MB book_5.png
+    response = client.post(LIST, headers=staff_headers, data={
+        "title": "Big cover", "author": "A", "description": "D", "price": "199", "category": str(make_category().id),
+    }, files={"image": ("big cover.png", big.getvalue(), "image/png")})
+    assert response.status_code == 201, response.text
+    stored = Path(config.MEDIA_ROOT) / response.json()["image"].split("/media/")[1]
+    assert stored.suffix == ".jpg"
+    with Image.open(stored) as image:
+        assert image.format == "JPEG" and max(image.size) == 1200 and image.size == (784, 1200)  # aspect kept
+
+
+def test_small_cover_is_saved_exactly_as_uploaded(client, make_category, staff_headers):
+    original = _png()
+    response = client.post(LIST, headers=staff_headers, data={
+        "title": "Small cover", "author": "A", "description": "D", "price": "199", "category": str(make_category().id),
+    }, files={"image": ("small.png", original, "image/png")})
+    stored = Path(config.MEDIA_ROOT) / response.json()["image"].split("/media/")[1]
+    assert stored.suffix == ".png" and stored.read_bytes() == original
+
+
 # ── Filters, sorting, pagination ─────────────────────────────────────────────
 
 def _three_books(make_category, make_product):
