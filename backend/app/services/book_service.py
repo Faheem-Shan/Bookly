@@ -18,6 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from ..core import config
 from ..models import Category, Product
+from ..models.book import LANGUAGES
 from ..schemas.book import REQUIRED, boolean_field, decimal_field, integer_field
 from ..utils.exceptions import ApiError
 
@@ -92,6 +93,11 @@ def validated_product_fields(payload, db, partial, current=None):
         fields["stock"] = integer_field(payload["stock"], errors, "stock")
     if "popular" in payload:
         fields["popular"] = boolean_field(payload["popular"], errors, "popular")
+    if "language" in payload:
+        if payload["language"] in LANGUAGES:
+            fields["language"] = payload["language"]
+        else:
+            errors["language"] = [f'"{payload["language"]}" is not a valid choice.']
 
     if "category" in payload:
         raw = payload["category"]
@@ -150,6 +156,10 @@ def filtered(query, params):
     category = params.get("category")
     if category and category != "All":
         query = query.join(Category).where(func.lower(Category.name) == category.lower())
+
+    language = params.get("language")
+    if language and language != "All":
+        query = query.where(func.lower(Product.language) == language.lower())
 
     author = params.get("author")
     if author:

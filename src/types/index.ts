@@ -34,6 +34,7 @@ export interface Book {
   title: string;
   author: string;
   description: string;
+  language: string;
   price: string;
   offer_price: string | null;
   stock: number;

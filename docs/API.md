@@ -41,6 +41,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | DELETE | `{id}/` | Staff | Soft delete |
 | PATCH | `{id}/toggle-stock/` | Staff | Stock 0 ↔ 10 |
 | PATCH | `{id}/set-stock/` | Staff | `{quantity: int ≥ 0}` |
+| GET | `languages/` | Public | The languages a book can have: `["English", "Malayalam", "Hindi", "Tamil"]` (list in `models/book.py`). Create and update accept `language` from this list (default English; any other value returns 400 `{"language": [...]}`). |
 | GET | `categories/`, `categories/{id}/` | Public | List (unpaginated, by name): `[{id, name, book_count, cover}]`, where `book_count` counts the books the shop lists for that category (not deleted; sold-out included) and `cover` is the newest in-stock book's image, else the newest book's (or null). Detail: `{id, name}`. |
 | GET | `category/{name}/` | Public | Unpaginated in-stock books of a category (name is case-insensitive) |
 
@@ -50,6 +51,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 |---|---|
 | `search` | Matches title or author |
 | `category` | Category name; `All` means no filter |
+| `language` | Book language (case-insensitive); `All` means no filter |
 | `author` | Author filter |
 | `min_price`, `max_price` | Filter on the effective price (offer price if set). Invalid values return 400. |
 | `in_stock` | `true` or `false` |
@@ -57,7 +59,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | `sort` | `price-asc`/`cheapest`, `price-desc`/`most-expensive`; anything else means newest first |
 | `page` | Page number |
 
-**Product object:** `id, title, author, description, price, offer_price, stock, is_in_stock, popular, image, category, category_name, created_at`
+**Product object:** `id, title, author, description, language, price, offer_price, stock, is_in_stock, popular, image, category, category_name, created_at`
 
 ## Cart — `/api/cart/` (`backend/app/routers/cart.py`)
 

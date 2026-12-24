@@ -12,7 +12,7 @@ REQUIRED = "This field is required."
 def product_json(request, product):
     return {
         "id": product.id, "title": product.title, "author": product.author,
-        "description": product.description, "price": money(product.price),
+        "description": product.description, "language": product.language, "price": money(product.price),
         "offer_price": money(product.offer_price), "stock": product.stock,
         "is_in_stock": product.stock > 0, "popular": product.popular,
         "image": media_url(request, product.image), "category": product.category_id,

@@ -16,6 +16,10 @@ class Category(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+# The languages a book can be in. To add one, add it here (no migration needed).
+LANGUAGES = ("English", "Malayalam", "Hindi", "Tamil")
+
+
 class Product(Base):
     __tablename__ = "products_product"
 
@@ -24,6 +28,7 @@ class Product(Base):
     category_id: Mapped[int] = mapped_column(ForeignKey("products_category.id", ondelete="RESTRICT"))
     title: Mapped[str] = mapped_column(String(200))
     author: Mapped[str] = mapped_column(String(200))
+    language: Mapped[str] = mapped_column(String(20), default="English", server_default="English")
     description: Mapped[str] = mapped_column(Text)
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     offer_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))

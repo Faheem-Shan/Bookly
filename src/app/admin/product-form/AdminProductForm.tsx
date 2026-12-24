@@ -5,12 +5,14 @@ import toast from 'react-hot-toast';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { errorData } from '@/services/api';
 import { createProduct, getAdminCategories, getAdminProduct, replaceProduct } from '@/services/admin.service';
+import { getLanguages } from '@/services/book.service';
 import type { Category } from '@/types';
 
 interface ProductFormData {
     name: string;
     description: string;
     category: number | string; // Category ID
+    language: string;
     price: string;
     offerPrice: string;
     stock: number | string; // Numerical stock quantity
@@ -23,6 +25,7 @@ const initialProductData: ProductFormData = {
     name: '',
     description: '',
     category: '', // Category ID
+    language: 'English',
     price: '',
     offerPrice: '',
     stock: 10,     // Numerical stock quantity
@@ -34,6 +37,7 @@ const initialProductData: ProductFormData = {
 const AdminProductForm = () => {
     const [productData, setProductData] = useState<ProductFormData>(initialProductData);
     const [categories, setCategories] = useState<Category[]>([]);
+    const [languages, setLanguages] = useState<string[]>(['English']);
     const searchParams = useSearchParams();
     const productId = searchParams.get('id');
     const isEditMode = Boolean(productId);
@@ -51,6 +55,7 @@ const AdminProductForm = () => {
     const fetchCategories = async () => {
         try {
             setCategories(await getAdminCategories());
+            setLanguages(await getLanguages());
         } catch (err) {
             console.error(err);
             toast.error('Could not load categories');
@@ -66,6 +71,7 @@ const AdminProductForm = () => {
                 name: data.title || '',
                 description: data.description || '',
                 category: data.category || '',
+                language: data.language || 'English',
                 price: data.price || '',
                 offerPrice: data.offer_price || '',
                 stock: data.stock !== undefined ? data.stock : 10,
@@ -128,6 +134,7 @@ const AdminProductForm = () => {
         formData.append('title', productData.name);
         formData.append('author', productData.author);
         formData.append('category', String(productData.category));
+        formData.append('language', productData.language);
         formData.append('price', String(parseFloat(productData.price)));
         // An empty offer price must be sent as '' (stored as NULL). parseFloat('')
         // produced "NaN", which the API rejected, so books without an offer
@@ -182,12 +189,21 @@ const AdminProductForm = () => {
                     <input type="text" name="author" value={productData.author} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none text-xs font-semibold" placeholder="Author name" required />
                 </div>
 
-                <div className="md:col-span-2">
+                <div>
                     <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Category *</label>
                     <select name="category" value={productData.category} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white text-xs font-semibold" required>
                         <option value="">Select Category</option>
                         {categories.map(cat => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Language *</label>
+                    <select name="language" value={productData.language} onChange={handleChange} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-slate-900 outline-none bg-white text-xs font-semibold" required>
+                        {languages.map(lang => (
+                            <option key={lang} value={lang}>{lang}</option>
                         ))}
                     </select>
                 </div>

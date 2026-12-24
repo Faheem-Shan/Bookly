@@ -2,7 +2,7 @@
 
 PostgreSQL, configured by `DATABASE_URL` in `backend/.env`. SQLAlchemy 2 models live in `backend/app/models/`; the schema is managed by **Alembic** (`backend/alembic/`).
 
-**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields`, `0004_rate_limit_hits` and `0005_email_outbox`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
+**Local database: `bookly`.** On 2026-12-24 it was created as an exact copy of the earlier `bookstore` database (all data), stamped at Alembic `0001_baseline`, then upgraded to `0002_database_delete_rules` and later `0003_order_refund_fields`, `0004_rate_limit_hits`, `0005_email_outbox` and `0006_book_language`. The old `bookstore` database is unchanged and can be dropped when no longer needed.
 
 The table names come from the original Django backend (`auth_user`, `products_product`, …) and were kept so existing data needed no conversion. `bookly` also still holds Django's own tables, which the app no longer uses: `django_migrations`, `django_session`, `django_admin_log`, `django_content_type`, and the `auth_group` and `auth_permission` tables. They're harmless; dropping them is a separate, approved migration.
 
@@ -46,6 +46,7 @@ The admin API also refuses (409) to delete a category with active books. For a c
 |---|---|---|
 | `products_category` | `name` (100), `created_at` | Name uniqueness (case-insensitive) is checked by the API, not the database |
 | `products_product` | `title`, `author` (200), `description` | |
+| | `language` (20, default `English`) | One of `LANGUAGES` in `models/book.py` (English, Malayalam, Hindi, Tamil), checked by the API. Categories are for genres. |
 | | `price`, `offer_price` (Numeric 10,2; offer nullable) | Customer price = `offer_price or price`. The API rejects negatives and offer > price. |
 | | `stock` (int ≥ 0) | Deducted at order time; restored on cancel |
 | | `popular`, `image` (path under `media/`), `created_at` | |
@@ -107,6 +108,7 @@ Unverified online orders can only move to CANCELLED or FAILED. Moving to CANCELL
 | `0003_order_refund_fields` | Adds two nullable columns to `orders_order`: `razorpay_refund_id`, `refunded_at`. Existing rows stay NULL (not refunded). Reversible: the downgrade drops the columns (losing only refund records made after it). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
 | `0004_rate_limit_hits` | New table `api_rate_limit_hit` (id, key, hit_at; indexes on key and hit_at) for rate limits shared by every API process. Rows live about a minute. New table only; reversible (the downgrade drops it). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
 | `0005_email_outbox` | New table `email_outbox` (to, subject, body, status, attempts, next attempt, last error, timestamps; index on status + next_attempt_at). New table only; reversible (the downgrade drops the queue). Applied to `bookly` on 2026-12-24 with row counts unchanged. |
+| `0006_book_language` | New column `products_product.language` (not null, default `English`). Books whose category is named English, Malayalam, Hindi or Tamil get that language; the rest (for example Comic) get English. Only the new column is written; reversible (the downgrade drops it). Applied to `bookly` on 2026-12-24: 17 books, 9 English, 6 Malayalam, 1 Hindi, 1 Tamil. |
 
 Verified 2026-12-24:
 - **Fresh database:** an empty database built with `alembic upgrade head` matches the models exactly (`alembic check`: no changes).

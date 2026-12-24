@@ -44,7 +44,7 @@ def test_anonymous_can_browse_and_sees_the_django_shape(client, make_product):
     assert detail["price"] == "350.00" and detail["offer_price"] == "210.00"
     assert detail["is_in_stock"] is True and detail["category_name"] == "Fiction"
     assert detail["created_at"].endswith("Z") and "is_deleted" not in detail
-    assert set(detail) == {"id", "title", "author", "description", "price", "offer_price", "stock",
+    assert set(detail) == {"id", "title", "author", "description", "language", "price", "offer_price", "stock",
                            "is_in_stock", "popular", "image", "category", "category_name", "created_at"}
 
 
@@ -298,3 +298,36 @@ def test_category_list_counts_what_the_shop_lists_and_prefers_an_in_stock_cover(
     assert rows["Tamil"]["book_count"] == 2 and rows["Tamil"]["cover"].endswith("/media/products/tamil-sold.jpg")
     assert rows["Poetry"]["book_count"] == 0 and rows["Poetry"]["cover"] is None
     assert set(rows["English"]) == {"id", "name", "book_count", "cover"}
+
+
+def test_book_language_defaults_validates_and_filters(client, make_category, make_product, staff_headers):
+    category = make_category("Classics")
+    created = client.post(LIST, json={"title": "Chemmeen", "author": "Thakazhi", "description": "D",
+                                      "price": "200", "category": category.id}, headers=staff_headers)
+    assert created.status_code == 201 and created.json()["language"] == "English"  # default
+
+    book_id = created.json()["id"]
+    changed = client.patch(f"{LIST}{book_id}/", json={"language": "Malayalam"}, headers=staff_headers)
+    assert changed.status_code == 200 and changed.json()["language"] == "Malayalam"
+
+    refused = client.patch(f"{LIST}{book_id}/", json={"language": "Klingon"}, headers=staff_headers)
+    assert refused.status_code == 400 and "language" in refused.json()
+    assert client.get(f"{LIST}{book_id}/").json()["language"] == "Malayalam"  # nothing saved
+
+    make_product(category=category, title="Godaan", language="Hindi")
+    titles = lambda q: [b["title"] for b in client.get(f"{LIST}?{q}").json()["results"]]
+    assert titles("language=malayalam") == ["Chemmeen"]  # case does not matter
+    assert titles("language=Hindi&category=Classics") == ["Godaan"]
+    assert sorted(titles("language=All")) == ["Chemmeen", "Godaan"]
+
+
+def test_language_list_is_public(client):
+    response = client.get("/api/products/languages/")
+    assert response.status_code == 200 and response.json() == ["English", "Malayalam", "Hindi", "Tamil"]
+
+
+def test_customer_cannot_set_language(client, make_product, auth_headers, make_user):
+    book = make_product()
+    make_user()
+    response = client.patch(f"{LIST}{book.id}/", json={"language": "Tamil"}, headers=auth_headers())
+    assert response.status_code == 403
