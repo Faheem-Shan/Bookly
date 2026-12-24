@@ -193,7 +193,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 ## 8. Things to know before changing code
 
 - **Settings** come from `backend/.env` (template: `backend/.env.example`). `EMAIL_BACKEND` can be `smtp`, `console`, `file` or `memory`.
-- **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`). Change all four together.
+- **Shipping rule:** free when the subtotal is ₹499 or more, otherwise ₹40. It lives in `backend/app/services/order_service.py` and is mirrored in the `cart`, `address` and `payment` pages (`src/app/(shop)/(customer)/`) and in the home page's "Free delivery" strip (`src/app/(shop)/page.tsx`). Change all five together.
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
 - **Rate limiting** is stored in PostgreSQL (`api_rate_limit_hit`), so it holds across several backend processes.
 - **Production settings:** with `DEBUG=False` the API refuses a `SECRET_KEY` under 50 characters, hides `/docs`, and needs `CORS_ALLOWED_ORIGINS` (`docs/DEPLOYMENT.md`). Tests run with `DEBUG=False`.

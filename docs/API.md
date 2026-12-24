@@ -41,7 +41,7 @@ Interactive docs (OpenAPI) are served at `/docs` and `/redoc` when `API_DOCS` is
 | DELETE | `{id}/` | Staff | Soft delete |
 | PATCH | `{id}/toggle-stock/` | Staff | Stock 0 ↔ 10 |
 | PATCH | `{id}/set-stock/` | Staff | `{quantity: int ≥ 0}` |
-| GET | `categories/`, `categories/{id}/` | Public | Unpaginated list `[{id, name}]` |
+| GET | `categories/`, `categories/{id}/` | Public | List (unpaginated, by name): `[{id, name, book_count, cover}]`, where `book_count` counts in-stock, not deleted books and `cover` is the newest such book's image URL (or null). Detail: `{id, name}`. |
 | GET | `category/{name}/` | Public | Unpaginated in-stock books of a category (name is case-insensitive) |
 
 **List query params:**
