@@ -23,8 +23,25 @@ from ..utils.exceptions import ApiError
 EFFECTIVE_PRICE = func.coalesce(Product.offer_price, Product.price)
 
 
+COVER_MAX_PX = 1200  # covers are shown at most a few hundred pixels wide
+COVER_KEEP_BYTES = 500 * 1024  # smaller uploads are saved exactly as uploaded
+
+
+def _shrink_cover(data, name):
+    """Large covers are resized to COVER_MAX_PX on the long side and saved as JPEG, so every
+    visitor downloads a light file. Returns (bytes, file name)."""
+    with Image.open(BytesIO(data)) as image:
+        if max(image.size) <= COVER_MAX_PX and len(data) <= COVER_KEEP_BYTES:
+            return data, name
+        image = image.convert("RGB")
+        image.thumbnail((COVER_MAX_PX, COVER_MAX_PX), Image.LANCZOS)
+        out = BytesIO()
+        image.save(out, "JPEG", quality=85, optimize=True, progressive=True)
+    return out.getvalue(), f"{Path(name).stem}.jpg"
+
+
 def _save_image(upload, errors):
-    """Validate with Pillow (as Django's ImageField does) and save under MEDIA_ROOT/products/."""
+    """Validate with Pillow (as Django's ImageField does), shrink large covers and save under MEDIA_ROOT/products/."""
     max_bytes = config.MAX_UPLOAD_MB * 1024 * 1024
     data = upload.file.read(max_bytes + 1)  # never read more than the limit into memory
     if len(data) > max_bytes:
@@ -36,6 +53,7 @@ def _save_image(upload, errors):
         errors["image"] = ["Upload a valid image. The file you uploaded was either not an image or a corrupted image."]
         return None
     name = re.sub(r"(?u)[^-\w.]", "", Path(upload.filename or "upload").name.strip().replace(" ", "_")) or "upload"
+    data, name = _shrink_cover(data, name)
     stem, suffix = Path(name).stem[:60], Path(name).suffix[:10]
     folder = config.MEDIA_ROOT / "products"
     folder.mkdir(parents=True, exist_ok=True)

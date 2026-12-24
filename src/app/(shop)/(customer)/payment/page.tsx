@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Script from "next/script";
 import toast from "react-hot-toast";
 import {
   FaArrowLeft,
@@ -15,6 +16,10 @@ import { errorData, errorMessage } from "@/services/api";
 import { placeCodOrder } from "@/services/order.service";
 import { createPayment, verifyPayment } from "@/services/payment.service";
 import type { ShippingAddress } from "@/types";
+
+// Razorpay checkout (window.Razorpay) is about 1.5 MB, so it loads only on this page, not site-wide.
+// Rendered in both states below so the download starts while the checkout is being restored.
+const RAZORPAY_SCRIPT = <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />;
 
 // The address chosen on the address page (saved there in sessionStorage)
 interface CheckoutAddress {
@@ -101,6 +106,7 @@ export default function PaymentPage() {
   if (!cartLoaded || loadingCart || !cart || !address) {
     return (
       <section className="flex min-h-screen items-center justify-center bg-slate-50/70">
+        {RAZORPAY_SCRIPT}
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
           <p className="mt-4 text-sm font-medium text-slate-500">Restoring your checkout...</p>
@@ -212,6 +218,7 @@ export default function PaymentPage() {
 
   return (
     <section className="min-h-screen bg-slate-50/70 py-8 sm:py-10">
+      {RAZORPAY_SCRIPT}
       <div className="max-padd-container">
         <div className="mb-8">
           <div className="mb-4 flex items-center justify-center gap-2 text-[11px] font-semibold sm:gap-4 sm:text-xs">

@@ -54,7 +54,7 @@ The Vite + React Router SPA was ported **1:1** to the Next.js 16 App Router with
 | `ProtectedRoute` with `<Outlet>` | `components/common/ProtectedRoute.tsx` used by the customer and admin layouts; waits for `useAuth().ready` |
 | `VITE_API_BASE_URL` | `NEXT_PUBLIC_API_BASE_URL` (read at build time) |
 | Route state from the address page to payment | `sessionStorage` (`bookly-checkout-address`), which the payment page already used as a fallback |
-| Razorpay `<script>` in `index.html` | `next/script` in the root layout |
+| Razorpay `<script>` in `index.html` | `next/script` on the payment page only (moved there later to keep 1.5 MB off every other page) |
 | Videos imported from `src/assets/videos` | `public/videos/` |
 | Vite dev server, port 5173 | `next dev -p 5173` (same port, so no backend CORS or email-link change) |
 
@@ -67,6 +67,5 @@ The Vite + React Router SPA was ported **1:1** to the Next.js 16 App Router with
 - Browser run of the real site against FastAPI on the throwaway `bookstore_e2e` database: **23/23 steps**, covering browse, search, category, product page, signup with email verification, password reset, cart, COD, a Razorpay test-mode order, my orders, wishlist, token refresh, the whole admin panel, blocking, the route guards and logout. The server log showed 0 errors.
 
 **Known gaps, unchanged from the React app:**
-- The home page's "Popular choice" panel only looks at the 8 newest books. It should ask the API for popular books.
 - The admin order "View Details" box shows address line, state and phone fields that `/api/admin/orders/` doesn't return.
 - Images use plain `<img>`, not `next/image`. Server-rendering the book pages, for search engines, is a later step.

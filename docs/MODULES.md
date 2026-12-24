@@ -8,7 +8,7 @@ BookStore has **6 logical modules** (codes M01–M06, used in branch names and P
 | M02 | Catalogue & Discovery | `routers/books.py`, `routers/ai.py` · `services/book_service.py`, `services/ai_service.py` · `schemas/book.py` | `services/book.service.ts`, `app/(shop)/page.tsx` (home), `app/(shop)/shop/`, `app/(shop)/product/[id]/`, `components/books/` (ProductDetails, Item, Hero, Categories), `components/common/BookAssistant.tsx` |
 | M03 | Cart & Wishlist | `routers/cart.py`, `routers/wishlist.py` · `services/cart_service.py` · `schemas/cart.py` | `context/CartContext.tsx`, `services/cart.service.ts`, `app/(shop)/(customer)/cart/`, `wishlist/`, `components/cart/CartTotal.tsx` |
 | M04 | Checkout & Orders | `routers/orders.py` · `services/order_service.py`, `services/email_service.py` · `schemas/order.py` | `services/order.service.ts`, `app/(shop)/(customer)/address/`, `payment/` (COD part), `my-orders/` |
-| M05 | Payments (Razorpay) | `routers/payments.py` · `services/payment_service.py` · `schemas/payment.py` | `services/payment.service.ts`, `app/(shop)/(customer)/payment/` (online part), `app/layout.tsx` (checkout.js) |
+| M05 | Payments (Razorpay) | `routers/payments.py` · `services/payment_service.py` · `schemas/payment.py` | `services/payment.service.ts`, `app/(shop)/(customer)/payment/` (online part; loads checkout.js) |
 | M06 | Administration | `routers/admin.py` · `services/admin_service.py` · `schemas/admin.py` | `services/admin.service.ts`, `app/admin/` (guarded layout, pages), `components/admin/AdminSidebar.tsx` |
 | — | Shared | `main.py`, `core/`, `database/`, `models/`, `utils/` | `services/api.ts`, `types/`, `utils/`, `app/layout.tsx`, `components/layout/` (AppShell, Header, Footer), `components/common/Title.tsx`, `app/not-found.tsx`, `app/(shop)/contact/` |
 
@@ -48,7 +48,7 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 - categories and books
 - the public list: search; category, author, price, stock and popular filters; effective-price sorting; 8 per page
 - book details
-- staff-only create, update, soft delete and the stock actions, with Pillow-checked cover upload
+- staff-only create, update, soft delete and the stock actions, with Pillow-checked cover upload (max 5 MB; covers over 1200 px or 500 KB are shrunk to a 1200 px JPEG; smaller ones are kept as uploaded)
 - the AI chat assistant
 
 **APIs:** `/api/products/*`, `/api/ai/chat/`

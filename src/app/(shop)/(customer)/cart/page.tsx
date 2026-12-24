@@ -115,9 +115,10 @@ export default function CartPage() {
             <div className="lg:w-7/12 w-full space-y-4">
               {/* Savings Announcement Pill */}
               {totalProductSavings > 0 && (
-                <div className="bg-emerald-50 border border-emerald-200/80 text-emerald-800 px-4 py-3 rounded-2xl flex items-center justify-between text-xs font-semibold shadow-xs">
+                <div className="bg-emerald-50 border border-emerald-200/80 text-emerald-800 px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs font-semibold shadow-xs">
                   <span className="flex items-center gap-2">
-                    <span className="text-base">🎉</span> You are saving <strong className="font-bold">₹{totalProductSavings.toFixed(2)}</strong> on this order!
+                    <span className="text-base">🎉</span>
+                    <span>You are saving <strong className="font-bold">₹{totalProductSavings.toFixed(2)}</strong> on this order!</span>
                   </span>
                   <span className="text-[10px] bg-emerald-200/60 text-emerald-900 px-2 py-0.5 rounded-full font-bold">
                     Best Deal Applied
