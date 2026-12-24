@@ -105,7 +105,7 @@ The phone must be a valid 10-digit Indian mobile number (a `+91` prefix is accep
 | GET | `orders/` | `?include_abandoned=true` also returns unpaid online checkouts. Row: `id, order_number, customer_name, status, total, created_at, razorpay_payment_id, razorpay_refund_id, refunded_at, refundable, items, payment_method, shipping_full_name, shipping_city, shipping_pincode`. `refundable` is decided by the server: a captured online payment on a FAILED or CANCELLED order, not refunded yet. |
 | PATCH | `orders/{id}/update-status/` | `{status}` (case-insensitive). Follows the transition table in `docs/DATABASE.md`; cancelling restores stock; queues a status email. |
 | POST | `orders/{id}/refund/` | Full refund of the captured Razorpay payment. Only when `refundable`; the order row is locked during the call, so a double click refunds once. 200 the updated order row; queues a "Refunded" email. 400 not refundable / already refunded; 404 unknown order; 502 Razorpay rejected the refund (nothing recorded); 503 keys missing. |
-| GET, POST | `products/` | Active books / create (multipart; send `offer_price=""` for no discount) |
+| GET, POST | `products/` | Active books / create (multipart; send `offer_price=""` for no discount). Cover: max 5 MB; large covers are stored as a 1200 px JPEG |
 | GET, PUT, PATCH, DELETE | `products/{id}/` | DELETE is a soft delete |
 | — | `products/{id}/toggle-stock/` | Routed to the same detail view as `products/{id}/` (legacy alias; the UI doesn't use it) |
 

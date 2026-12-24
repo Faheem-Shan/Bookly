@@ -48,7 +48,7 @@ Tests: one file per module in `backend/app/tests/` (`test_auth`, `test_books`, `
 - categories and books
 - the public list: search; category, author, price, stock and popular filters; effective-price sorting; 8 per page
 - book details
-- staff-only create, update, soft delete and the stock actions, with Pillow-checked cover upload
+- staff-only create, update, soft delete and the stock actions, with Pillow-checked cover upload (max 5 MB; covers over 1200 px or 500 KB are shrunk to a 1200 px JPEG; smaller ones are kept as uploaded)
 - the AI chat assistant
 
 **APIs:** `/api/products/*`, `/api/ai/chat/`

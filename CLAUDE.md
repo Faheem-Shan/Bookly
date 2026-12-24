@@ -93,7 +93,7 @@ Bookstore/
 - Never hardcode backend URLs. Use `NEXT_PUBLIC_API_BASE_URL`.
 - Follow React and Next.js conventions: function components and hooks, `"use client"` for anything with state or browser APIs, shared state only in the two contexts, `localStorage` only in effects or handlers, show backend error messages.
 - Don't create unnecessary files, modules, dependencies or technologies. If one seems needed, explain why first.
-- **Keep media small:** compress before adding images or videos (photos ≤ 1920 px, WebP or JPEG about 80%, small favicon, videos without an audio track), and don't keep files the code doesn't reference. Page-specific third-party scripts (Razorpay) load only on their page.
+- **Keep media small:** compress before adding images or videos (photos ≤ 1920 px, WebP or JPEG about 80%, small favicon, videos without an audio track), and don't keep files the code doesn't reference. Page-specific third-party scripts (Razorpay) load only on their page. Uploaded covers are shrunk on the server (`book_service._shrink_cover`).
 - Match the existing structure. Don't move or split folders without approval.
 - Don't touch unrelated files. Don't reformat whole files.
 

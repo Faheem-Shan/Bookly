@@ -409,7 +409,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | Email | SMTP credentials / provider | Gmail SMTP via app password | Use transactional provider; SPF/DKIM | WARN |
 | Static/Media | collectstatic + WhiteNoise; media storage | staticfiles dir missing; media served by Django | collectstatic in build; S3/CDN for media | WARN |
 | Frontend | Production build succeeds | vite build OK | - | READY |
-| Frontend | Bundle/asset size | Home page 6.7 MB (was 40.8 MB); code split per route by Next.js | Optional: load only the visible hero video | READY |
+| Frontend | Bundle/asset size | Home page about 3 MB at first paint, 4.8 MB after 8 s (was 40.8 MB); hero clips load one at a time; large cover uploads shrunk to 1200 px; code split per route | - | READY |
 | Quality | Automated tests | 105 backend tests + 23 browser E2E steps passing | Run in CI | READY |
 | Quality | Lint | 0 errors, 2 warnings | - | READY |
 | Monitoring | Error tracking / uptime / logs | None | Sentry + uptime monitor | FAIL |
