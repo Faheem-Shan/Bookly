@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from 'react';
 import bg from "@/assets/images/bg.jpg";
-import bgHero from "@/assets/images/bg-hero.png";
 import Item from './Item';
 import type { Book } from "@/types";
 
@@ -105,8 +104,7 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
             
             {/* RIGHT SIDE: Popular books swiper */}
             <div
-              className='hidden lg:block lg:w-[30%] bg-slate-100/80 rounded-3xl bg-cover bg-center border border-slate-200/60 p-4 flex flex-col justify-center'
-              style={{ backgroundImage: `url(${bgHero.src})` }}
+              className='hidden lg:block lg:w-[30%] rounded-3xl border border-secondary/30 bg-gradient-to-br from-primary to-tertiary/60 p-4 flex flex-col justify-center'
             >
                 <div className="w-full max-w-xs mx-auto">
                     <div className="flex items-center justify-between mb-3 px-1">

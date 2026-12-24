@@ -338,7 +338,7 @@ const ProductDetails = () => {
                       onClick={handleBuyNow}
                       className={`w-full py-3 rounded-xl font-bold text-xs transition-all shadow-sm ${
                         isAvailable
-                          ? "bg-amber-600 hover:bg-amber-700 text-white active:scale-95"
+                          ? "bg-blue-600 hover:bg-blue-700 text-white active:scale-95"
                           : "bg-slate-100 text-slate-400 cursor-not-allowed"
                       }`}
                     >

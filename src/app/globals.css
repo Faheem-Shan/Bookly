@@ -4,10 +4,37 @@
 
 
 @theme {
-  --color-primary: #e7f2f3;
+  /* Bookly theme: forest green + cream, with a little warm gold */
+  --color-primary: #f1ebdf;
   --color-primary-dull: #f0f0f0;
-  --color-secondary: #ac81fd;
-  --color-tertiary: #fadd6c;
+  --color-secondary: #c9a45c;
+  --color-tertiary: #ead9ad;
+  --color-cream: #fbf8f2;
+
+  /* The site's accent classes are blue-* and indigo-*; this theme makes them forest green,
+     so every button, link, tab and badge changes together (change the brand colour here) */
+  --color-blue-50: #eef6f1;
+  --color-blue-100: #d6eadf;
+  --color-blue-200: #add4c0;
+  --color-blue-300: #7fb99c;
+  --color-blue-400: #4f9a79;
+  --color-blue-500: #2f7c5c;
+  --color-blue-600: #1f684c;
+  --color-blue-700: #19573f;
+  --color-blue-800: #154834;
+  --color-blue-900: #113b2b;
+  --color-blue-950: #0a2419;
+  --color-indigo-50: #eef6f1;
+  --color-indigo-100: #d6eadf;
+  --color-indigo-200: #add4c0;
+  --color-indigo-300: #7fb99c;
+  --color-indigo-400: #4f9a79;
+  --color-indigo-500: #2f7c5c;
+  --color-indigo-600: #1f684c;
+  --color-indigo-700: #19573f;
+  --color-indigo-800: #154834;
+  --color-indigo-900: #113b2b;
+  --color-indigo-950: #0a2419;
   /* --color-gray-50: #7b7b7b; */
 
   /* Text slightly less heavy across the site: font-bold = 600, font-extrabold = 700, font-black = 800 */
@@ -17,7 +44,7 @@
 }
 
 html, body {
-  background-color: white;
+  background-color: var(--color-cream);
   color: #2e3031;
   overflow-x: hidden;
   scroll-behavior: smooth;
@@ -285,4 +312,16 @@ html, body {
     @apply text-[14px] font-[700];
   }
 
+}
+
+/* Swiper's own active dot / arrow colour follows the theme green */
+:root {
+  --swiper-theme-color: var(--color-blue-600);
+}
+
+/* Big headings in a book-style serif (Fraunces, already loaded above); body text stays Inter */
+@layer base {
+  h1, h2 {
+    font-family: "Fraunces", Georgia, serif;
+  }
 }
