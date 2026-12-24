@@ -48,7 +48,7 @@ git log --oneline origin/main..origin/<branch>     # the commits, in order
 git diff --stat origin/main...origin/<branch>      # the scope
 ```
 
-Record **the head SHA reviewed** and the **CI result** for that SHA (GitHub Actions: `Backend (Django tests)`, `Frontend (lint + build)`). Read the commits in order, then the combined diff as a check.
+Record **the head SHA reviewed** and the **CI result** for that SHA (GitHub Actions: `Backend (FastAPI tests)`, `Frontend (lint + build)`). Read the commits in order, then the combined diff as a check.
 
 ### 2.2 Stop before starting if
 
@@ -75,7 +75,7 @@ Run them in order. Every pass either produces findings or is recorded as *ran, n
 | 8 | Authentication & sessions | `docs/MODULES.md` M01 | Login, tokens, verification, reset, blocking |
 | 9 | Frontend behaviour | `CLAUDE.md` §3 | Any `src/` change |
 | 10 | Scope | PR description | Every PR |
-| 11 | Evidence | `docs/SETUP.md` §6, CI | Every PR |
+| 11 | Evidence | `docs/SETUP.md` §5, CI | Every PR |
 | 12 | Documentation | `CLAUDE.md` §5 step 7 | Any change to behaviour, an endpoint or a model |
 
 ---
@@ -92,10 +92,10 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 | **Info** | An observation or follow-up. No action needed now. | No effect |
 
 **Always Critical, whatever the size:**
-- **Authorization bypass:** an endpoint missing `IsAuthenticated`/`IsAdminUser`, a queryset not scoped to `request.user` (IDOR), a blocked user still served.
+- **Authorization bypass:** an endpoint missing `get_current_user`/`require_staff`, a query not scoped to the current user (IDOR), a blocked user still served.
 - **Server trusting the client for money:** a total, price, discount or amount taken from the request.
 - **Payment verification weakened:** the Razorpay signature, or the gateway amount/status check, skipped or bypassed; a replay possible.
-- **Stock or order corruption:** a stock change outside `transaction.atomic()` + `select_for_update()`; an early `return` inside `atomic()` that commits a partial write (see BUG-012).
+- **Stock or order corruption:** a stock change outside one transaction with `with_for_update()` row locks; an early `return` or error after a partial write without a rollback` that commits a partial write (see BUG-012).
 - **Data destruction:** a hard delete of products, or of categories that have books; a destructive migration without the owner's approval.
 - **A secret committed:** keys, passwords or tokens in code, in a committed `.env`, or in logs.
 
@@ -116,14 +116,14 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 
 **Pass 2 — API contract**
 - Request and response shapes match `docs/API.md`, or `docs/API.md` is updated in the same PR.
-- Errors are returned as `{"error": "..."}` or as DRF field errors.
+- Errors are returned through `ApiError` as `{"error": "..."}` or DRF-style field errors (the frontend relies on these shapes).
 - List endpoints keep the documented pagination.
 - The frontend calls the API only through `src/api/axios.js`, and shows backend messages (`err.response?.data?.error`).
 
 **Pass 3 — Authorization & data isolation**
 - Every view sets the right permission class.
-- Customer querysets filter by `request.user`.
-- Admin endpoints use `IsAdminUser`.
+- Customer queries filter by the current user's id.
+- Admin endpoints use `require_staff`.
 - Another user's object returns 404/403, never data.
 - Frontend route guards are UX only; the backend must enforce the rule as well.
 
@@ -133,14 +133,14 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 - No client-only discounts or fake UI (see BUG-003).
 
 **Pass 5 — Money & stock integrity**
-- Writes that touch money or stock use `transaction.atomic()` + `select_for_update()`.
+- Writes that touch money or stock run in one transaction with `with_for_update()` row locks.
 - Rows are locked in a stable order.
 - Cancellation restores stock.
 - Razorpay: HMAC signature check plus a gateway order/payment cross-check; a payment is processed only once.
 - Abandoned online checkouts don't count as orders or revenue.
 
 **Pass 6 — Data & migrations**
-- `makemigrations --check` is clean, or the new migration is explained (what it changes, whether it is reversible, data impact).
+- `alembic check` is clean, and any new migration is explained (what it changes, whether it is reversible, data impact) and was run up and down.
 - No destructive migration without approval.
 - Products are soft-deleted.
 - `docs/DATABASE.md` is updated.
@@ -157,7 +157,7 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 - Verification and reset tokens are separate and single-use.
 - Auth endpoints are throttled.
 - Blocked or inactive users are rejected.
-- Passwords run through Django's validators.
+- Passwords run through the four password rules (`core/security.password_errors`).
 
 **Pass 9 — Frontend behaviour**
 - Loading, empty and error states are handled.
@@ -174,7 +174,7 @@ A finding names **the file (and line where useful), the rule it breaks, and the 
 
 **Pass 11 — Evidence**
 - CI is green for the head SHA.
-- New or changed behaviour has a test in the app's `tests.py` that asserts the outcome, not just that something was called.
+- New or changed behaviour has a test in `backend/app/tests/` that asserts the outcome, not just that something was called.
 - A bug fix has a regression test.
 - UI changes state how they were checked (browser, screenshots) or say they weren't.
 - Distinguish what the reviewer **ran** from what they only **read**.

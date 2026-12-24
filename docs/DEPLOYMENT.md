@@ -1,57 +1,51 @@
 # Deployment, Docker and CI/CD
 
-## Current state (verified 2026-12-23)
+## Current state (verified 2026-12-24)
 
 | Item | Status |
 |---|---|
-| Dockerfile / docker-compose | **None** in the local project or on GitHub (`Faheem-Shan/Bookly`) |
-| CI/CD pipeline | **GitHub Actions: `.github/workflows/ci.yml`** (tests + lint + build; no deployment stage yet). Both jobs were run in Linux containers before commit and passed. |
-| Hosting hints in code | `ALLOWED_HOSTS` always adds `.onrender.com`; `gunicorn` and `whitenoise` are in `requirements.txt`. This suggests Render was planned. No deployment config exists. |
-| Production readiness | **Not ready.** See the blockers below and `.audit/BOOKSTORE_COMPLETE_QA_AUDIT_REPORT.md` §12. |
+| Backend image | `backend/Dockerfile`: python 3.14-slim, uvicorn on port 8000, non-root user, tests excluded. Built and checked. |
+| docker-compose | None |
+| CI/CD | GitHub Actions `.github/workflows/ci.yml`: backend migrations + tests, frontend lint + build. No deployment stage yet. |
+| Production readiness | **Not ready**: see the blockers below and `.audit/BOOKSTORE_COMPLETE_QA_AUDIT_REPORT.md` §12 |
 
 ## Production blockers (must do before going live)
 
 1. **Security settings:**
+   - a new random `SECRET_KEY` of 50+ characters (the current one is too short; the JWT library warns about it)
    - `DEBUG=False`
-   - a new 50+ character `SECRET_KEY`
-   - `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` set
-   - behind HTTPS: `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` and `SECURE_PROXY_SSL_HEADER`
-   - `manage.py check --deploy` currently shows 6 warnings
-2. **Razorpay:** add a signed webhook (`payment.captured`) and a refund action. Swap in live keys.
-3. **A Redis instance and a running Celery worker.**
-4. **Static and media:** run `collectstatic` at build time (WhiteNoise serves `/static/`). Serve `/media/` from object storage or the web server. Django serves it today, which is only suitable for development.
-5. **Version control and CI** (below).
+   - `CORS_ALLOWED_ORIGINS` set to the real frontend origin
+   - serve over HTTPS behind a proxy
+2. **Razorpay:** add a signed webhook (`payment.captured`) and a refund action for FAILED captured payments. Swap in live keys.
+3. **Email retries:** reset, order and status emails are sent once by background tasks. Move them to a queue with retries (for example Redis + a worker) if delivery must be guaranteed.
+4. **Media:** book covers are written to `MEDIA_ROOT` and served by the backend. On a host without a persistent disk, mount a volume or use object storage.
+5. **Several processes:** rate limits live in memory, per process. Move them to Redis before running more than one worker.
 
 ## What a deployment needs
 
-| Process | Command |
+| Part | How |
 |---|---|
-| Web | `gunicorn bookstore_backend.wsgi:application` (run in `Backend/`) |
-| Worker | `celery -A bookstore_backend worker -l info` |
-| Release step | `python manage.py migrate --noinput && python manage.py collectstatic --noinput` |
+| Backend | `docker build -t bookly-api backend`, then run with env vars (`backend/.env.example`). Or on a host: `pip install -r requirements.txt` then `uvicorn app.main:app --host 0.0.0.0 --port 8000` |
+| Release step | `python -m alembic upgrade head` (safe to re-run) |
 | Frontend | `npm ci && npm run build` with `VITE_API_BASE_URL=https://<api-host>/api/`, then serve `dist/` as a static site with an SPA fallback to `index.html` |
-| Services | PostgreSQL, Redis |
+| Services | PostgreSQL. Redis only if you add queued emails or shared rate limits. |
 
-## Docker: recommendation
+```powershell
+docker build -t bookly-api backend
+docker run --rm -p 8000:8000 --env-file backend\.env bookly-api
+```
 
-Docker isn't required by any existing pipeline, because none exists. The local setup works (native Postgres plus one Redis container).
-
-Add Docker only when it pays off:
-- **Now (optional):** nothing. The single `docker run` for Redis in `docs/SETUP.md` is enough.
-- **FastAPI image:** `api/Dockerfile` exists (python 3.14-slim, uvicorn on 8001, non-root user, tests excluded). It was built and checked on 2026-12-23. Build with `docker build -t bookly-api api`.
-- **At deployment:** add a small `docker-compose.yml` with `db` (postgres), `redis` and `api`. Don't containerise the frontend unless the host needs it; it is a static build.
+The container needs a `DATABASE_URL` it can reach: `host.docker.internal` for a database on your PC.
 
 ## CI/CD
 
-`.github/workflows/ci.yml` runs once on every push, to any branch. A pull request shows the results for its head commit, so its checks are already done when it is opened:
+`.github/workflows/ci.yml` runs once on every push, to any branch. A pull request shows the results for its head commit, so its checks are already done when it's opened.
 
-| Job | Steps |
+| Job (check name) | Steps |
 |---|---|
-| `backend` | Python 3.14 + a PostgreSQL 16 service → `pip install` → `manage.py check` → `makemigrations --check` → `manage.py test` |
-| `api` | Python 3.14 + a PostgreSQL 16 service → `pip install -r api/requirements.txt` → `python -m pytest` |
-| `frontend` | Node 22 → `npm ci` → `npx eslint .` → `npm run build` |
+| `Backend (FastAPI tests)` | Python 3.14 + PostgreSQL 16 → `pip install -r backend/requirements.txt` → `alembic upgrade head` on the empty database → `alembic check` (migrations match the models) → `pytest` |
+| `Frontend (lint + build)` | Node 22 → `npm ci` → `npx eslint .` → `npm run build` |
 
-- **Docker:** only used as GitHub's PostgreSQL service container. No Dockerfile is needed.
-- **Secrets:** none required. The workflow uses throwaway CI-only values; tests switch off Redis, SMTP and Razorpay automatically.
-- **Not included yet:** deployment, Docker images, production secrets. Add these in the final deployment phase.
-- **After the first green run:** in GitHub go to Settings → Branches and add a rule requiring both CI jobs to pass before merging into `main`.
+- **Secrets:** none required. CI uses throwaway values, in-memory email and a mocked Razorpay.
+- **Branch protection** (Settings → Rules → Rulesets → main) must require **`Backend (FastAPI tests)`** and **`Frontend (lint + build)`**. The old `Backend (Django tests)` check no longer exists.
+- **Not included yet:** deployment and production secrets.

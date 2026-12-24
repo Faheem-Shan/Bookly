@@ -4,12 +4,13 @@
 
 - Simple, readable code first. Avoid clever tricks, unnecessary abstractions and speculative "future-proofing".
 - Small, focused functions with meaningful names. No duplicated logic: reuse the existing helpers listed in `CLAUDE.md` §3.
-- **Backend (Django/DRF):**
-  - Validate in serializers.
+- **Backend (FastAPI, `backend/app/`):**
+  - Endpoints in `routers/`, rules and database work in `services/`, validation and response JSON in `schemas/`, tables in `models/`.
   - Keep business rules (totals, stock, permissions) on the server.
-  - Use `transaction.atomic()` plus `select_for_update()` for stock or money.
+  - Change stock or money in one transaction, locking rows with `with_for_update()`; roll back before returning an error.
   - Soft-delete products.
-  - Return errors as `{"error": "..."}`.
+  - Return errors with `ApiError` (`{"error": "..."}` or field errors).
+  - Schema changes are Alembic migrations (`docs/DATABASE.md`).
   - Use `logging`, not `print`.
 - **Frontend (React):**
   - Function components and hooks.
@@ -19,12 +20,12 @@
   - Show backend error messages to the user.
 - Don't add dependencies, apps, folders or technologies without a clear reason agreed beforehand.
 - Keep changes scoped. Don't reformat or touch unrelated files.
-- Every bug fix or feature gets a test in the app's `tests.py`. Run all checks (`docs/SETUP.md` §6) before committing.
+- Every bug fix or feature gets a test in `backend/app/tests/`. Run all checks (`docs/SETUP.md` §5) before committing.
 
 ## Git workflow
 
 - **Repository:** `https://github.com/Faheem-Shan/Bookly`. Keep `main` stable.
-- **CI** (`.github/workflows/ci.yml`) runs `Backend (Django tests)`, `API (FastAPI tests)` and `Frontend (lint + build)` once on every push. Branch protection on `main` is **active**: direct pushes and force pushes are blocked, every change needs a pull request, and both jobs must pass before merging.
+- **CI** (`.github/workflows/ci.yml`) runs `Backend (FastAPI tests)` and `Frontend (lint + build)` once on every push. Branch protection on `main` is **active**: direct pushes and force pushes are blocked, every change needs a pull request, and both checks must pass before merging.
 - **Never commit directly to `main`.** Every change goes through a branch and a pull request, which the owner reviews and merges. Assistants may push feature branches and prepare PRs, but never push to `main` and never merge.
 - **Naming** (module codes M01–M06 are listed in `CLAUDE.md` §4 and `docs/MODULES.md`):
 

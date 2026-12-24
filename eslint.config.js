@@ -5,8 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  // Backend/ holds the Django project and its Python venv (thousands of vendored JS files)
-  globalIgnores(['dist', 'Backend']),
+  // backend/ holds the FastAPI project and its Python .venv
+  globalIgnores(['dist', 'backend']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
