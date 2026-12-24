@@ -6,14 +6,14 @@ asked to set up 2FA at their next login. Reversible: the downgrade drops the col
 would then need to set up 2FA again).
 
 Revision ID: 0008_admin_two_factor
-Revises: 0005_email_outbox
+Revises: 0007_product_price_checks
 """
 from alembic import op
 import sqlalchemy as sa
 
 
 revision = "0008_admin_two_factor"
-down_revision = "0005_email_outbox"
+down_revision = "0007_product_price_checks"
 branch_labels = None
 depends_on = None
 
