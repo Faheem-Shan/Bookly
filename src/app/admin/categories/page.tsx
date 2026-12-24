@@ -118,7 +118,7 @@ export default function AdminCategoryListPage() {
             </div>
 
             {/* Category Table */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
                 {loading ? (
                     <div className="text-center py-20 text-gray-400 text-xs animate-pulse">Loading categories...</div>
                 ) : categories.length === 0 ? (

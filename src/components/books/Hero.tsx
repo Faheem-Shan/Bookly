@@ -14,6 +14,16 @@ const heroVideos = ["/videos/book1.mp4", "/videos/book2.mp4", "/videos/book3.mp4
 // `books` are the popular books from the API; `loading` is true until they have arrived
 const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boolean }) => {
     const [videoIndex, setVideoIndex] = useState(0);
+    // Clips that have been given their file. Only the first loads with the page; the rest
+    // follow one at a time, so a first visit downloads about 1 MB of video instead of 5 MB.
+    const [loadedVideos, setLoadedVideos] = useState<number[]>([0]);
+
+    const loadVideo = (idx: number) => setLoadedVideos((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+
+    const showVideo = (idx: number) => {
+        loadVideo(idx);
+        setVideoIndex(idx);
+    };
 
     // Auto-switch video clip every 7 seconds
     useEffect(() => {
@@ -22,6 +32,13 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
         }, 7000);
         return () => clearInterval(interval);
     }, []);
+
+    // Start loading the next clip 3 seconds into the current one, well before the switch
+    useEffect(() => {
+        const next = (videoIndex + 1) % heroVideos.length;
+        const timer = setTimeout(() => loadVideo(next), 3000);
+        return () => clearTimeout(timer);
+    }, [videoIndex]);
 
     // First 6 popular books
     const popularBooks = Array.isArray(books) && books.length > 0
@@ -45,12 +62,11 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
                     muted
                     playsInline
                     preload="auto"
+                    src={loadedVideos.includes(idx) ? vidSrc : undefined}
                     className={`absolute inset-0 w-full h-full object-cover scale-[1.28] transition-opacity duration-1000 origin-center ${
                       videoIndex === idx ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                     }`}
-                  >
-                    <source src={vidSrc} type="video/mp4" />
-                  </video>
+                  />
                 ))}
 
                 {/* Minimal Floating Video Switcher Dots */}
@@ -58,7 +74,7 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
                   {heroVideos.map((_, idx) => (
                     <button
                       key={idx}
-                      onClick={() => setVideoIndex(idx)}
+                      onClick={() => showVideo(idx)}
                       title={`Switch to video ${idx + 1}`}
                       className={`h-2 rounded-full transition-all duration-300 ${
                         videoIndex === idx ? "w-5 bg-blue-400" : "w-2 bg-white/40 hover:bg-white/70"

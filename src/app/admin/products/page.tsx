@@ -144,7 +144,7 @@ export default function AdminProductListPage() {
                 </div>
                 
                 <div className="flex items-center gap-3 w-full md:w-auto flex-wrap">
-                    <div className="relative flex-1 md:w-72">
+                    <div className="relative flex-1 min-w-[200px] md:w-72">
                         <HiOutlineSearch className="absolute left-3.5 top-3 text-gray-400 text-base" />
                         <input 
                             type="text"
@@ -211,7 +211,7 @@ export default function AdminProductListPage() {
             )}
 
             {/* Product Table */}
-            <div className="overflow-hidden bg-white rounded-2xl shadow-sm border border-gray-100">
+            <div className="overflow-x-auto bg-white rounded-2xl shadow-sm border border-gray-100">
                 <table className="min-w-full divide-y divide-gray-100">
                     <thead className="bg-gray-50/70">
                         <tr>
