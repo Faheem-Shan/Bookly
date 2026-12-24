@@ -26,7 +26,7 @@ BookStore ("Bookly") is an online bookshop. Customers browse and search books, u
 | Database | PostgreSQL (`bookly` locally) via `DATABASE_URL` |
 | Auth | JWT (HS256) with refresh rotation and a blacklist; email verification; blocked users rejected on every request |
 | Payments | Razorpay: server-side order creation, HMAC signature check plus a gateway cross-check. COD is also supported. |
-| Emails | SMTP (Gmail). Reset and order emails are sent after the response as FastAPI background tasks; no Redis or Celery needed |
+| Emails | SMTP (Gmail) through a PostgreSQL outbox: each email is stored, sent at once, and retried on failure (1 min → 2 h, 5 attempts) by a loop inside the API. No Redis or Celery needed |
 | External services | Razorpay, Gmail SMTP, Google Gemini (AI book assistant, via LangChain) |
 
 The frontend is at the repository root (dev server on port 5173) and the backend is in `backend/` (port 8000). They communicate only through `/api/...` JSON endpoints. Pages are client components that fetch from the API in the browser, as the old SPA did.
@@ -39,7 +39,7 @@ Bookstore/
 ├── .github/workflows/  ci.yml: Backend (FastAPI tests) + Frontend (lint + build)
 ├── backend/            FastAPI backend
 │   ├── app/            main.py + layers: routers/ → services/ → models/; schemas/, core/, database/, utils/; tests/
-│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table)
+│   ├── alembic/        migrations (0001 baseline, 0002 ON DELETE rules, 0003 refund fields, 0004 rate-limit table, 0005 email outbox)
 │   ├── media/          uploaded book covers (gitignored)
 │   └── Dockerfile, requirements.txt, .env.example, README.md
 ├── docs/               Project documentation (see table above)
@@ -196,4 +196,5 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same backend and frontend c
 - **Abandoned Razorpay checkout:** it leaves a PENDING order with `razorpay_order_id` set and no `razorpay_payment_id`. Lists and revenue exclude these.
 - **Rate limiting** is stored in PostgreSQL (`api_rate_limit_hit`), so it holds across several backend processes.
 - **Production settings:** with `DEBUG=False` the API refuses a `SECRET_KEY` under 50 characters, hides `/docs`, and needs `CORS_ALLOWED_ORIGINS` (`docs/DEPLOYMENT.md`). Tests run with `DEBUG=False`.
-- **Open production blockers** are tracked in `.audit/` and `docs/DEPLOYMENT.md`: email retries; production must set the security variables listed there.
+- **Production blockers:** none open in code. Production must set the security variables and the Razorpay webhook listed in `docs/DEPLOYMENT.md`.
+- **Emails** go through `email_service` (`queue` / `_send`), never straight to SMTP, so failures are retried. A permanent failure is logged as `EMAIL FAILED`.

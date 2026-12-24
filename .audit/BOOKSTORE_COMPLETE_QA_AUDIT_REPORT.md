@@ -350,7 +350,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | ACT-01 | Rotate SECRET_KEY, set DEBUG=False and SECURE_* settings for production | Weak key undermines JWT/reset tokens; debug pages leak internals | Backend/.env, settings.py | P0 - before launch | S (1-2 h) | Closes BUG-041 | Done (2026-12-24) |
 | ACT-02 | Implement signed Razorpay webhook | Captured payments can be orphaned if the browser closes | backend/app/routers/payments.py, services/payment_service.py | P0 - before launch | M (1 day) | No lost paid orders | Done (2026-12-24) |
 | ACT-03 | Add admin refund action for FAILED captured payments | Customers charged without an order must be refunded | backend/app/routers/admin.py, services/payment_service.py, src/app/admin/orders/page.tsx | P0 - before launch | S-M | Financial correctness | Done (2026-12-24) |
-| ACT-04 | Run Redis + Celery worker in every environment (or synchronous email fallback) | Registration/emails depend on it | deployment | P0 - before launch | S | Registration works | Open |
+| ACT-04 | Run Redis + Celery worker in every environment (or synchronous email fallback) | Registration/emails depend on it | deployment | P0 - before launch | S | Registration works | Done (2026-12-24: replaced by the PostgreSQL email outbox with retries; no Redis/Celery) |
 | ACT-05 | Put the project under git with CI (tests, lint, build) | No history or automated regression protection | repo | P0 | S | Safe change management | Open |
 | ACT-06 | Compress media and split the JS bundle | ~37 MB of media, 935 KB JS | src/assets, public, vite config | P1 | S-M | Much faster first load | Open |
 | ACT-07 | Paginate admin endpoints | Will not scale with orders/users | admin_panel, Admin/*.jsx | P1 | M | Scalability | Open |
@@ -381,7 +381,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | Saved addresses | Checkout | Partially implemented | Stored in browser localStorage only (lost across devices) | Persist addresses server-side |
 | Admin dashboard & reports | Admin | Implemented (fixed) | Revenue rules unified | Date-range server-side analytics |
 | Admin user management | Admin | Implemented (fixed) | Blocking now immediate | Audit log of admin actions |
-| Email notifications | Notifications | Implemented | Celery + SMTP; needs Redis | Transactional provider (SES/SendGrid) |
+| Email notifications | Notifications | Implemented | SMTP via PostgreSQL outbox with retries (2026-12-24) | Transactional provider (SES/SendGrid) |
 | AI book assistant | Discovery | Implemented (not tested) | Gemini via LangChain | Cost limits, monitoring |
 | Coupons / promo codes | Pricing | Missing (fake UI removed) | Was client-only | Server-side coupons (OPT-03) |
 | Ratings & reviews | Catalogue | Missing | ProductDetails shows static stars | Verified-purchase reviews |
@@ -405,7 +405,7 @@ The tests cover positive, negative, edge, security (IDOR, forged signature, repl
 | Payments | Razorpay live keys configured server-side only | Test keys in .env | Swap to live keys at launch | WARN |
 | Payments | Webhook | Implemented (2026-12-24) | Configure `RAZORPAY_WEBHOOK_SECRET` + dashboard webhook | PASS |
 | Payments | Refund process | Admin refund action (2026-12-24) | Live refunds need a funded Razorpay balance | READY |
-| Background jobs | Redis + Celery worker running | Not running locally | Provision | FAIL |
+| Background jobs | Redis + Celery worker running | Not needed: email retry loop runs inside the API (2026-12-24) | Watch logs for EMAIL FAILED | READY |
 | Email | SMTP credentials / provider | Gmail SMTP via app password | Use transactional provider; SPF/DKIM | WARN |
 | Static/Media | collectstatic + WhiteNoise; media storage | staticfiles dir missing; media served by Django | collectstatic in build; S3/CDN for media | WARN |
 | Frontend | Production build succeeds | vite build OK | - | READY |

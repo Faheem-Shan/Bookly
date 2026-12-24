@@ -7,7 +7,7 @@ Browser ← Next.js (next dev / next start, :5173; pages are client components)
    ▼
 FastAPI (backend/, uvicorn :8000) ──── PostgreSQL "bookly" (SQLAlchemy 2; schema via Alembic)
    │
-   ├── Gmail SMTP (verification during the request; reset/order/status emails as background tasks)
+   ├── Gmail SMTP via the email_outbox table (sent at once; failures retried by a loop in the API)
    ├── Razorpay API (order.create / order.fetch / payment.fetch)
    ├── Google Gemini via LangChain (AI assistant)
    └── /media/ book covers (backend/media, served by FastAPI)

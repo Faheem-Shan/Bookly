@@ -103,7 +103,11 @@ def _registration_errors(db, username, email, password):
 
 
 def register(db, username, email, password):
-    """Create an inactive user + profile and email a verification link. Nothing is saved if sending fails."""
+    """Create an inactive user + profile and email a verification link.
+
+    The user and the queued email are saved in one transaction. If sending fails, the account
+    still exists and the email is retried (see email_service), so the user isn't asked to start over.
+    """
     errors = _registration_errors(db, username, email, password)
     if errors:
         raise ApiError(400, errors)
@@ -113,13 +117,9 @@ def register(db, username, email, password):
     db.add(user)
     db.flush()
     db.add(Profile(user_id=user.id, role="user", is_blocked=False))
-    try:
-        email_service.send_verification_email(user, encode_uid(user.id), make_user_token(user, VERIFY_SALT))
-    except Exception:
-        logger.exception("Verification email could not be sent for new user %s", user.id)
-        db.rollback()  # the user can simply register again
-        raise ApiError(503, {"error": "Registration email could not be sent. Please try again."})
+    email = email_service.queue_verification_email(db, user, encode_uid(user.id), make_user_token(user, VERIFY_SALT))
     db.commit()
+    email_service.deliver(email.id)  # now; if it fails, the retry loop sends it later
 
 
 def user_from_uid(db, uidb64):

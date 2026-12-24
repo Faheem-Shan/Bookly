@@ -46,6 +46,9 @@ EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+# Failed sends stay in the email_outbox table and are retried by a loop inside the API process
+EMAIL_RETRY_WORKER = os.getenv("EMAIL_RETRY_WORKER", "True") == "True"  # tests turn it off
+EMAIL_RETRY_INTERVAL_SECONDS = int(os.getenv("EMAIL_RETRY_INTERVAL_SECONDS", "60"))
 
 # Requests per minute per client IP, counted in the database (shared by all API processes).
 # Behind a proxy, run uvicorn with --proxy-headers so the client IP is the visitor's, not the proxy's.
