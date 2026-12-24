@@ -263,22 +263,22 @@ export default function AdminOrderStatsPage() {
             <div className="h-[280px] w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-gray-100)" />
                   <XAxis 
                     dataKey="status" 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{fill: '#4b5563', fontSize: 12, fontWeight: 500}} 
+                    tick={{fill: 'var(--color-gray-600)', fontSize: 12, fontWeight: 500}} 
                   />
                   <YAxis 
                     allowDecimals={false} 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{fill: '#4b5563', fontSize: 12}} 
+                    tick={{fill: 'var(--color-gray-600)', fontSize: 12}} 
                   />
                   <Tooltip 
-                    cursor={{fill: '#f9fafb'}}
-                    contentStyle={{borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)', fontSize: '12px'}}
+                    cursor={{fill: 'var(--color-gray-50)'}}
+                    contentStyle={{borderRadius: '12px', border: '1px solid var(--color-gray-200)', backgroundColor: 'var(--color-white)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)', fontSize: '12px'}}
                   />
                   <Bar dataKey="count" name="Orders" radius={[6, 6, 0, 0]} barSize={36}>
                     {chartData.map((entry, index) => (

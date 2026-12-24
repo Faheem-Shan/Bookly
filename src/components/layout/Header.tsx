@@ -10,6 +10,7 @@ import { RiUserLine } from "react-icons/ri";
 import { TbHeart, TbShoppingBag } from "react-icons/tb";
 import { HiOutlineSearch, HiOutlineSparkles } from "react-icons/hi";
 import toast from "react-hot-toast";
+import ThemeToggle from "@/components/common/ThemeToggle";
 
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
@@ -136,6 +137,8 @@ const Header = () => {
             <HiOutlineSearch />
           </button>
 
+          <ThemeToggle />
+
           {/* ADMIN SHORTCUT BADGE (Only for Admins) */}
           {isAdmin ? (
             <Link
@@ -239,6 +242,16 @@ const Header = () => {
                       </Link>
                     )}
 
+                    {!isAdmin && (
+                      <Link
+                        href="/wishlist"
+                        onClick={() => setShowProfile(false)}
+                        className="block px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                      >
+                        Wishlist
+                      </Link>
+                    )}
+
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 border-t border-gray-50"
@@ -326,6 +339,15 @@ const Header = () => {
                     className="block px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-100 rounded-lg"
                   >
                     My Orders
+                  </Link>
+                )}
+                {!isAdmin && (
+                  <Link
+                    href="/wishlist"
+                    onClick={() => setMenuOpened(false)}
+                    className="block px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-100 rounded-lg"
+                  >
+                    Wishlist
                   </Link>
                 )}
                 <button

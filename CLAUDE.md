@@ -91,6 +91,7 @@ Bookstore/
   - use `logging`, never `print`
   - escape user input in HTML emails
 - Never hardcode backend URLs. Use `NEXT_PUBLIC_API_BASE_URL`.
+- **Colours and dark theme:** use the Tailwind colour classes (`bg-white`, `text-slate-900`, `bg-blue-600` …), never hex codes. `globals.css` maps them to the brand (blue = forest green) and swaps them for the dark theme (`class="dark"` on `<html>`, set by `ThemeToggle`). Text or buttons over a photo or video go inside `keep-light`.
 - Follow React and Next.js conventions: function components and hooks, `"use client"` for anything with state or browser APIs, shared state only in the two contexts, `localStorage` only in effects or handlers, show backend error messages.
 - Don't create unnecessary files, modules, dependencies or technologies. If one seems needed, explain why first.
 - **Keep media small:** compress before adding images or videos (photos ≤ 1920 px, WebP or JPEG about 80%, small favicon, videos without an audio track), and don't keep files the code doesn't reference. Page-specific third-party scripts (Razorpay) load only on their page. Uploaded covers are shrunk on the server (`book_service._shrink_cover`).

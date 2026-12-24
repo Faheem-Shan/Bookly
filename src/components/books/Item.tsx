@@ -94,7 +94,7 @@ const Item = ({ book }: ItemProps) => {
         />
 
         {isOutOfStock && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 rounded-xl backdrop-blur-[1px]">
+          <div className="keep-light absolute inset-0 flex items-center justify-center bg-slate-900/40 rounded-xl backdrop-blur-[1px]">
             <span className="bg-rose-600 text-white px-3 py-1 rounded-md font-bold uppercase text-[10px] tracking-widest shadow-lg">
               Out of Stock
             </span>

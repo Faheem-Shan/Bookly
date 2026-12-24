@@ -70,7 +70,7 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
                 ))}
 
                 {/* Headline and first step for a new visitor, over a dark fade so it stays readable */}
-                <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent px-5 pb-14 pt-16 sm:px-10 sm:pb-16 sm:pt-24">
+                <div className="keep-light absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent px-5 pb-14 pt-16 sm:px-10 sm:pb-16 sm:pt-24">
                   <h1 className="max-w-xl text-2xl font-bold leading-tight text-white sm:text-4xl">
                     Find your next favourite book
                   </h1>
@@ -88,7 +88,7 @@ const Hero = ({ books = [], loading = false }: { books?: Book[]; loading?: boole
                 </div>
 
                 {/* Minimal Floating Video Switcher Dots */}
-                <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1.5 bg-slate-950/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/20 shadow-xl">
+                <div className="keep-light absolute bottom-4 left-4 z-20 flex items-center gap-1.5 bg-slate-950/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/20 shadow-xl">
                   {heroVideos.map((_, idx) => (
                     <button
                       key={idx}

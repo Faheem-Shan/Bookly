@@ -95,14 +95,12 @@ export default function SignupPage() {
 
       {/* Left panel — the form */}
       <div
-        className="flex-1 flex items-center justify-center px-6 py-12 order-2 md:order-1"
-        style={{ backgroundColor: "#FAF8F4" }}
+        className="flex-1 flex items-center justify-center px-6 py-12 order-2 md:order-1 bg-cream"
       >
         <div className="w-full max-w-sm">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 mb-8 w-fit"
-            style={{ color: "#221935" }}
+            className="inline-flex items-center gap-2 mb-8 w-fit text-slate-900"
           >
             <span
               className="text-2xl tracking-tight"
@@ -113,8 +111,8 @@ export default function SignupPage() {
           </Link>
 
           <h2
-            className="text-3xl mb-1"
-            style={{ fontFamily: "'Fraunces', serif", fontWeight: 600, color: "#221935" }}
+            className="text-3xl mb-1 text-slate-900"
+            style={{ fontFamily: "\'Fraunces\', serif", fontWeight: 600 }}
           >
             Create Account
           </h2>
@@ -138,7 +136,7 @@ export default function SignupPage() {
                       ? "border-red-400 focus:ring-red-200"
                       : usernameStatus === "available"
                       ? "border-green-400 focus:ring-green-200"
-                      : "border-gray-300 focus:ring-[#B9A6FF]"
+                      : "border-gray-300 focus:ring-blue-300"
                   }`}
                   placeholder="Enter username"
                   autoComplete="off"
@@ -179,7 +177,7 @@ export default function SignupPage() {
                 type="email"
                 name="email"
                 onChange={handleChange}
-                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
+                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition"
                 placeholder="Enter email"
                 required
               />
@@ -192,7 +190,7 @@ export default function SignupPage() {
               <PasswordInput
                 name="password"
                 onChange={handleChange}
-                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#B9A6FF] focus:border-transparent transition"
+                className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent transition"
                 placeholder="Enter password"
                 required
               />
@@ -219,7 +217,7 @@ export default function SignupPage() {
                 onChange={handleChange}
                 className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:border-transparent transition ${
                   !formData.confirm_password
-                    ? "border-gray-300 focus:ring-[#B9A6FF]"
+                    ? "border-gray-300 focus:ring-blue-300"
                     : passwordsMatch
                     ? "border-green-400 focus:ring-green-200"
                     : "border-red-400 focus:ring-red-200"
@@ -236,17 +234,14 @@ export default function SignupPage() {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-lg text-white font-medium transition-colors"
-              style={{ backgroundColor: "#6B54C4" }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#5A45AD")}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#6B54C4")}
+              className="w-full py-3 rounded-lg text-white font-medium transition-colors bg-blue-600 hover:bg-blue-700"
             >
               Create Account
             </button>
 
             <p className="text-center text-sm text-gray-600">
               Already have an account?{" "}
-              <Link href="/login" className="hover:underline font-medium" style={{ color: "#6B54C4" }}>
+              <Link href="/login" className="hover:underline font-medium text-blue-600">
                 Login
               </Link>
             </p>
@@ -255,7 +250,7 @@ export default function SignupPage() {
       </div>
 
       {/* Right panel — background image */}
-      <div className="relative w-full md:w-[50%] min-h-[220px] md:min-h-screen order-1 md:order-2 overflow-hidden bg-[#1B1330]">
+      <div className="relative w-full md:w-[50%] min-h-[220px] md:min-h-screen order-1 md:order-2 overflow-hidden bg-[#113b2b] keep-light">
         <img
           src="/images/bk.jpg"
           alt="Path through the mountains, leading to a story"
@@ -266,7 +261,7 @@ export default function SignupPage() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "linear-gradient(180deg, rgba(27,19,48,0.15) 0%, rgba(27,19,48,0.05) 40%, rgba(27,19,48,0.7) 100%)",
+              "linear-gradient(180deg, rgba(10,36,25,0.15) 0%, rgba(10,36,25,0.05) 40%, rgba(10,36,25,0.7) 100%)",
           }}
         />
 
@@ -277,7 +272,7 @@ export default function SignupPage() {
           >
             Your next favorite book starts here.
           </p>
-          <p className="text-[#C9BEEF] text-xs tracking-wide mt-3">
+          <p className="text-[#d6eadf] text-xs tracking-wide mt-3">
             Every story starts on the shelf.
           </p>
         </div>

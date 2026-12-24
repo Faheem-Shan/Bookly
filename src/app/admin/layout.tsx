@@ -5,7 +5,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <ProtectedRoute allowedRoles={["admin"]}>
-      <div className="flex h-screen w-screen bg-[#f8fafc] overflow-hidden">
+      <div className="flex h-screen w-screen bg-slate-50 overflow-hidden">
         {/* Hover-expanding sidebar (w-20 to w-64) */}
         <AdminSidebar />
         {/* Main content shrinks and expands with the sidebar */}
